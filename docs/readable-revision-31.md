@@ -28,8 +28,10 @@ Reflection opacity is 0.53 of the lighting strength (revision 30 used 0.72), eas
 - More than 250 RPM past the selected shift window shows dim amber `#c08a3e`, not red.
 - The green 500 RPM window and its suppression rules are unchanged.
 - While the ring is in the green window, the tachometer's yellow scale, RPM caption and RPM
-  number also turn green. The needle, gear number and red zone keep their colours. This
-  supersedes the revision 30 rule that only the ring shows the shift cue.
+  number and needle blade also turn green. The gear number and red zone keep their colours.
+  This supersedes the revision 30 rules that only the ring shows the shift cue and that a
+  green needle means clutch pressed only. The two never overlap: the cue is suppressed
+  while the clutch is pressed.
 
 ## 4. Warnings
 

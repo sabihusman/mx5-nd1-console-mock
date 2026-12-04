@@ -393,7 +393,10 @@ body.has-warning:after{content:"";position:fixed;inset:0;z-index:20;pointer-even
 .strip-item #strip-clutch[data-clutch="pressed"]{color:#60b788}
 html[data-theme="light"] .strip-item #strip-clutch[data-clutch="released"]{color:#9b6416}
 html[data-theme="light"] .strip-item #strip-clutch[data-clutch="pressed"]{color:#286044}
-/* shift window: tach scale, RPM caption and RPM number turn green with the ring. Needle, gear and red zone keep their colours. */
+/* shift window: tach scale, RPM caption, RPM number and needle blade turn green with the ring. Gear and red zone keep their colours. */
+:is(.instrument,.detail-face) .lens>svg [id$="tach-hand-blade"]{transition:fill .15s linear}
+:is(.instrument,.detail-face).shift-cue .lens>svg [id$="tach-hand-blade"]{fill:#60b788}
+html[data-theme="light"] :is(.instrument,.detail-face).shift-cue .lens>svg [id$="tach-hand-blade"][fill]{fill:#286044}
 :is(.instrument,.detail-face) .lens>svg :is(text,line){transition:fill .15s linear,stroke .15s linear}
 :is(.instrument,.detail-face).shift-cue .lens>svg text[style*="fill:#fee678"]:not([id$="tach-gear"]){fill:#60b788!important}
 :is(.instrument,.detail-face).shift-cue .lens>svg line[stroke="#fee678"]{stroke:#60b788}
