@@ -987,20 +987,33 @@ swipeSurface.addEventListener('lostpointercapture',e=>{if(e.target===swipeSurfac
 swipeSurface.addEventListener('click',e=>{if(e.detail!==0&&performance.now()<suppressSwipeClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
 
 function stopPhoneMotion(){window.removeEventListener('deviceorientation',orientation);motionOn=false;orientationBaseline=null;$('motion').textContent='Use phone motion'}
-$('motion').onclick=async()=>{
-  if(motionOn){stopPhoneMotion();return}
-  if(!window.DeviceOrientationEvent){toast('Phone motion is unavailable here. Reflections will stay still.');return}
+async function startPhoneMotion(auto=false){
+  if(motionOn)return;
+  if(!window.DeviceOrientationEvent){if(!auto)toast('Phone motion is unavailable here. Reflections will stay still.');return}
   try{
-    if(typeof DeviceOrientationEvent.requestPermission==='function'){
+    const needsPermission=typeof DeviceOrientationEvent.requestPermission==='function';
+    if(needsPermission){
       const permission=await DeviceOrientationEvent.requestPermission();
       if(permission!=='granted'){toast('Motion permission was declined. Reflections will stay still.');return}
     }
     orientationBaseline=null;
     window.addEventListener('deviceorientation',orientation);
     motionOn=true;$('motion').textContent='Phone motion on';
-    toast('Phone motion enabled. This phone angle is the neutral position.');
-  }catch{toast('Motion is unavailable in this browser. Reflections will stay still.')}
-};
+    if(!auto||needsPermission)toast('Phone motion enabled. This phone angle is the neutral position.');
+  }catch{if(!auto)toast('Motion is unavailable in this browser. Reflections will stay still.')}
+}
+$('motion').onclick=()=>{if(motionOn){stopPhoneMotion();return}startPhoneMotion()};
+// Ask for motion on load. Browsers that gate the sensor behind a permission
+// prompt (iOS Safari) only allow the request from a user gesture, so there the
+// first tap anywhere raises the prompt; elsewhere motion starts immediately.
+(function autoStartPhoneMotion(){
+  if(!window.DeviceOrientationEvent||!window.isSecureContext)return;
+  if(typeof DeviceOrientationEvent.requestPermission!=='function'){startPhoneMotion(true);return}
+  const events=['touchend','click','keydown'];
+  const onFirstGesture=()=>{for(const name of events)window.removeEventListener(name,onFirstGesture,true);startPhoneMotion(true)};
+  for(const name of events)window.addEventListener(name,onFirstGesture,true);
+  toast('Tap anywhere to allow motion reflections.');
+})();
 function screenAngle(){return typeof screen.orientation?.angle==='number'?screen.orientation.angle:typeof window.orientation==='number'?window.orientation:matchMedia('(orientation: landscape)').matches?90:0}
 function orientation(e){
   if(!motionOn||!Number.isFinite(e.gamma)||!Number.isFinite(e.beta))return;
