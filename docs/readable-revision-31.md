@@ -68,6 +68,13 @@ the navigation buttons. The car points up; the ring rotates to show north (red N
 the sun dot sits at its bearing relative to the car, nearer the centre when higher. It is
 shown only on Driving. This is not the deferred Luce-style compass gauge.
 
+### Settings button
+
+A 64.4 px settings button sits in the top-right corner, 8 px from the edges, built like
+the bottom navigation buttons (graphite rim, recessed face, ice-blue lower accent). The
+four corners now hold four equal circles. It replaces the two small top-right buttons;
+the focus-view button is hidden and that view stays available with the F key.
+
 ## 7. Peak G on the G-force dial
 
 - A hollow orange tell-tale ring stays on the grid where the dot reached its highest
