@@ -1,0 +1,86 @@
+/* Optional first-proposal light theme. Every override is scoped; dark rules remain intact. */
+html[data-theme="light"]{color-scheme:light;--ink:#18181a;--muted:#606562;--faint:#8a8f8a;--green:#286044;--teal:#2f6f50;background:#d8d8d3}
+html[data-theme="light"] body,html[data-theme="light"] .app{color:#18181a;background-color:#d8d8d3;background-image:repeating-linear-gradient(0deg,#ffffff06 0,#ffffff06 .6px,#00000002 .6px,#00000002 1.5px)}
+html[data-theme="light"] .bezel{background:conic-gradient(from var(--rim-angle),#969d9a,#f3f5ef 14%,#a0a7a4 29%,#5d6765 49%,#eef0ea 65%,#929c98 80%,#b2bab5);box-shadow:0 0 0 2px #727c77,0 2px 5px #00000030,inset 0 1px 1px #ffffffb3,inset 0 -2px 2px #656f69}
+html[data-theme="light"] .bezel:before{border-color:#646e67;box-shadow:0 0 0 1px #ffffff80}
+html[data-theme="light"] :is(.instrument,.detail-face):not(.score):not(.mini-rev):not(.power-dial) .lens{background:radial-gradient(ellipse at 42% 32%,#faf9f3,#f3f1e8 82%);box-shadow:0 0 0 2px #747c75,inset 0 3px 6px #00000018}
+html[data-theme="light"] .mini-rev .lens,html[data-theme="light"] .score .lens{background:#fee678!important;box-shadow:0 0 0 2px #747c75,inset 0 2px 6px #00000018}
+html[data-theme="light"] .power-dial .lens{background:#111a1b!important}
+html[data-theme="light"] .lens:before{opacity:calc(var(--light-opacity)*.24)}
+html[data-theme="light"] .glass-sweep{opacity:calc(var(--light-opacity)*.22);filter:blur(5px)}
+html[data-theme="light"] .glass-edge{opacity:calc(var(--light-opacity)*.3)}
+html[data-theme="light"] .mini-rev .glass-sweep{opacity:calc(var(--light-opacity)*.16)}
+html[data-theme="light"] :is(.instrument,.detail-face):not(.score):not(.power-dial) .lens>svg text:is([style*="fill:#cacaca"],[style*="fill:#fee678"]){fill:#18181a!important}
+html[data-theme="light"] :is(.instrument,.detail-face):not(.score):not(.power-dial) .lens>svg text[style*="fill:#999999"]{fill:#606562!important}
+html[data-theme="light"] :is(.instrument,.detail-face):not(.power-dial) .lens>svg text[style*="fill:#449469"]{fill:#286044!important}
+html[data-theme="light"] :is(.instrument,.detail-face):not(.power-dial) .lens>svg text:is([style*="fill:#60b788"],[style*="fill:#95c9dd"]){fill:#286044!important}
+html[data-theme="light"] :is(.instrument,.detail-face) .lens>svg text[style*="fill:#b4a5df"]{fill:#695286!important}
+html[data-theme="light"] :is(.instrument,.detail-face) .lens>svg text[style*="fill:#e78a7e"]{fill:#a1423c!important}
+html[data-theme="light"] :is(.instrument,.detail-face) .lens>svg text[style*="fill:#fc9f51"]{fill:#9b4b15!important}
+html[data-theme="light"] :is(.instrument,.detail-face).mini-trip:not(.score):not(.power-dial) .lens>svg text[style*="fill:#fee678"]{fill:#9b6416!important}
+html[data-theme="light"] .lens>svg [stroke="#cacaca"]{stroke:#353b37}
+html[data-theme="light"] .lens>svg [stroke="#fee678"]{stroke:#353b37}
+html[data-theme="light"] .lens>svg [stroke="#414141"]{stroke:#a0a8a1}
+html[data-theme="light"] .lens>svg :is([stroke="#3d3d3d"],[stroke="#353535"]){stroke:#acb3aa}
+html[data-theme="light"] .lens>svg [stroke="#449469"]{stroke:#286044}
+html[data-theme="light"] .lens>svg [stroke="#95c9dd"]{stroke:#39768b}
+html[data-theme="light"] .lens>svg [stroke="#e78a7e"]{stroke:#b86257}
+html[data-theme="light"] .lens>svg [fill="#cacaca"]{fill:#353b37}
+html[data-theme="light"] .lens>svg [fill="#0b100b"]{fill:#c6cdc0;stroke:#747e75}
+html[data-theme="light"] .lens>svg [fill="#22291f"]{fill:#e3e7df}
+html[data-theme="light"] .lens>svg [fill="#95c9dd"]{fill:#39768b}
+html[data-theme="light"] .lens>svg [fill="#121711"]{fill:#f5edcf;stroke:#9b6416}
+html[data-theme="light"] .lens>svg [id$="tach-hand-blade"][fill="#fee678"]{fill:#91062a}
+html[data-theme="light"] .lens>svg [id$="tach-hand-blade"][fill="#60b788"]{fill:#286044}
+html[data-theme="light"] .lens>svg [id$="tach-hand"]>circle:last-child{fill:#f3f1e8}
+html[data-theme="light"] .lens>svg [id$="tach-gear"][style*="fill:#60b788"]{fill:#286044!important}
+html[data-theme="light"] .lens>svg [id$="g-dot"]{stroke:#9b4b15}
+html[data-theme="light"] .lens>svg [id$="coolant-dot"]{fill:#f3f1e8;stroke:#353b37}
+html[data-theme="light"] .lens>svg [fill="#0f1822"]{fill:#d7e0df;stroke:#5c737a}
+html[data-theme="light"] .shift-ring .ring-track{stroke:#464c49}
+html[data-theme="light"] .power-dial .lens>svg .power-bar[stroke="#fee678"]{stroke:#fee678}
+html[data-theme="light"] .dial-pagination circle[fill="#fee678"]{fill:#9b6416}
+html[data-theme="light"] .window-dots span{background:#777d76}
+html[data-theme="light"] .window-dots span[aria-current="page"]{background:#9b6416;box-shadow:none}
+html[data-theme="light"] .window-mode{background:linear-gradient(145deg,#fcfdf7,#9ba5a0 35%,#5e6963 70%,#e3e7df);box-shadow:0 1px 0 #ffffffb3,0 3px 6px #00000030}
+html[data-theme="light"] .window-mode-inner{background:radial-gradient(ellipse at 45% 20%,#fafbf4,#e3e7df 78%);box-shadow:inset 0 1px 3px #00000030}
+html[data-theme="light"] .window-mode svg [stroke="#ededed"]{stroke:#242b26}
+html[data-theme="light"] .window-mode svg [fill="#ededed"]{fill:#242b26}
+html[data-theme="light"] .window-direction{color:#242b26}
+html[data-theme="light"] .header-end .icon-button{background:#f3f1e8b3;border-color:#747e75;color:#242b26}
+html[data-theme="light"] .readout-strip{border-top-color:#747e7555}
+html[data-theme="light"] .strip-item span,html[data-theme="light"] .strip-item strong small{color:#525b54}
+html[data-theme="light"] .strip-item strong{color:#18181a}
+html[data-theme="light"] .strip-divider{background:#747e7555}
+html[data-theme="light"] .clutch-led[style*="#60b788"]{background:#286044!important}
+html[data-theme="light"] .panel-oil{border-color:#9b641680}
+html[data-theme="light"] .panel-oil span,html[data-theme="light"] .panel-oil strong{color:#805411}
+html[data-theme="light"] .panel-oil.unavailable,html[data-theme="light"] .panel-oil.unavailable :is(span,strong){color:#606562;border-color:#8a8f8a}
+html[data-theme="light"] .backpanel-signal svg text{fill:#18181a!important}
+html[data-theme="light"] .backpanel-signal svg text[style*="fill:#95c9dd"]{fill:#39768b!important}
+html[data-theme="light"] .backpanel-signal svg text[style*="fill:#b4a5df"]{fill:#695286!important}
+html[data-theme="light"] .backpanel-signal svg text[style*="fill:#fc9f51"]{fill:#9b4b15!important}
+html[data-theme="light"] .backpanel-signal svg [stroke="#cacaca"]{stroke:#525b54}
+html[data-theme="light"] .backpanel-signal svg [stroke="#95c9dd"]{stroke:#39768b}
+html[data-theme="light"] .backpanel-signal svg [fill="#b4a5df"]{fill:#695286}
+html[data-theme="light"] .school-content h2,html[data-theme="light"] .events td{color:#18181a}
+html[data-theme="light"] .events th,html[data-theme="light"] .school-tip,html[data-theme="light"] .school-tip b{color:#525b54}
+html[data-theme="light"] .events :is(td,th){border-bottom-color:#747e7555}
+html[data-theme="light"] .events .delta{color:#286044!important}
+html[data-theme="light"] .events td[style*="color:#718469"],html[data-theme="light"] .events small{color:#525b54!important}
+html[data-theme="light"] .events .event-score{color:#805411}
+html[data-theme="light"] .mode-rotary .mode-label{color:#606562;text-shadow:none}
+html[data-theme="light"] .mode-eco.selected{color:#286044}
+html[data-theme="light"] .mode-city.selected{color:#805411}
+html[data-theme="light"] .mode-perf.selected{color:#a1423c}
+html[data-theme="light"] .gauge-detail{color:#18181a;background:#e7e8e0dc}
+html[data-theme="light"] .gauge-detail:is([data-transition="balloon"],[data-transition="glide"]){background:transparent}
+html[data-theme="light"] .gauge-detail:not([data-transition="classic"]) .detail-shell :is(h2,p){background:#f3f1e8e6;color:#242b26}
+html[data-theme="light"] .review-drawer{background:#f3f1e8fa;color:#18181a;border-color:#747e75}
+html[data-theme="light"] .review-drawer :is(.layout-controls,.setting-label,.studio-note,.layout-controls p,.text-button,.tab,.dynamics-review){color:#525b54}
+html[data-theme="light"] .review-drawer :is(select,.metal-button,.unit-toggle button){background:#e3e7df;color:#242b26;border-color:#747e75}
+html[data-theme="light"] .review-drawer :is(.studio,.subviews){background:#e9ebe3;border-color:#a0a8a1}
+html[data-theme="light"] .review-drawer output,html[data-theme="light"] .tab[aria-selected="true"]{color:#805411}
+html[data-theme="light"] .review-drawer .tab[aria-selected="true"]:after{background:#9b6416}
+html[data-theme="light"] .toast{background:#f5edcff5;border-color:#9b6416;color:#242b26}
+html[data-theme="light"] button:focus-visible,html[data-theme="light"] select:focus-visible{outline-color:#805411}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151819">
+<title>MX-5 ND1 Console · Mock Dashboard</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#151819;color:#c8cdca;font:12px system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.format-note{flex:none;padding:14px 16px 0;text-align:center;letter-spacing:1.1px;color:#aeb7b5;font-size:11px}
+.rotate-note{display:none;margin-top:6px;letter-spacing:0;color:#84918e}
+#stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#phone{position:relative;width:874px;height:402px;flex:none;transform:scale(var(--scale,1));transform-origin:center;background:#252829;box-shadow:0 0 0 2px #444c4e,0 20px 70px #0007;border-radius:24px}
+iframe{display:block;width:874px;height:402px;border:0;border-radius:inherit}
+@media(max-height:500px){#phone{border-radius:0;box-shadow:none}.format-note{display:none}}
+@media(orientation:portrait){.rotate-note{display:block}}
+</style>
+</head>
+<body>
+<div class="format-note">MX-5 ND1 · SATIN ALUMINIUM CONSOLE · MOCK · SYNTHETIC TELEMETRY · 874 × 402<div class="rotate-note">Rotate your phone for a larger preview.</div></div>
+<div id="stage"><div id="phone"><iframe id="dashboard-frame" src="dashboard.html" title="MX-5 landscape dashboard" allow="accelerometer; gyroscope; fullscreen"></iframe></div></div>
+<script>
+const stage=document.getElementById('stage');
+function fit(){const r=stage.getBoundingClientRect();document.documentElement.style.setProperty('--scale',Math.min(1,(r.width-8)/874,(r.height-8)/402));}
+new ResizeObserver(fit).observe(stage);addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>

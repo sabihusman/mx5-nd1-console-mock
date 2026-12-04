@@ -1,0 +1,126 @@
+[
+  {
+    "controls": [
+      {
+        "label": "Previous window: Driving",
+        "rect": {
+          "bottom": 394,
+          "height": 64.390625,
+          "left": 8,
+          "right": 100,
+          "top": 329.609375,
+          "width": 92,
+          "x": 8,
+          "y": 329.609375
+        }
+      },
+      {
+        "label": "Next window: Session",
+        "rect": {
+          "bottom": 394,
+          "height": 64.390625,
+          "left": 774,
+          "right": 866,
+          "top": 329.609375,
+          "width": 92,
+          "x": 774,
+          "y": 329.609375
+        }
+      }
+    ],
+    "page": "engine"
+  },
+  {
+    "controls": [
+      {
+        "label": "Previous window: Engine",
+        "rect": {
+          "bottom": 394,
+          "height": 64.390625,
+          "left": 8,
+          "right": 100,
+          "top": 329.609375,
+          "width": 92,
+          "x": 8,
+          "y": 329.609375
+        }
+      },
+      {
+        "label": "Next window: Dynamics",
+        "rect": {
+          "bottom": 394,
+          "height": 64.390625,
+          "left": 774,
+          "right": 866,
+          "top": 329.609375,
+          "width": 92,
+          "x": 774,
+          "y": 329.609375
+        }
+      }
+    ],
+    "page": "session"
+  },
+  {
+    "controls": [
+      {
+        "label": "Previous window: Session",
+        "rect": {
+          "bottom": 394,
+          "height": 64.390625,
+          "left": 8,
+          "right": 100,
+          "top": 329.609375,
+          "width": 92,
+          "x": 8,
+          "y": 329.609375
+        }
+      },
+      {
+        "label": "Next window: Drive School",
+        "rect": {
+          "bottom": 394,
+          "height": 64.390625,
+          "left": 774,
+          "right": 866,
+          "top": 329.609375,
+          "width": 92,
+          "x": 774,
+          "y": 329.609375
+        }
+      }
+    ],
+    "page": "dynamics"
+  },
+  {
+    "controls": [
+      {
+        "label": "Previous window: Dynamics",
+        "rect": {
+          "bottom": 394,
+          "height": 64.390625,
+          "left": 8,
+          "right": 100,
+          "top": 329.609375,
+          "width": 92,
+          "x": 8,
+          "y": 329.609375
+        }
+      },
+      {
+        "label": "Next window: Driving",
+        "rect": {
+          "bottom": 394,
+          "height": 64.390625,
+          "left": 774,
+          "right": 866,
+          "top": 329.609375,
+          "width": 92,
+          "x": 774,
+          "y": 329.609375
+        }
+      }
+    ],
+    "page": "school"
+  }
+]

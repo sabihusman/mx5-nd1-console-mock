@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mx5-mock-dashboard",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/serve.cjs", "5173"],
+      "port": 5173
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "baseline_commit": "d5094df024e74532ddd26ac2c1d628a98d0544f8",
+  "existing_dark_css_unchanged": true,
+  "existing_renderer_and_simulation_unchanged": true,
+  "fixed_frame_dark_screenshot_pixel_identical": true,
+  "dark_css_sha256": "6765e01b02645192f91571dd388f908a39d670ca4876f4c1cba11b81c784399e",
+  "renderer_script_sha256": "34001a503a7281754d969acc57f5de66154f77cd74f4be857c65c08b58aa5e40",
+  "review_canvas_css_px": [
+    874,
+    402
+  ],
+  "automated_behavior_tests_passed": 69,
+  "browser_checks": [
+    "initial dark fallback",
+    "explicit light selection",
+    "light persistence after reload",
+    "five light windows",
+    "clutch green needle and gear dash",
+    "light detail and automatic return",
+    "red HP and yellow torque on dark inset",
+    "dark selection and reload",
+    "color inventory search and category filter"
+  ]
+}

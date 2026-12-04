@@ -1,0 +1,1 @@
+Original pictograms supplied by the user in Mode icons-html.zip. Selected treatment: B / recessed graphite. SVG geometry and detail colors are retained. Decorative highlights are hidden by scoped CSS in the selected treatment. No vendor runtime or external fonts are required.

@@ -1,0 +1,11 @@
+<svg aria-hidden="true" focusable="false" viewBox="0 0 168 168" width="168" height="168" fill="none" stroke-linecap="round">
+<rect x="77" y="34" width="14" height="6" rx="2" fill="#ededed" stroke="none"></rect>
+<line x1="84" y1="40" x2="84" y2="48" stroke="#ededed" stroke-width="3"></line>
+<line x1="112.3" y1="61.7" x2="117.6" y2="56.4" stroke="#ededed" stroke-width="4"></line>
+<circle cx="84" cy="90" r="40" stroke="#ededed" stroke-width="3"></circle>
+<path d="M84 90 L84 50 A40 40 0 0 1 118.64 70 Z" fill="#FF7A1A" stroke="none" opacity="0.28"></path>
+<path d="M84 50 A40 40 0 0 1 118.64 70" stroke="#FF7A1A" stroke-width="5"></path>
+<line x1="84" y1="90" x2="106" y2="77.3" stroke="#ededed" stroke-width="3"></line>
+<circle cx="84" cy="90" r="4.5" fill="#FF7A1A" stroke="none"></circle>
+<path d="M26 72 A60 60 0 0 1 142 72 A78 46 0 0 0 26 72 Z" fill="#ffffff" stroke="none" opacity="0.07"></path>
+</svg>

@@ -1,0 +1,10 @@
+<svg aria-hidden="true" focusable="false" viewBox="0 0 168 168" width="168" height="168" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M47.23 120.77 A52 52 0 1 1 120.77 120.77" stroke="#5e5e5e" stroke-width="2"></path>
+<path d="M47.23 120.77 A52 52 0 0 1 111.86 40.1" stroke="#F5C400" stroke-width="6"></path>
+<path d="M134.23 97.46 A52 52 0 0 1 120.77 120.77" stroke="#34C26B" stroke-width="6"></path>
+<path d="M72 66 L96 66 L96 74 L108 74 L108 82 L114 82 L114 98 L108 98 L108 106 L66 106 L60 98 L52 98 L52 84 L60 84 L60 74 L72 74 Z" stroke="#ededed" stroke-width="3"></path>
+<line x1="84" y1="60" x2="84" y2="66" stroke="#ededed" stroke-width="3"></line>
+<line x1="77" y1="60" x2="91" y2="60" stroke="#ededed" stroke-width="3"></line>
+<path d="M88 78 L77 92 L85 92 L80 102 L92 87 L84 87 Z" fill="#F5C400" stroke="none"></path>
+<path d="M26 72 A60 60 0 0 1 142 72 A78 46 0 0 0 26 72 Z" fill="#ffffff" stroke="none" opacity="0.07"></path>
+</svg>

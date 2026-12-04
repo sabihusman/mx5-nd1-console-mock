@@ -1,0 +1,9 @@
+# Approved Dynamics layout — revision 19
+
+Implements the approved visual proposal on the fixed 874 × 402 landscape phone canvas. Only Dynamics layout changes. Keep actual SVG dial designs, Luce colors, current reflection optics/motion, live synthetic readings, availability states, units, five-second enlargement and page navigation.
+
+Three equal circular lenses grow from approximately 234.66 to 248 CSS px diameter (about 5.7%). Use a 756 × 360 px composition inside 59 px horizontal safe margins. All bezels keep explicit equal width/height. Brake and wheel-speed bottoms align; steering/yaw remains raised by 55 px. Main circle clearance is approximately 11.89 px geometrically, or 7.89 px after the outer 2 px outlines on each bezel. No bezels overlap.
+
+Within the composition: brake left/top 0/73.5 px; steering/yaw 254/18.5 px; wheel speeds 508/73.5 px. The supporting signals are flat backpanel marks with no new circular housings. MAP/BARO stays in the upper-left gap (center x218, top18, width110); lambda stays upper-right (center x540, top18, width100). Move the existing amber EST OIL badge to the upper-right corner (center x630, top19), left of settings/fullscreen, below the small DEMO DATA header. Move downstream O2 label, voltage and sparkline to bottom-center (center x378, bottom0, width150), directly below steering/yaw. The fourth yellow page dot remains centered below the O2 trace with clear separation. Readings and availability remain independent; no telemetry changes.
+
+The approved generated image is a composition reference. The functioning mockup preserves the existing SVG gauges, sampled palette and bounded diffused reflections instead of replacing them with raster artwork. Verify geometry, no overlap/clipping, oil/oxygen positions, page dots and unavailable/metric states in the actual browser; physical iPhone/Safari validation remains separate.

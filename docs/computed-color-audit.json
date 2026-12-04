@@ -1,0 +1,3432 @@
+{
+  "light": {
+    "drive": {
+      "backgroundColor | rgb(119, 125, 118)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(122, 130, 119)": [
+        "clutch-led"
+      ],
+      "backgroundColor | rgb(155, 100, 22)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(216, 216, 211)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgb(254, 230, 120)": [
+        "lens"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(116, 126, 117, 0.333)": [
+        "strip-divider"
+      ],
+      "backgroundColor | rgba(243, 241, 232, 0.7)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(150, 157, 154), rgb(243, 245, 239) 14%, rgb(160, 167, 164) 29%, rgb(93, 103, 101) 49%, rgb(238, 240, 234) 65%, rgb(146, 156, 152) 80%, rgb(178, 186, 181))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(252, 253, 247), rgb(155, 165, 160) 35%, rgb(94, 105, 99) 70%, rgb(227, 231, 223))": [
+        "window-mode"
+      ],
+      "backgroundImage | radial-gradient(at 42% 32%, rgb(250, 249, 243), rgb(243, 241, 232) 82%)": [
+        "lens"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(250, 251, 244), rgb(227, 231, 223) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0px, rgba(255, 255, 255, 0.024) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(116, 126, 117)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(36, 43, 38)": [
+        "svg",
+        "path",
+        "window-direction"
+      ],
+      "borderTopColor | rgb(82, 91, 84)": [
+        "SPAN",
+        "strip-clutch",
+        "clutch-led"
+      ],
+      "borderTopColor | rgba(116, 126, 117, 0.333)": [
+        "readout-strip"
+      ],
+      "boxShadow | rgb(114, 124, 119) 0px 0px 0px 2px, rgba(0, 0, 0, 0.19) 0px 2px 5px 0px, rgba(255, 255, 255, 0.7) 0px 1px 1px 0px inset, rgb(101, 111, 105) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(116, 124, 117) 0px 0px 0px 2px, rgba(0, 0, 0, 0.094) 0px 2px 6px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgb(116, 124, 117) 0px 0px 0px 2px, rgba(0, 0, 0, 0.094) 0px 3px 6px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.19) 0px 1px 3px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(255, 255, 255, 0.7) 0px 1px 0px 0px, rgba(0, 0, 0, 0.19) 0px 3px 6px 0px": [
+        "window-mode"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "color | rgb(82, 91, 84)": [
+        "SPAN",
+        "strip-clutch",
+        "clutch-led"
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(145, 6, 42)": [
+        "center--tach-hand-blade"
+      ],
+      "fill | rgb(155, 100, 22)": [
+        "circle"
+      ],
+      "fill | rgb(183, 40, 36)": [
+        "scale-number"
+      ],
+      "fill | rgb(229, 220, 181)": [
+        "center--tach-target"
+      ],
+      "fill | rgb(232, 37, 30)": [
+        "circle"
+      ],
+      "fill | rgb(24, 24, 26)": [
+        "scale-number",
+        "left--speed-number",
+        "text"
+      ],
+      "fill | rgb(243, 241, 232)": [
+        "circle"
+      ],
+      "fill | rgb(245, 196, 0)": [
+        "circle",
+        "path"
+      ],
+      "fill | rgb(245, 237, 207)": [
+        "rect"
+      ],
+      "fill | rgb(25, 29, 27)": [
+        "circle"
+      ],
+      "fill | rgb(252, 159, 81)": [
+        "left--speed-hand-blade",
+        "circle",
+        "right--g-dot-halo"
+      ],
+      "fill | rgb(40, 96, 68)": [
+        "left--fuel-label",
+        "text"
+      ],
+      "fill | rgb(52, 194, 107)": [
+        "circle"
+      ],
+      "fill | rgb(8, 8, 8)": [
+        "text",
+        "mini-right--driving-rev-score"
+      ],
+      "fill | rgb(96, 101, 98)": [
+        "text",
+        "left--odometer",
+        "center--tach-gear-caption"
+      ],
+      "fill | rgba(135, 146, 139, 0.4)": [
+        "circle"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "filter | drop-shadow(rgba(0, 0, 0, 0.733) 1px 3px 2px)": [
+        "left--speed-hand",
+        "center--tach-hand"
+      ],
+      "filter | drop-shadow(rgba(231, 88, 79, 0.44) 0px 0px 1px)": [
+        "ring-bars"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "outlineColor | rgb(82, 91, 84)": [
+        "SPAN",
+        "strip-clutch",
+        "clutch-led"
+      ],
+      "stroke | rgb(102, 109, 102)": [
+        "path"
+      ],
+      "stroke | rgb(155, 100, 22)": [
+        "rect"
+      ],
+      "stroke | rgb(155, 75, 21)": [
+        "right--g-dot"
+      ],
+      "stroke | rgb(172, 179, 170)": [
+        "path"
+      ],
+      "stroke | rgb(183, 40, 36)": [
+        "line",
+        "path"
+      ],
+      "stroke | rgb(231, 88, 79)": [
+        "center--shift-ring-seg-0",
+        "center--shift-ring-seg-1",
+        "center--shift-ring-seg-2"
+      ],
+      "stroke | rgb(245, 196, 0)": [
+        "path"
+      ],
+      "stroke | rgb(252, 159, 81)": [
+        "right--g-vector"
+      ],
+      "stroke | rgb(32, 39, 35)": [
+        "path"
+      ],
+      "stroke | rgb(36, 43, 38)": [
+        "svg",
+        "path"
+      ],
+      "stroke | rgb(37, 55, 43)": [
+        "path"
+      ],
+      "stroke | rgb(40, 96, 68)": [
+        "left--speed-fuel"
+      ],
+      "stroke | rgb(5, 8, 7)": [
+        "line"
+      ],
+      "stroke | rgb(52, 194, 107)": [
+        "path"
+      ],
+      "stroke | rgb(53, 59, 55)": [
+        "line"
+      ],
+      "stroke | rgb(66, 73, 64)": [
+        "circle"
+      ],
+      "stroke | rgb(70, 76, 73)": [
+        "ring-track"
+      ],
+      "stroke | rgb(77, 85, 76)": [
+        "circle"
+      ],
+      "stroke | rgb(94, 94, 94)": [
+        "path"
+      ]
+    },
+    "engine": {
+      "backgroundColor | rgb(119, 125, 118)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(155, 100, 22)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(216, 216, 211)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(116, 126, 117, 0.333)": [
+        "strip-divider"
+      ],
+      "backgroundColor | rgba(243, 241, 232, 0.7)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(150, 157, 154), rgb(243, 245, 239) 14%, rgb(160, 167, 164) 29%, rgb(93, 103, 101) 49%, rgb(238, 240, 234) 65%, rgb(146, 156, 152) 80%, rgb(178, 186, 181))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(252, 253, 247), rgb(155, 165, 160) 35%, rgb(94, 105, 99) 70%, rgb(227, 231, 223))": [
+        "window-mode"
+      ],
+      "backgroundImage | radial-gradient(at 42% 32%, rgb(250, 249, 243), rgb(243, 241, 232) 82%)": [
+        "lens"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(250, 251, 244), rgb(227, 231, 223) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0px, rgba(255, 255, 255, 0.024) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(116, 126, 117)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(36, 43, 38)": [
+        "svg",
+        "path",
+        "window-direction"
+      ],
+      "borderTopColor | rgb(82, 91, 84)": [
+        "SPAN",
+        "SMALL"
+      ],
+      "borderTopColor | rgba(116, 126, 117, 0.333)": [
+        "readout-strip"
+      ],
+      "boxShadow | rgb(114, 124, 119) 0px 0px 0px 2px, rgba(0, 0, 0, 0.19) 0px 2px 5px 0px, rgba(255, 255, 255, 0.7) 0px 1px 1px 0px inset, rgb(101, 111, 105) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(116, 124, 117) 0px 0px 0px 2px, rgba(0, 0, 0, 0.094) 0px 3px 6px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.19) 0px 1px 3px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(255, 255, 255, 0.7) 0px 1px 0px 0px, rgba(0, 0, 0, 0.19) 0px 3px 6px 0px": [
+        "window-mode"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "color | rgb(82, 91, 84)": [
+        "SPAN",
+        "SMALL"
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(183, 40, 36)": [
+        "text",
+        "load-hand-blade",
+        "circle"
+      ],
+      "fill | rgb(22, 27, 28)": [
+        "rect"
+      ],
+      "fill | rgb(23, 42, 37)": [
+        "rect"
+      ],
+      "fill | rgb(232, 37, 30)": [
+        "circle"
+      ],
+      "fill | rgb(24, 24, 26)": [
+        "text",
+        "coolant-number",
+        "ignition"
+      ],
+      "fill | rgb(243, 241, 232)": [
+        "coolant-dot"
+      ],
+      "fill | rgb(25, 29, 27)": [
+        "circle"
+      ],
+      "fill | rgb(254, 230, 120)": [
+        "load-cell-0",
+        "load-cell-1",
+        "load-cell-2"
+      ],
+      "fill | rgb(255, 122, 26)": [
+        "path",
+        "circle"
+      ],
+      "fill | rgb(36, 43, 38)": [
+        "rect"
+      ],
+      "fill | rgb(40, 96, 68)": [
+        "coolant-status",
+        "text",
+        "intake-number"
+      ],
+      "fill | rgb(7, 17, 13)": [
+        "rect"
+      ],
+      "fill | rgb(8, 8, 8)": [
+        "scale-number",
+        "text",
+        "load-number"
+      ],
+      "fill | rgb(96, 183, 136)": [
+        "intake-column",
+        "circle",
+        "intake-marker"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "filter | drop-shadow(rgba(0, 0, 0, 0.733) 1px 3px 2px)": [
+        "load-hand"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "outlineColor | rgb(82, 91, 84)": [
+        "SPAN",
+        "SMALL"
+      ],
+      "stroke | rgb(149, 172, 179)": [
+        "line"
+      ],
+      "stroke | rgb(183, 40, 36)": [
+        "path",
+        "line"
+      ],
+      "stroke | rgb(255, 122, 26)": [
+        "path"
+      ],
+      "stroke | rgb(36, 43, 38)": [
+        "svg",
+        "path",
+        "circle"
+      ],
+      "stroke | rgb(39, 58, 64)": [
+        "path"
+      ],
+      "stroke | rgb(44, 73, 153)": [
+        "path"
+      ],
+      "stroke | rgb(53, 59, 55)": [
+        "coolant-arc",
+        "coolant-dot"
+      ],
+      "stroke | rgb(61, 103, 88)": [
+        "rect"
+      ],
+      "stroke | rgb(77, 85, 76)": [
+        "circle"
+      ],
+      "stroke | rgb(8, 8, 8)": [
+        "line",
+        "rect"
+      ]
+    },
+    "session": {
+      "backgroundColor | rgb(119, 125, 118)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(155, 100, 22)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(216, 216, 211)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(116, 126, 117, 0.333)": [
+        "strip-divider"
+      ],
+      "backgroundColor | rgba(243, 241, 232, 0.7)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(150, 157, 154), rgb(243, 245, 239) 14%, rgb(160, 167, 164) 29%, rgb(93, 103, 101) 49%, rgb(238, 240, 234) 65%, rgb(146, 156, 152) 80%, rgb(178, 186, 181))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(252, 253, 247), rgb(155, 165, 160) 35%, rgb(94, 105, 99) 70%, rgb(227, 231, 223))": [
+        "window-mode"
+      ],
+      "backgroundImage | radial-gradient(at 42% 32%, rgb(250, 249, 243), rgb(243, 241, 232) 82%)": [
+        "lens"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(250, 251, 244), rgb(227, 231, 223) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0px, rgba(255, 255, 255, 0.024) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(116, 126, 117)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(36, 43, 38)": [
+        "svg",
+        "path",
+        "window-direction"
+      ],
+      "borderTopColor | rgb(82, 91, 84)": [
+        "SPAN"
+      ],
+      "borderTopColor | rgba(116, 126, 117, 0.333)": [
+        "readout-strip"
+      ],
+      "boxShadow | rgb(114, 124, 119) 0px 0px 0px 2px, rgba(0, 0, 0, 0.19) 0px 2px 5px 0px, rgba(255, 255, 255, 0.7) 0px 1px 1px 0px inset, rgb(101, 111, 105) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(116, 124, 117) 0px 0px 0px 2px, rgba(0, 0, 0, 0.094) 0px 3px 6px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.19) 0px 1px 3px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(255, 255, 255, 0.7) 0px 1px 0px 0px, rgba(0, 0, 0, 0.19) 0px 3px 6px 0px": [
+        "window-mode"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "color | rgb(82, 91, 84)": [
+        "SPAN"
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(198, 205, 192)": [
+        "rect"
+      ],
+      "fill | rgb(215, 224, 223)": [
+        "rect"
+      ],
+      "fill | rgb(227, 231, 223)": [
+        "rect"
+      ],
+      "fill | rgb(24, 24, 26)": [
+        "fuel-range",
+        "trip-distance",
+        "trip-avg"
+      ],
+      "fill | rgb(245, 196, 0)": [
+        "path",
+        "circle"
+      ],
+      "fill | rgb(40, 96, 68)": [
+        "text",
+        "fuel-number"
+      ],
+      "fill | rgb(53, 59, 55)": [
+        "battery-cell-0",
+        "battery-cell-1",
+        "battery-cell-2"
+      ],
+      "fill | rgb(69, 98, 123)": [
+        "rect"
+      ],
+      "fill | rgb(96, 101, 98)": [
+        "text",
+        "trip-unit"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "outlineColor | rgb(82, 91, 84)": [
+        "SPAN"
+      ],
+      "stroke | rgb(116, 126, 117)": [
+        "rect"
+      ],
+      "stroke | rgb(183, 40, 36)": [
+        "path"
+      ],
+      "stroke | rgb(245, 196, 0)": [
+        "path"
+      ],
+      "stroke | rgb(34, 53, 41)": [
+        "path"
+      ],
+      "stroke | rgb(36, 43, 38)": [
+        "svg",
+        "path",
+        "circle"
+      ],
+      "stroke | rgb(40, 96, 68)": [
+        "fuel-arc"
+      ],
+      "stroke | rgb(52, 194, 107)": [
+        "path"
+      ],
+      "stroke | rgb(6, 11, 8)": [
+        "line"
+      ],
+      "stroke | rgb(72, 82, 62)": [
+        "path"
+      ],
+      "stroke | rgb(74, 74, 74)": [
+        "circle"
+      ],
+      "stroke | rgb(92, 115, 122)": [
+        "rect"
+      ],
+      "stroke | rgb(94, 94, 94)": [
+        "path"
+      ]
+    },
+    "dynamics": {
+      "backgroundColor | rgb(119, 125, 118)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(155, 100, 22)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(216, 216, 211)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(243, 241, 232, 0.7)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(150, 157, 154), rgb(243, 245, 239) 14%, rgb(160, 167, 164) 29%, rgb(93, 103, 101) 49%, rgb(238, 240, 234) 65%, rgb(146, 156, 152) 80%, rgb(178, 186, 181))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(252, 253, 247), rgb(155, 165, 160) 35%, rgb(94, 105, 99) 70%, rgb(227, 231, 223))": [
+        "window-mode"
+      ],
+      "backgroundImage | radial-gradient(at 42% 32%, rgb(250, 249, 243), rgb(243, 241, 232) 82%)": [
+        "lens"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(250, 251, 244), rgb(227, 231, 223) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0px, rgba(255, 255, 255, 0.024) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(116, 126, 117)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "borderTopColor | rgb(128, 84, 17)": [
+        "SPAN",
+        "oil-value"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(36, 43, 38)": [
+        "svg",
+        "path",
+        "window-direction"
+      ],
+      "borderTopColor | rgb(96, 101, 98)": [
+        "dynamics-demo"
+      ],
+      "borderTopColor | rgba(155, 100, 22, 0.5)": [
+        "panel-oil"
+      ],
+      "boxShadow | rgb(114, 124, 119) 0px 0px 0px 2px, rgba(0, 0, 0, 0.19) 0px 2px 5px 0px, rgba(255, 255, 255, 0.7) 0px 1px 1px 0px inset, rgb(101, 111, 105) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(116, 124, 117) 0px 0px 0px 2px, rgba(0, 0, 0, 0.094) 0px 3px 6px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.19) 0px 1px 3px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(255, 255, 255, 0.7) 0px 1px 0px 0px, rgba(0, 0, 0, 0.19) 0px 3px 6px 0px": [
+        "window-mode"
+      ],
+      "color | rgb(128, 84, 17)": [
+        "SPAN",
+        "oil-value"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "color | rgb(96, 101, 98)": [
+        "dynamics-demo"
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(105, 82, 134)": [
+        "text",
+        "lambda-marker"
+      ],
+      "fill | rgb(155, 75, 21)": [
+        "text"
+      ],
+      "fill | rgb(161, 66, 60)": [
+        "text"
+      ],
+      "fill | rgb(232, 37, 30)": [
+        "circle"
+      ],
+      "fill | rgb(24, 24, 26)": [
+        "text",
+        "brake-value",
+        "steer-value"
+      ],
+      "fill | rgb(245, 196, 0)": [
+        "circle"
+      ],
+      "fill | rgb(254, 230, 120)": [
+        "steer-marker"
+      ],
+      "fill | rgb(255, 122, 26)": [
+        "path",
+        "circle"
+      ],
+      "fill | rgb(36, 43, 38)": [
+        "rect"
+      ],
+      "fill | rgb(40, 96, 68)": [
+        "text",
+        "wheel-fl",
+        "wheel-fr"
+      ],
+      "fill | rgb(52, 194, 107)": [
+        "circle"
+      ],
+      "fill | rgb(53, 59, 55)": [
+        "brake-marker"
+      ],
+      "fill | rgb(57, 118, 139)": [
+        "yaw-marker",
+        "text"
+      ],
+      "fill | rgb(96, 101, 98)": [
+        "text",
+        "wheel-units"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "outlineColor | rgb(128, 84, 17)": [
+        "SPAN",
+        "oil-value"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "outlineColor | rgb(96, 101, 98)": [
+        "dynamics-demo"
+      ],
+      "stroke | rgb(160, 168, 161)": [
+        "path"
+      ],
+      "stroke | rgb(252, 159, 81)": [
+        "o2-trace"
+      ],
+      "stroke | rgb(255, 122, 26)": [
+        "path"
+      ],
+      "stroke | rgb(36, 43, 38)": [
+        "svg",
+        "path",
+        "line"
+      ],
+      "stroke | rgb(53, 59, 55)": [
+        "line",
+        "steer-fill",
+        "path"
+      ],
+      "stroke | rgb(57, 118, 139)": [
+        "yaw-fill"
+      ],
+      "stroke | rgb(7, 10, 11)": [
+        "line",
+        "path"
+      ],
+      "stroke | rgb(85, 90, 88)": [
+        "path"
+      ],
+      "stroke | rgb(94, 94, 94)": [
+        "path"
+      ]
+    },
+    "school": {
+      "backgroundColor | rgb(119, 125, 118)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(122, 130, 119)": [
+        "clutch-led"
+      ],
+      "backgroundColor | rgb(155, 100, 22)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(216, 216, 211)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgb(254, 230, 120)": [
+        "lens"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(116, 126, 117, 0.333)": [
+        "strip-divider"
+      ],
+      "backgroundColor | rgba(243, 241, 232, 0.7)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(150, 157, 154), rgb(243, 245, 239) 14%, rgb(160, 167, 164) 29%, rgb(93, 103, 101) 49%, rgb(238, 240, 234) 65%, rgb(146, 156, 152) 80%, rgb(178, 186, 181))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(252, 253, 247), rgb(155, 165, 160) 35%, rgb(94, 105, 99) 70%, rgb(227, 231, 223))": [
+        "window-mode"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(250, 251, 244), rgb(227, 231, 223) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0px, rgba(255, 255, 255, 0.024) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(116, 126, 117)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "borderTopColor | rgb(128, 84, 17)": [
+        "mode-label mode-city selected",
+        "event-score"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(36, 43, 38)": [
+        "svg",
+        "path",
+        "window-direction"
+      ],
+      "borderTopColor | rgb(40, 96, 68)": [
+        "delta",
+        "SPAN"
+      ],
+      "borderTopColor | rgb(82, 91, 84)": [
+        "TH",
+        "TD",
+        "SMALL"
+      ],
+      "borderTopColor | rgb(96, 101, 98)": [
+        "mode-label mode-eco ",
+        "mode-label mode-perf "
+      ],
+      "borderTopColor | rgba(116, 126, 117, 0.333)": [
+        "readout-strip"
+      ],
+      "boxShadow | rgb(114, 124, 119) 0px 0px 0px 2px, rgba(0, 0, 0, 0.19) 0px 2px 5px 0px, rgba(255, 255, 255, 0.7) 0px 1px 1px 0px inset, rgb(101, 111, 105) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(116, 124, 117) 0px 0px 0px 2px, rgba(0, 0, 0, 0.094) 0px 2px 6px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.19) 0px 1px 3px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(255, 255, 255, 0.7) 0px 1px 0px 0px, rgba(0, 0, 0, 0.19) 0px 3px 6px 0px": [
+        "window-mode"
+      ],
+      "color | rgb(128, 84, 17)": [
+        "mode-label mode-city selected",
+        "event-score"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "color | rgb(40, 96, 68)": [
+        "delta",
+        "SPAN"
+      ],
+      "color | rgb(82, 91, 84)": [
+        "TH",
+        "TD",
+        "SMALL"
+      ],
+      "color | rgb(96, 101, 98)": [
+        "mode-label mode-eco ",
+        "mode-label mode-perf "
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(183, 40, 36)": [
+        "path",
+        "circle"
+      ],
+      "fill | rgb(195, 74, 61)": [
+        "path"
+      ],
+      "fill | rgb(20, 26, 27)": [
+        "circle"
+      ],
+      "fill | rgb(200, 197, 164)": [
+        "text"
+      ],
+      "fill | rgb(232, 37, 30)": [
+        "circle"
+      ],
+      "fill | rgb(245, 196, 0)": [
+        "circle"
+      ],
+      "fill | rgb(254, 230, 120)": [
+        "rev-score",
+        "shift-number"
+      ],
+      "fill | rgb(35, 38, 28)": [
+        "circle"
+      ],
+      "fill | rgb(8, 8, 8)": [
+        "scale-number",
+        "text",
+        "score-mode"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "filter | drop-shadow(rgba(0, 0, 0, 0.733) 1px 3px 2px)": [
+        "score-hand"
+      ],
+      "outlineColor | rgb(128, 84, 17)": [
+        "mode-label mode-city selected",
+        "event-score"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "outlineColor | rgb(40, 96, 68)": [
+        "delta",
+        "SPAN"
+      ],
+      "outlineColor | rgb(82, 91, 84)": [
+        "TH",
+        "TD",
+        "SMALL"
+      ],
+      "outlineColor | rgb(96, 101, 98)": [
+        "mode-label mode-eco ",
+        "mode-label mode-perf "
+      ],
+      "stroke | rgb(105, 113, 108)": [
+        "circle"
+      ],
+      "stroke | rgb(185, 100, 86)": [
+        "circle"
+      ],
+      "stroke | rgb(231, 138, 126)": [
+        "path"
+      ],
+      "stroke | rgb(36, 43, 38)": [
+        "svg",
+        "path",
+        "circle"
+      ],
+      "stroke | rgb(74, 74, 74)": [
+        "circle"
+      ],
+      "stroke | rgb(8, 8, 8)": [
+        "line"
+      ]
+    },
+    "settings": {
+      "backgroundColor | rgb(119, 125, 118)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(155, 100, 22)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(216, 216, 211)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgb(227, 231, 223)": [
+        "theme-mode",
+        "layout-slot",
+        "layout-kind"
+      ],
+      "backgroundColor | rgb(233, 235, 227)": [
+        "studio"
+      ],
+      "backgroundColor | rgb(255, 255, 255)": [
+        "progress",
+        "light-time",
+        "light-direction"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(116, 126, 117, 0.333)": [
+        "strip-divider"
+      ],
+      "backgroundColor | rgba(243, 241, 232, 0.7)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundColor | rgba(243, 241, 232, 0.98)": [
+        "review-drawer"
+      ],
+      "backgroundColor | rgba(255, 255, 255, 0.01)": [
+        "drawer-close"
+      ],
+      "backgroundColor | rgba(255, 255, 255, 0.024)": [
+        "light-preset active"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(150, 157, 154), rgb(243, 245, 239) 14%, rgb(160, 167, 164) 29%, rgb(93, 103, 101) 49%, rgb(238, 240, 234) 65%, rgb(146, 156, 152) 80%, rgb(178, 186, 181))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(252, 253, 247), rgb(155, 165, 160) 35%, rgb(94, 105, 99) 70%, rgb(227, 231, 223))": [
+        "window-mode"
+      ],
+      "backgroundImage | radial-gradient(at 42% 32%, rgb(250, 249, 243), rgb(243, 241, 232) 82%)": [
+        "lens"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(250, 251, 244), rgb(227, 231, 223) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0px, rgba(255, 255, 255, 0.024) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(0, 0, 0)": [
+        "INPUT"
+      ],
+      "borderTopColor | rgb(116, 126, 117)": [
+        "drawer-toggle",
+        "focus",
+        "review-drawer"
+      ],
+      "borderTopColor | rgb(124, 137, 121)": [
+        "progress-time"
+      ],
+      "borderTopColor | rgb(128, 84, 17)": [
+        "shift-ring-mode-label",
+        "light-time-out",
+        "light-direction-out"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(157, 150, 142)": [
+        "progress",
+        "light-time",
+        "light-direction"
+      ],
+      "borderTopColor | rgb(160, 168, 161)": [
+        "studio"
+      ],
+      "borderTopColor | rgb(186, 197, 172)": [
+        "drawer-heading",
+        "SPAN"
+      ],
+      "borderTopColor | rgb(227, 217, 181)": [
+        "svg",
+        "circle",
+        "path"
+      ],
+      "borderTopColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(36, 43, 38)": [
+        "svg",
+        "path",
+        "window-direction"
+      ],
+      "borderTopColor | rgb(41, 49, 40)": [
+        "studio-actions"
+      ],
+      "borderTopColor | rgb(52, 57, 55)": [
+        "drawer-close"
+      ],
+      "borderTopColor | rgb(82, 91, 84)": [
+        "SPAN",
+        "tab-drive",
+        "tab-engine"
+      ],
+      "borderTopColor | rgb(89, 104, 88)": [
+        "svg",
+        "path"
+      ],
+      "borderTopColor | rgb(94, 102, 90)": [
+        "light-preset active"
+      ],
+      "borderTopColor | rgb(98, 110, 100)": [
+        "small-caption"
+      ],
+      "borderTopColor | rgba(0, 0, 0, 0)": [
+        "light-preset"
+      ],
+      "borderTopColor | rgba(116, 126, 117, 0.333)": [
+        "readout-strip"
+      ],
+      "borderTopColor | rgba(117, 129, 122, 0.333)": [
+        "layout-controls"
+      ],
+      "boxShadow | rgb(114, 124, 119) 0px 0px 0px 2px, rgba(0, 0, 0, 0.19) 0px 2px 5px 0px, rgba(255, 255, 255, 0.7) 0px 1px 1px 0px inset, rgb(101, 111, 105) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(116, 124, 117) 0px 0px 0px 2px, rgba(0, 0, 0, 0.094) 0px 3px 6px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.19) 0px 1px 3px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.733) 0px -12px 80px 0px": [
+        "review-drawer"
+      ],
+      "boxShadow | rgba(255, 255, 255, 0.043) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 3px 0px": [
+        "layout-place",
+        "layout-edit",
+        "layout-power"
+      ],
+      "boxShadow | rgba(255, 255, 255, 0.7) 0px 1px 0px 0px, rgba(0, 0, 0, 0.19) 0px 3px 6px 0px": [
+        "window-mode"
+      ],
+      "color | rgb(0, 0, 0)": [
+        "INPUT"
+      ],
+      "color | rgb(124, 137, 121)": [
+        "progress-time"
+      ],
+      "color | rgb(128, 84, 17)": [
+        "shift-ring-mode-label",
+        "light-time-out",
+        "light-direction-out"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(157, 150, 142)": [
+        "progress",
+        "light-time",
+        "light-direction"
+      ],
+      "color | rgb(186, 197, 172)": [
+        "drawer-heading",
+        "SPAN",
+        "drawer-close"
+      ],
+      "color | rgb(227, 217, 181)": [
+        "light-preset active",
+        "svg",
+        "circle"
+      ],
+      "color | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "color | rgb(82, 91, 84)": [
+        "SPAN",
+        "tab-drive",
+        "tab-engine"
+      ],
+      "color | rgb(89, 104, 88)": [
+        "light-preset",
+        "svg",
+        "path"
+      ],
+      "color | rgb(98, 110, 100)": [
+        "small-caption"
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(198, 205, 192)": [
+        "rect"
+      ],
+      "fill | rgb(215, 224, 223)": [
+        "rect"
+      ],
+      "fill | rgb(227, 231, 223)": [
+        "rect"
+      ],
+      "fill | rgb(24, 24, 26)": [
+        "fuel-range",
+        "trip-distance",
+        "trip-avg"
+      ],
+      "fill | rgb(245, 196, 0)": [
+        "path",
+        "circle"
+      ],
+      "fill | rgb(36, 43, 38)": [
+        "path"
+      ],
+      "fill | rgb(40, 96, 68)": [
+        "text",
+        "fuel-number"
+      ],
+      "fill | rgb(53, 59, 55)": [
+        "battery-cell-0",
+        "battery-cell-1",
+        "battery-cell-2"
+      ],
+      "fill | rgb(69, 98, 123)": [
+        "rect"
+      ],
+      "fill | rgb(96, 101, 98)": [
+        "text",
+        "trip-unit"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "outlineColor | rgb(0, 0, 0)": [
+        "INPUT"
+      ],
+      "outlineColor | rgb(124, 137, 121)": [
+        "progress-time"
+      ],
+      "outlineColor | rgb(128, 84, 17)": [
+        "shift-ring-mode-label",
+        "light-time-out",
+        "light-direction-out"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(157, 150, 142)": [
+        "progress",
+        "light-time",
+        "light-direction"
+      ],
+      "outlineColor | rgb(186, 197, 172)": [
+        "drawer-heading",
+        "SPAN",
+        "drawer-close"
+      ],
+      "outlineColor | rgb(227, 217, 181)": [
+        "light-preset active",
+        "svg",
+        "circle"
+      ],
+      "outlineColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "outlineColor | rgb(82, 91, 84)": [
+        "SPAN",
+        "tab-drive",
+        "tab-engine"
+      ],
+      "outlineColor | rgb(89, 104, 88)": [
+        "light-preset",
+        "svg",
+        "path"
+      ],
+      "outlineColor | rgb(98, 110, 100)": [
+        "small-caption"
+      ],
+      "stroke | rgb(116, 126, 117)": [
+        "rect"
+      ],
+      "stroke | rgb(183, 40, 36)": [
+        "path"
+      ],
+      "stroke | rgb(227, 217, 181)": [
+        "svg",
+        "circle",
+        "path"
+      ],
+      "stroke | rgb(245, 196, 0)": [
+        "path"
+      ],
+      "stroke | rgb(34, 53, 41)": [
+        "path"
+      ],
+      "stroke | rgb(36, 43, 38)": [
+        "svg",
+        "path",
+        "circle"
+      ],
+      "stroke | rgb(40, 96, 68)": [
+        "fuel-arc"
+      ],
+      "stroke | rgb(52, 194, 107)": [
+        "path"
+      ],
+      "stroke | rgb(6, 11, 8)": [
+        "line"
+      ],
+      "stroke | rgb(72, 82, 62)": [
+        "path"
+      ],
+      "stroke | rgb(74, 74, 74)": [
+        "circle"
+      ],
+      "stroke | rgb(89, 104, 88)": [
+        "svg",
+        "path"
+      ],
+      "stroke | rgb(92, 115, 122)": [
+        "rect"
+      ],
+      "stroke | rgb(94, 94, 94)": [
+        "path"
+      ]
+    },
+    "power": {
+      "backgroundColor | rgb(119, 125, 118)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(122, 130, 119)": [
+        "clutch-led"
+      ],
+      "backgroundColor | rgb(155, 100, 22)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(17, 26, 27)": [
+        "lens"
+      ],
+      "backgroundColor | rgb(216, 216, 211)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(116, 126, 117, 0.333)": [
+        "strip-divider"
+      ],
+      "backgroundColor | rgba(243, 241, 232, 0.7)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundColor | rgba(245, 237, 207, 0.96)": [
+        "toast"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(150, 157, 154), rgb(243, 245, 239) 14%, rgb(160, 167, 164) 29%, rgb(93, 103, 101) 49%, rgb(238, 240, 234) 65%, rgb(146, 156, 152) 80%, rgb(178, 186, 181))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(252, 253, 247), rgb(155, 165, 160) 35%, rgb(94, 105, 99) 70%, rgb(227, 231, 223))": [
+        "window-mode"
+      ],
+      "backgroundImage | radial-gradient(at 42% 32%, rgb(250, 249, 243), rgb(243, 241, 232) 82%)": [
+        "lens"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(250, 251, 244), rgb(227, 231, 223) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0px, rgba(255, 255, 255, 0.024) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(116, 126, 117)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(155, 100, 22)": [
+        "toast"
+      ],
+      "borderTopColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(36, 43, 38)": [
+        "svg",
+        "path",
+        "window-direction"
+      ],
+      "borderTopColor | rgb(82, 91, 84)": [
+        "SPAN",
+        "strip-clutch",
+        "clutch-led"
+      ],
+      "borderTopColor | rgba(116, 126, 117, 0.333)": [
+        "readout-strip"
+      ],
+      "boxShadow | rgb(114, 124, 119) 0px 0px 0px 2px, rgba(0, 0, 0, 0.19) 0px 2px 5px 0px, rgba(255, 255, 255, 0.7) 0px 1px 1px 0px inset, rgb(101, 111, 105) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(116, 124, 117) 0px 0px 0px 2px, rgba(0, 0, 0, 0.094) 0px 3px 6px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgb(7, 9, 9) 0px 0px 0px 2px, rgb(0, 0, 0) 0px 5px 9px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.19) 0px 1px 3px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.533) 0px 8px 35px 0px": [
+        "toast"
+      ],
+      "boxShadow | rgba(255, 255, 255, 0.7) 0px 1px 0px 0px, rgba(0, 0, 0, 0.19) 0px 3px 6px 0px": [
+        "window-mode"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "color | rgb(82, 91, 84)": [
+        "SPAN",
+        "strip-clutch",
+        "clutch-led"
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(145, 6, 42)": [
+        "center--tach-hand-blade"
+      ],
+      "fill | rgb(155, 100, 22)": [
+        "circle",
+        "text"
+      ],
+      "fill | rgb(183, 40, 36)": [
+        "scale-number"
+      ],
+      "fill | rgb(202, 202, 202)": [
+        "text"
+      ],
+      "fill | rgb(229, 220, 181)": [
+        "center--tach-target"
+      ],
+      "fill | rgb(231, 88, 79)": [
+        "text",
+        "mini-right--power-hp"
+      ],
+      "fill | rgb(232, 37, 30)": [
+        "circle"
+      ],
+      "fill | rgb(24, 24, 26)": [
+        "scale-number",
+        "left--speed-number",
+        "text"
+      ],
+      "fill | rgb(243, 241, 232)": [
+        "circle"
+      ],
+      "fill | rgb(245, 196, 0)": [
+        "circle",
+        "path"
+      ],
+      "fill | rgb(245, 237, 207)": [
+        "rect"
+      ],
+      "fill | rgb(25, 29, 27)": [
+        "circle"
+      ],
+      "fill | rgb(252, 159, 81)": [
+        "left--speed-hand-blade",
+        "circle",
+        "right--g-dot-halo"
+      ],
+      "fill | rgb(254, 230, 120)": [
+        "text",
+        "mini-right--power-torque"
+      ],
+      "fill | rgb(40, 96, 68)": [
+        "left--fuel-label",
+        "text"
+      ],
+      "fill | rgb(52, 194, 107)": [
+        "circle"
+      ],
+      "fill | rgb(96, 101, 98)": [
+        "text",
+        "left--odometer",
+        "center--tach-gear-caption"
+      ],
+      "fill | rgba(135, 146, 139, 0.4)": [
+        "circle"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "filter | drop-shadow(rgba(0, 0, 0, 0.733) 1px 3px 2px)": [
+        "left--speed-hand",
+        "center--tach-hand"
+      ],
+      "filter | drop-shadow(rgba(231, 88, 79, 0.44) 0px 0px 1px)": [
+        "ring-bars"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(24, 24, 26)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(36, 43, 38)": [
+        "drawer-toggle",
+        "svg",
+        "path"
+      ],
+      "outlineColor | rgb(82, 91, 84)": [
+        "SPAN",
+        "strip-clutch",
+        "clutch-led"
+      ],
+      "stroke | rgb(102, 109, 102)": [
+        "path"
+      ],
+      "stroke | rgb(155, 100, 22)": [
+        "rect"
+      ],
+      "stroke | rgb(155, 75, 21)": [
+        "right--g-dot"
+      ],
+      "stroke | rgb(172, 179, 170)": [
+        "path"
+      ],
+      "stroke | rgb(183, 40, 36)": [
+        "line",
+        "path"
+      ],
+      "stroke | rgb(231, 88, 79)": [
+        "center--shift-ring-seg-0",
+        "center--shift-ring-seg-1",
+        "center--shift-ring-seg-2"
+      ],
+      "stroke | rgb(245, 196, 0)": [
+        "path"
+      ],
+      "stroke | rgb(252, 159, 81)": [
+        "right--g-vector"
+      ],
+      "stroke | rgb(254, 230, 120)": [
+        "mini-right--power-torque-bar-0",
+        "mini-right--power-torque-bar-1",
+        "mini-right--power-torque-bar-2"
+      ],
+      "stroke | rgb(32, 39, 35)": [
+        "path"
+      ],
+      "stroke | rgb(36, 43, 38)": [
+        "svg",
+        "path"
+      ],
+      "stroke | rgb(37, 55, 43)": [
+        "path"
+      ],
+      "stroke | rgb(40, 96, 68)": [
+        "left--speed-fuel"
+      ],
+      "stroke | rgb(5, 8, 7)": [
+        "line"
+      ],
+      "stroke | rgb(52, 194, 107)": [
+        "path"
+      ],
+      "stroke | rgb(53, 59, 55)": [
+        "line"
+      ],
+      "stroke | rgb(57, 69, 72)": [
+        "power-track"
+      ],
+      "stroke | rgb(66, 73, 64)": [
+        "circle"
+      ],
+      "stroke | rgb(70, 76, 73)": [
+        "ring-track"
+      ],
+      "stroke | rgb(77, 85, 76)": [
+        "circle"
+      ],
+      "stroke | rgb(94, 94, 94)": [
+        "path"
+      ]
+    }
+  },
+  "dark": {
+    "session": {
+      "backgroundColor | rgb(254, 230, 120)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(37, 40, 41)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgb(43, 48, 44)": [
+        "strip-divider"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(131, 139, 135, 0.4)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgba(32, 39, 39, 0.72)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(21, 26, 28), rgb(101, 110, 110) 14%, rgb(45, 52, 54) 29%, rgb(16, 22, 25) 49%, rgb(120, 128, 127) 65%, rgb(49, 58, 61) 80%, rgb(21, 26, 28))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(135, 147, 143), rgb(39, 49, 49) 35%, rgb(17, 26, 27) 70%, rgb(86, 101, 96))": [
+        "window-mode"
+      ],
+      "backgroundImage | radial-gradient(at 42% 32%, rgb(17, 22, 23), rgb(3, 6, 7) 82%)": [
+        "lens"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(37, 49, 46), rgb(11, 18, 19) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.004) 0px, rgba(255, 255, 255, 0.004) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(153, 153, 153)": [
+        "SPAN"
+      ],
+      "borderTopColor | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "borderTopColor | rgba(116, 130, 122, 0.4)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "borderTopColor | rgba(185, 197, 190, 0.07)": [
+        "readout-strip"
+      ],
+      "boxShadow | rgb(21, 27, 28) 0px 0px 0px 2px, rgba(199, 210, 206, 0.145) 0px 1px 2px 0px, rgba(210, 219, 213, 0.27) 0px 1px 1px 0px inset, rgb(6, 9, 10) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(7, 9, 9) 0px 0px 0px 2px, rgb(0, 0, 0) 0px 5px 9px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.867) 0px 2px 5px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(182, 200, 190, 0.267) 0px 1px 0px 0px, rgba(0, 0, 0, 0.6) 0px 4px 10px 0px": [
+        "window-mode"
+      ],
+      "boxShadow | rgba(254, 230, 120, 0.145) 0px 0px 3px 0px": [
+        "SPAN"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(153, 153, 153)": [
+        "SPAN"
+      ],
+      "color | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(11, 16, 11)": [
+        "rect"
+      ],
+      "fill | rgb(15, 24, 34)": [
+        "rect"
+      ],
+      "fill | rgb(153, 153, 153)": [
+        "text",
+        "trip-unit"
+      ],
+      "fill | rgb(202, 202, 202)": [
+        "fuel-range",
+        "trip-distance",
+        "trip-avg"
+      ],
+      "fill | rgb(245, 196, 0)": [
+        "path",
+        "circle"
+      ],
+      "fill | rgb(34, 41, 31)": [
+        "rect"
+      ],
+      "fill | rgb(68, 148, 105)": [
+        "text",
+        "fuel-number"
+      ],
+      "fill | rgb(69, 98, 123)": [
+        "rect"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(153, 153, 153)": [
+        "SPAN"
+      ],
+      "outlineColor | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "stroke | rgb(107, 120, 97)": [
+        "rect"
+      ],
+      "stroke | rgb(183, 40, 36)": [
+        "path"
+      ],
+      "stroke | rgb(202, 202, 202)": [
+        "svg",
+        "path"
+      ],
+      "stroke | rgb(237, 237, 237)": [
+        "path",
+        "circle"
+      ],
+      "stroke | rgb(245, 196, 0)": [
+        "path"
+      ],
+      "stroke | rgb(34, 53, 41)": [
+        "path"
+      ],
+      "stroke | rgb(52, 194, 107)": [
+        "path"
+      ],
+      "stroke | rgb(6, 11, 8)": [
+        "line"
+      ],
+      "stroke | rgb(68, 148, 105)": [
+        "fuel-arc"
+      ],
+      "stroke | rgb(69, 98, 123)": [
+        "rect"
+      ],
+      "stroke | rgb(72, 82, 62)": [
+        "path"
+      ],
+      "stroke | rgb(74, 74, 74)": [
+        "circle"
+      ],
+      "stroke | rgb(94, 94, 94)": [
+        "path"
+      ]
+    },
+    "dynamics": {
+      "backgroundColor | rgb(254, 230, 120)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(37, 40, 41)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(131, 139, 135, 0.4)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgba(32, 39, 39, 0.72)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(21, 26, 28), rgb(101, 110, 110) 14%, rgb(45, 52, 54) 29%, rgb(16, 22, 25) 49%, rgb(120, 128, 127) 65%, rgb(49, 58, 61) 80%, rgb(21, 26, 28))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(135, 147, 143), rgb(39, 49, 49) 35%, rgb(17, 26, 27) 70%, rgb(86, 101, 96))": [
+        "window-mode"
+      ],
+      "backgroundImage | radial-gradient(at 42% 32%, rgb(17, 22, 23), rgb(3, 6, 7) 82%)": [
+        "lens"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(37, 49, 46), rgb(11, 18, 19) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.004) 0px, rgba(255, 255, 255, 0.004) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(153, 153, 153)": [
+        "dynamics-demo"
+      ],
+      "borderTopColor | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "borderTopColor | rgb(254, 230, 120)": [
+        "SPAN",
+        "oil-value"
+      ],
+      "borderTopColor | rgba(116, 130, 122, 0.4)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "borderTopColor | rgba(254, 230, 120, 0.376)": [
+        "panel-oil"
+      ],
+      "boxShadow | rgb(21, 27, 28) 0px 0px 0px 2px, rgba(199, 210, 206, 0.145) 0px 1px 2px 0px, rgba(210, 219, 213, 0.27) 0px 1px 1px 0px inset, rgb(6, 9, 10) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(7, 9, 9) 0px 0px 0px 2px, rgb(0, 0, 0) 0px 5px 9px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.867) 0px 2px 5px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(182, 200, 190, 0.267) 0px 1px 0px 0px, rgba(0, 0, 0, 0.6) 0px 4px 10px 0px": [
+        "window-mode"
+      ],
+      "boxShadow | rgba(254, 230, 120, 0.145) 0px 0px 3px 0px": [
+        "SPAN"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(153, 153, 153)": [
+        "dynamics-demo"
+      ],
+      "color | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "color | rgb(254, 230, 120)": [
+        "SPAN",
+        "oil-value"
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(149, 201, 221)": [
+        "yaw-marker",
+        "text"
+      ],
+      "fill | rgb(153, 153, 153)": [
+        "text",
+        "wheel-units"
+      ],
+      "fill | rgb(180, 165, 223)": [
+        "text",
+        "lambda-marker"
+      ],
+      "fill | rgb(202, 202, 202)": [
+        "text",
+        "brake-marker",
+        "brake-value"
+      ],
+      "fill | rgb(231, 138, 126)": [
+        "text"
+      ],
+      "fill | rgb(232, 37, 30)": [
+        "circle"
+      ],
+      "fill | rgb(237, 237, 237)": [
+        "rect"
+      ],
+      "fill | rgb(245, 196, 0)": [
+        "circle"
+      ],
+      "fill | rgb(252, 159, 81)": [
+        "text"
+      ],
+      "fill | rgb(254, 230, 120)": [
+        "steer-marker",
+        "text"
+      ],
+      "fill | rgb(255, 122, 26)": [
+        "path",
+        "circle"
+      ],
+      "fill | rgb(52, 194, 107)": [
+        "circle"
+      ],
+      "fill | rgb(96, 183, 136)": [
+        "wheel-fl",
+        "wheel-fr",
+        "wheel-rl"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(153, 153, 153)": [
+        "dynamics-demo"
+      ],
+      "outlineColor | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "outlineColor | rgb(254, 230, 120)": [
+        "SPAN",
+        "oil-value"
+      ],
+      "stroke | rgb(149, 201, 221)": [
+        "yaw-fill"
+      ],
+      "stroke | rgb(202, 202, 202)": [
+        "svg",
+        "path",
+        "line"
+      ],
+      "stroke | rgb(237, 237, 237)": [
+        "line",
+        "circle",
+        "path"
+      ],
+      "stroke | rgb(252, 159, 81)": [
+        "o2-trace"
+      ],
+      "stroke | rgb(254, 230, 120)": [
+        "steer-fill"
+      ],
+      "stroke | rgb(255, 122, 26)": [
+        "path"
+      ],
+      "stroke | rgb(65, 65, 65)": [
+        "path"
+      ],
+      "stroke | rgb(7, 10, 11)": [
+        "line",
+        "path"
+      ],
+      "stroke | rgb(85, 90, 88)": [
+        "path"
+      ],
+      "stroke | rgb(94, 94, 94)": [
+        "path"
+      ]
+    },
+    "school": {
+      "backgroundColor | rgb(122, 130, 119)": [
+        "clutch-led"
+      ],
+      "backgroundColor | rgb(254, 230, 120)": [
+        "lens",
+        "SPAN"
+      ],
+      "backgroundColor | rgb(37, 40, 41)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgb(43, 48, 44)": [
+        "strip-divider"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(131, 139, 135, 0.4)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgba(32, 39, 39, 0.72)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(21, 26, 28), rgb(101, 110, 110) 14%, rgb(45, 52, 54) 29%, rgb(16, 22, 25) 49%, rgb(120, 128, 127) 65%, rgb(49, 58, 61) 80%, rgb(21, 26, 28))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(135, 147, 143), rgb(39, 49, 49) 35%, rgb(17, 26, 27) 70%, rgb(86, 101, 96))": [
+        "window-mode"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(37, 49, 46), rgb(11, 18, 19) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.004) 0px, rgba(255, 255, 255, 0.004) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(103, 118, 92)": [
+        "SMALL"
+      ],
+      "borderTopColor | rgb(113, 132, 105)": [
+        "TD"
+      ],
+      "borderTopColor | rgb(128, 140, 128)": [
+        "SMALL"
+      ],
+      "borderTopColor | rgb(133, 142, 135)": [
+        "mode-label mode-eco ",
+        "mode-label mode-perf "
+      ],
+      "borderTopColor | rgb(140, 171, 130)": [
+        "delta",
+        "SPAN"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(153, 153, 153)": [
+        "SPAN",
+        "strip-clutch",
+        "clutch-led"
+      ],
+      "borderTopColor | rgb(180, 194, 169)": [
+        "school-tip"
+      ],
+      "borderTopColor | rgb(181, 192, 167)": [
+        "B"
+      ],
+      "borderTopColor | rgb(184, 198, 173)": [
+        "TH"
+      ],
+      "borderTopColor | rgb(194, 157, 116)": [
+        "delta",
+        "SPAN"
+      ],
+      "borderTopColor | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(212, 200, 141)": [
+        "event-score"
+      ],
+      "borderTopColor | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "borderTopColor | rgb(224, 230, 215)": [
+        "TD"
+      ],
+      "borderTopColor | rgb(238, 238, 222)": [
+        "H2"
+      ],
+      "borderTopColor | rgb(254, 230, 120)": [
+        "mode-label mode-city selected"
+      ],
+      "borderTopColor | rgba(116, 130, 122, 0.4)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "borderTopColor | rgba(185, 197, 190, 0.07)": [
+        "readout-strip"
+      ],
+      "boxShadow | rgb(21, 27, 28) 0px 0px 0px 2px, rgba(199, 210, 206, 0.145) 0px 1px 2px 0px, rgba(210, 219, 213, 0.27) 0px 1px 1px 0px inset, rgb(6, 9, 10) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(7, 9, 9) 0px 0px 0px 2px, rgb(0, 0, 0) 0px 5px 9px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.867) 0px 2px 5px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(182, 200, 190, 0.267) 0px 1px 0px 0px, rgba(0, 0, 0, 0.6) 0px 4px 10px 0px": [
+        "window-mode"
+      ],
+      "boxShadow | rgba(254, 230, 120, 0.145) 0px 0px 3px 0px": [
+        "SPAN"
+      ],
+      "color | rgb(103, 118, 92)": [
+        "SMALL"
+      ],
+      "color | rgb(113, 132, 105)": [
+        "TD"
+      ],
+      "color | rgb(128, 140, 128)": [
+        "SMALL"
+      ],
+      "color | rgb(133, 142, 135)": [
+        "mode-label mode-eco ",
+        "mode-label mode-perf "
+      ],
+      "color | rgb(140, 171, 130)": [
+        "delta",
+        "SPAN"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(153, 153, 153)": [
+        "SPAN",
+        "strip-clutch",
+        "clutch-led"
+      ],
+      "color | rgb(180, 194, 169)": [
+        "school-tip"
+      ],
+      "color | rgb(181, 192, 167)": [
+        "B"
+      ],
+      "color | rgb(184, 198, 173)": [
+        "TH"
+      ],
+      "color | rgb(194, 157, 116)": [
+        "delta",
+        "SPAN"
+      ],
+      "color | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(212, 200, 141)": [
+        "event-score"
+      ],
+      "color | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "color | rgb(224, 230, 215)": [
+        "TD"
+      ],
+      "color | rgb(238, 238, 222)": [
+        "H2"
+      ],
+      "color | rgb(254, 230, 120)": [
+        "mode-label mode-city selected"
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(183, 40, 36)": [
+        "path",
+        "circle"
+      ],
+      "fill | rgb(195, 74, 61)": [
+        "path"
+      ],
+      "fill | rgb(20, 26, 27)": [
+        "circle"
+      ],
+      "fill | rgb(200, 197, 164)": [
+        "text"
+      ],
+      "fill | rgb(232, 37, 30)": [
+        "circle"
+      ],
+      "fill | rgb(245, 196, 0)": [
+        "circle"
+      ],
+      "fill | rgb(254, 230, 120)": [
+        "rev-score",
+        "shift-number"
+      ],
+      "fill | rgb(35, 38, 28)": [
+        "circle"
+      ],
+      "fill | rgb(8, 8, 8)": [
+        "scale-number",
+        "text",
+        "score-mode"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "filter | drop-shadow(rgba(0, 0, 0, 0.733) 1px 3px 2px)": [
+        "score-hand"
+      ],
+      "outlineColor | rgb(103, 118, 92)": [
+        "SMALL"
+      ],
+      "outlineColor | rgb(113, 132, 105)": [
+        "TD"
+      ],
+      "outlineColor | rgb(128, 140, 128)": [
+        "SMALL"
+      ],
+      "outlineColor | rgb(133, 142, 135)": [
+        "mode-label mode-eco ",
+        "mode-label mode-perf "
+      ],
+      "outlineColor | rgb(140, 171, 130)": [
+        "delta",
+        "SPAN"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(153, 153, 153)": [
+        "SPAN",
+        "strip-clutch",
+        "clutch-led"
+      ],
+      "outlineColor | rgb(180, 194, 169)": [
+        "school-tip"
+      ],
+      "outlineColor | rgb(181, 192, 167)": [
+        "B"
+      ],
+      "outlineColor | rgb(184, 198, 173)": [
+        "TH"
+      ],
+      "outlineColor | rgb(194, 157, 116)": [
+        "delta",
+        "SPAN"
+      ],
+      "outlineColor | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(212, 200, 141)": [
+        "event-score"
+      ],
+      "outlineColor | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "outlineColor | rgb(224, 230, 215)": [
+        "TD"
+      ],
+      "outlineColor | rgb(238, 238, 222)": [
+        "H2"
+      ],
+      "outlineColor | rgb(254, 230, 120)": [
+        "mode-label mode-city selected"
+      ],
+      "stroke | rgb(105, 113, 108)": [
+        "circle"
+      ],
+      "stroke | rgb(185, 100, 86)": [
+        "circle"
+      ],
+      "stroke | rgb(202, 202, 202)": [
+        "svg",
+        "path"
+      ],
+      "stroke | rgb(231, 138, 126)": [
+        "path"
+      ],
+      "stroke | rgb(237, 237, 237)": [
+        "circle",
+        "path"
+      ],
+      "stroke | rgb(74, 74, 74)": [
+        "circle"
+      ],
+      "stroke | rgb(8, 8, 8)": [
+        "line"
+      ]
+    },
+    "drive": {
+      "backgroundColor | rgb(122, 130, 119)": [
+        "clutch-led"
+      ],
+      "backgroundColor | rgb(254, 230, 120)": [
+        "lens",
+        "SPAN"
+      ],
+      "backgroundColor | rgb(37, 40, 41)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgb(43, 48, 44)": [
+        "strip-divider"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(131, 139, 135, 0.4)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgba(32, 39, 39, 0.72)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(21, 26, 28), rgb(101, 110, 110) 14%, rgb(45, 52, 54) 29%, rgb(16, 22, 25) 49%, rgb(120, 128, 127) 65%, rgb(49, 58, 61) 80%, rgb(21, 26, 28))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(135, 147, 143), rgb(39, 49, 49) 35%, rgb(17, 26, 27) 70%, rgb(86, 101, 96))": [
+        "window-mode"
+      ],
+      "backgroundImage | radial-gradient(at 42% 32%, rgb(17, 22, 23), rgb(3, 6, 7) 82%)": [
+        "lens"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(37, 49, 46), rgb(11, 18, 19) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.004) 0px, rgba(255, 255, 255, 0.004) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(153, 153, 153)": [
+        "SPAN",
+        "strip-clutch",
+        "clutch-led"
+      ],
+      "borderTopColor | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "borderTopColor | rgba(116, 130, 122, 0.4)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "borderTopColor | rgba(185, 197, 190, 0.07)": [
+        "readout-strip"
+      ],
+      "boxShadow | rgb(21, 27, 28) 0px 0px 0px 2px, rgba(199, 210, 206, 0.145) 0px 1px 2px 0px, rgba(210, 219, 213, 0.27) 0px 1px 1px 0px inset, rgb(6, 9, 10) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(7, 9, 9) 0px 0px 0px 2px, rgb(0, 0, 0) 0px 5px 9px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.867) 0px 2px 5px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(182, 200, 190, 0.267) 0px 1px 0px 0px, rgba(0, 0, 0, 0.6) 0px 4px 10px 0px": [
+        "window-mode"
+      ],
+      "boxShadow | rgba(254, 230, 120, 0.145) 0px 0px 3px 0px": [
+        "SPAN"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(153, 153, 153)": [
+        "SPAN",
+        "strip-clutch",
+        "clutch-led"
+      ],
+      "color | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(153, 153, 153)": [
+        "text",
+        "left--odometer",
+        "center--tach-gear-caption"
+      ],
+      "fill | rgb(18, 23, 17)": [
+        "rect"
+      ],
+      "fill | rgb(183, 40, 36)": [
+        "scale-number"
+      ],
+      "fill | rgb(202, 202, 202)": [
+        "scale-number",
+        "left--speed-number",
+        "center--tach-number"
+      ],
+      "fill | rgb(229, 220, 181)": [
+        "center--tach-target"
+      ],
+      "fill | rgb(232, 37, 30)": [
+        "circle"
+      ],
+      "fill | rgb(245, 196, 0)": [
+        "circle",
+        "path"
+      ],
+      "fill | rgb(25, 29, 27)": [
+        "circle"
+      ],
+      "fill | rgb(252, 159, 81)": [
+        "left--speed-hand-blade",
+        "circle",
+        "right--g-dot-halo"
+      ],
+      "fill | rgb(254, 230, 120)": [
+        "circle",
+        "scale-number",
+        "text"
+      ],
+      "fill | rgb(52, 194, 107)": [
+        "circle"
+      ],
+      "fill | rgb(68, 148, 105)": [
+        "left--fuel-label",
+        "text"
+      ],
+      "fill | rgb(8, 8, 8)": [
+        "text",
+        "mini-right--driving-rev-score"
+      ],
+      "fill | rgba(135, 146, 139, 0.4)": [
+        "circle"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "filter | drop-shadow(rgba(0, 0, 0, 0.733) 1px 3px 2px)": [
+        "left--speed-hand",
+        "center--tach-hand"
+      ],
+      "filter | drop-shadow(rgba(231, 88, 79, 0.44) 0px 0px 1px)": [
+        "ring-bars"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(153, 153, 153)": [
+        "SPAN",
+        "strip-clutch",
+        "clutch-led"
+      ],
+      "outlineColor | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "stroke | rgb(102, 109, 102)": [
+        "path"
+      ],
+      "stroke | rgb(141, 142, 101)": [
+        "rect"
+      ],
+      "stroke | rgb(183, 40, 36)": [
+        "line",
+        "path"
+      ],
+      "stroke | rgb(202, 202, 202)": [
+        "svg",
+        "path",
+        "line"
+      ],
+      "stroke | rgb(231, 88, 79)": [
+        "center--shift-ring-seg-0",
+        "center--shift-ring-seg-1",
+        "center--shift-ring-seg-2"
+      ],
+      "stroke | rgb(237, 237, 237)": [
+        "path"
+      ],
+      "stroke | rgb(245, 196, 0)": [
+        "path"
+      ],
+      "stroke | rgb(249, 223, 187)": [
+        "right--g-dot"
+      ],
+      "stroke | rgb(252, 159, 81)": [
+        "right--g-vector"
+      ],
+      "stroke | rgb(254, 230, 120)": [
+        "line"
+      ],
+      "stroke | rgb(32, 39, 35)": [
+        "path"
+      ],
+      "stroke | rgb(37, 55, 43)": [
+        "path"
+      ],
+      "stroke | rgb(5, 8, 7)": [
+        "line"
+      ],
+      "stroke | rgb(52, 194, 107)": [
+        "path"
+      ],
+      "stroke | rgb(53, 53, 53)": [
+        "path"
+      ],
+      "stroke | rgb(61, 61, 61)": [
+        "path"
+      ],
+      "stroke | rgb(66, 73, 64)": [
+        "circle"
+      ],
+      "stroke | rgb(68, 148, 105)": [
+        "left--speed-fuel"
+      ],
+      "stroke | rgb(77, 85, 76)": [
+        "circle"
+      ],
+      "stroke | rgb(94, 94, 94)": [
+        "path"
+      ],
+      "stroke | rgba(106, 116, 113, 0.42)": [
+        "ring-track"
+      ]
+    },
+    "engine": {
+      "backgroundColor | rgb(229, 85, 24)": [
+        "lens"
+      ],
+      "backgroundColor | rgb(254, 230, 120)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(37, 40, 41)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgb(43, 48, 44)": [
+        "strip-divider"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(131, 139, 135, 0.4)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgba(32, 39, 39, 0.72)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(21, 26, 28), rgb(101, 110, 110) 14%, rgb(45, 52, 54) 29%, rgb(16, 22, 25) 49%, rgb(120, 128, 127) 65%, rgb(49, 58, 61) 80%, rgb(21, 26, 28))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(135, 147, 143), rgb(39, 49, 49) 35%, rgb(17, 26, 27) 70%, rgb(86, 101, 96))": [
+        "window-mode"
+      ],
+      "backgroundImage | radial-gradient(at 42% 32%, rgb(17, 22, 23), rgb(3, 6, 7) 82%)": [
+        "lens"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(37, 49, 46), rgb(11, 18, 19) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.004) 0px, rgba(255, 255, 255, 0.004) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(128, 140, 128)": [
+        "SMALL"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "borderTopColor | rgba(116, 130, 122, 0.4)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "borderTopColor | rgba(185, 197, 190, 0.07)": [
+        "readout-strip"
+      ],
+      "boxShadow | rgb(21, 27, 28) 0px 0px 0px 2px, rgba(199, 210, 206, 0.145) 0px 1px 2px 0px, rgba(210, 219, 213, 0.27) 0px 1px 1px 0px inset, rgb(6, 9, 10) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(7, 9, 9) 0px 0px 0px 2px, rgb(0, 0, 0) 0px 5px 9px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.867) 0px 2px 5px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(182, 200, 190, 0.267) 0px 1px 0px 0px, rgba(0, 0, 0, 0.6) 0px 4px 10px 0px": [
+        "window-mode"
+      ],
+      "boxShadow | rgba(254, 230, 120, 0.145) 0px 0px 3px 0px": [
+        "SPAN"
+      ],
+      "color | rgb(128, 140, 128)": [
+        "SMALL"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(183, 40, 36)": [
+        "text",
+        "load-hand-blade",
+        "circle"
+      ],
+      "fill | rgb(202, 202, 202)": [
+        "text",
+        "coolant-number",
+        "ignition"
+      ],
+      "fill | rgb(216, 238, 240)": [
+        "coolant-dot"
+      ],
+      "fill | rgb(22, 27, 28)": [
+        "rect"
+      ],
+      "fill | rgb(23, 42, 37)": [
+        "rect"
+      ],
+      "fill | rgb(232, 37, 30)": [
+        "circle"
+      ],
+      "fill | rgb(237, 237, 237)": [
+        "rect"
+      ],
+      "fill | rgb(25, 29, 27)": [
+        "circle"
+      ],
+      "fill | rgb(254, 230, 120)": [
+        "load-cell-0",
+        "load-cell-1",
+        "load-cell-2"
+      ],
+      "fill | rgb(255, 122, 26)": [
+        "path",
+        "circle"
+      ],
+      "fill | rgb(7, 17, 13)": [
+        "rect"
+      ],
+      "fill | rgb(8, 8, 8)": [
+        "scale-number",
+        "text",
+        "load-number"
+      ],
+      "fill | rgb(96, 183, 136)": [
+        "coolant-status",
+        "text",
+        "intake-column"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "filter | drop-shadow(rgba(0, 0, 0, 0.733) 1px 3px 2px)": [
+        "load-hand"
+      ],
+      "outlineColor | rgb(128, 140, 128)": [
+        "SMALL"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "stroke | rgb(11, 28, 33)": [
+        "coolant-dot"
+      ],
+      "stroke | rgb(149, 172, 179)": [
+        "line"
+      ],
+      "stroke | rgb(183, 40, 36)": [
+        "path",
+        "line"
+      ],
+      "stroke | rgb(202, 202, 202)": [
+        "svg",
+        "path",
+        "coolant-arc"
+      ],
+      "stroke | rgb(237, 237, 237)": [
+        "circle",
+        "line"
+      ],
+      "stroke | rgb(255, 122, 26)": [
+        "path"
+      ],
+      "stroke | rgb(39, 58, 64)": [
+        "path"
+      ],
+      "stroke | rgb(44, 73, 153)": [
+        "path"
+      ],
+      "stroke | rgb(61, 103, 88)": [
+        "rect"
+      ],
+      "stroke | rgb(77, 85, 76)": [
+        "circle"
+      ],
+      "stroke | rgb(8, 8, 8)": [
+        "line",
+        "rect"
+      ]
+    },
+    "settings": {
+      "backgroundColor | rgb(229, 85, 24)": [
+        "lens"
+      ],
+      "backgroundColor | rgb(254, 230, 120)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgb(32, 40, 40)": [
+        "theme-mode",
+        "layout-slot",
+        "layout-kind"
+      ],
+      "backgroundColor | rgb(32, 41, 35)": [
+        "dynamics-availability",
+        "mini-availability",
+        "shift-ring-sample"
+      ],
+      "backgroundColor | rgb(37, 40, 41)": [
+        "BODY",
+        "app"
+      ],
+      "backgroundColor | rgb(43, 48, 44)": [
+        "strip-divider"
+      ],
+      "backgroundColor | rgb(48, 60, 43)": [
+        "BUTTON"
+      ],
+      "backgroundColor | rgb(59, 59, 59)": [
+        "progress",
+        "light-time",
+        "light-direction"
+      ],
+      "backgroundColor | rgba(0, 0, 0, 0)": [
+        "HEADER",
+        "header-end",
+        "svg"
+      ],
+      "backgroundColor | rgba(131, 139, 135, 0.4)": [
+        "SPAN"
+      ],
+      "backgroundColor | rgba(255, 255, 255, 0.01)": [
+        "drawer-close"
+      ],
+      "backgroundColor | rgba(255, 255, 255, 0.024)": [
+        "light-preset active"
+      ],
+      "backgroundColor | rgba(29, 37, 34, 0.98)": [
+        "review-drawer"
+      ],
+      "backgroundColor | rgba(32, 39, 39, 0.72)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgb(21, 26, 28), rgb(101, 110, 110) 14%, rgb(45, 52, 54) 29%, rgb(16, 22, 25) 49%, rgb(120, 128, 127) 65%, rgb(49, 58, 61) 80%, rgb(21, 26, 28))": [
+        "bezel"
+      ],
+      "backgroundImage | conic-gradient(from 131deg, rgba(0, 0, 0, 0) 0deg, rgba(255, 245, 224, 0.32) 40deg, rgba(255, 245, 224, 0.1) 80deg, rgba(0, 0, 0, 0) 150deg)": [
+        "glass-edge"
+      ],
+      "backgroundImage | linear-gradient(145deg, rgb(135, 147, 143), rgb(39, 49, 49) 35%, rgb(17, 26, 27) 70%, rgb(86, 101, 96))": [
+        "window-mode"
+      ],
+      "backgroundImage | linear-gradient(rgb(39, 44, 43), rgb(23, 27, 26))": [
+        "layout-place",
+        "layout-edit",
+        "layout-power"
+      ],
+      "backgroundImage | linear-gradient(rgb(58, 52, 39), rgb(41, 37, 30))": [
+        "blip"
+      ],
+      "backgroundImage | radial-gradient(at 42% 32%, rgb(17, 22, 23), rgb(3, 6, 7) 82%)": [
+        "lens"
+      ],
+      "backgroundImage | radial-gradient(at 45% 20%, rgb(37, 49, 46), rgb(11, 18, 19) 78%)": [
+        "window-mode-inner"
+      ],
+      "backgroundImage | repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.004) 0px, rgba(255, 255, 255, 0.004) 0.6px, rgba(0, 0, 0, 0.008) 0.6px, rgba(0, 0, 0, 0.008) 1.5px)": [
+        "BODY",
+        "app"
+      ],
+      "borderTopColor | rgb(105, 120, 112)": [
+        "theme-mode",
+        "layout-slot",
+        "layout-kind"
+      ],
+      "borderTopColor | rgb(115, 98, 57)": [
+        "blip"
+      ],
+      "borderTopColor | rgb(116, 129, 110)": [
+        "studio-note"
+      ],
+      "borderTopColor | rgb(124, 137, 121)": [
+        "progress-time"
+      ],
+      "borderTopColor | rgb(128, 140, 128)": [
+        "SMALL"
+      ],
+      "borderTopColor | rgb(133, 139, 133)": [
+        "tab-drive",
+        "tab-session",
+        "tab-dynamics"
+      ],
+      "borderTopColor | rgb(138, 150, 135)": [
+        "layout-restore",
+        "dynamics-corner",
+        "reset"
+      ],
+      "borderTopColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "borderTopColor | rgb(157, 150, 142)": [
+        "progress",
+        "light-time",
+        "light-direction"
+      ],
+      "borderTopColor | rgb(158, 170, 152)": [
+        "setting-label"
+      ],
+      "borderTopColor | rgb(180, 189, 184)": [
+        "P"
+      ],
+      "borderTopColor | rgb(186, 197, 172)": [
+        "drawer-heading",
+        "SPAN"
+      ],
+      "borderTopColor | rgb(187, 196, 178)": [
+        "dynamics-review",
+        "LABEL",
+        "SPAN"
+      ],
+      "borderTopColor | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "borderTopColor | rgb(209, 215, 202)": [
+        "svg",
+        "path"
+      ],
+      "borderTopColor | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "borderTopColor | rgb(223, 214, 174)": [
+        "light-time-out",
+        "light-direction-out",
+        "reflection-out"
+      ],
+      "borderTopColor | rgb(227, 217, 181)": [
+        "svg",
+        "circle",
+        "path"
+      ],
+      "borderTopColor | rgb(241, 213, 130)": [
+        "SPAN"
+      ],
+      "borderTopColor | rgb(255, 255, 255)": [
+        "INPUT"
+      ],
+      "borderTopColor | rgb(41, 49, 40)": [
+        "studio-actions"
+      ],
+      "borderTopColor | rgb(49, 59, 41)": [
+        "studio"
+      ],
+      "borderTopColor | rgb(52, 57, 55)": [
+        "drawer-close"
+      ],
+      "borderTopColor | rgb(54, 67, 51)": [
+        "BUTTON"
+      ],
+      "borderTopColor | rgb(71, 77, 71)": [
+        "layout-place",
+        "layout-edit",
+        "layout-power"
+      ],
+      "borderTopColor | rgb(72, 80, 60)": [
+        "review-drawer"
+      ],
+      "borderTopColor | rgb(89, 104, 88)": [
+        "svg",
+        "path"
+      ],
+      "borderTopColor | rgb(91, 103, 87)": [
+        "dynamics-availability",
+        "mini-availability",
+        "shift-ring-sample"
+      ],
+      "borderTopColor | rgb(94, 102, 90)": [
+        "light-preset active"
+      ],
+      "borderTopColor | rgb(98, 110, 100)": [
+        "small-caption"
+      ],
+      "borderTopColor | rgba(0, 0, 0, 0)": [
+        "light-preset"
+      ],
+      "borderTopColor | rgba(116, 130, 122, 0.4)": [
+        "drawer-toggle",
+        "focus"
+      ],
+      "borderTopColor | rgba(117, 129, 122, 0.333)": [
+        "layout-controls"
+      ],
+      "borderTopColor | rgba(185, 197, 190, 0.07)": [
+        "readout-strip"
+      ],
+      "boxShadow | rgb(21, 27, 28) 0px 0px 0px 2px, rgba(199, 210, 206, 0.145) 0px 1px 2px 0px, rgba(210, 219, 213, 0.27) 0px 1px 1px 0px inset, rgb(6, 9, 10) 0px -2px 2px 0px inset": [
+        "bezel"
+      ],
+      "boxShadow | rgb(7, 9, 9) 0px 0px 0px 2px, rgb(0, 0, 0) 0px 5px 9px 0px inset": [
+        "lens"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.733) 0px -12px 80px 0px": [
+        "review-drawer"
+      ],
+      "boxShadow | rgba(0, 0, 0, 0.867) 0px 2px 5px 0px inset": [
+        "window-mode-inner"
+      ],
+      "boxShadow | rgba(182, 200, 190, 0.267) 0px 1px 0px 0px, rgba(0, 0, 0, 0.6) 0px 4px 10px 0px": [
+        "window-mode"
+      ],
+      "boxShadow | rgba(254, 230, 120, 0.145) 0px 0px 3px 0px": [
+        "SPAN"
+      ],
+      "boxShadow | rgba(255, 255, 255, 0.043) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 3px 0px": [
+        "layout-place",
+        "layout-edit",
+        "layout-power"
+      ],
+      "color | rgb(116, 129, 110)": [
+        "studio-note"
+      ],
+      "color | rgb(124, 137, 121)": [
+        "progress-time"
+      ],
+      "color | rgb(128, 140, 128)": [
+        "SMALL"
+      ],
+      "color | rgb(130, 148, 124)": [
+        "BUTTON"
+      ],
+      "color | rgb(133, 139, 133)": [
+        "tab-drive",
+        "tab-session",
+        "tab-dynamics"
+      ],
+      "color | rgb(138, 150, 135)": [
+        "layout-restore",
+        "dynamics-corner",
+        "reset"
+      ],
+      "color | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "color | rgb(157, 150, 142)": [
+        "progress",
+        "light-time",
+        "light-direction"
+      ],
+      "color | rgb(158, 170, 152)": [
+        "setting-label"
+      ],
+      "color | rgb(180, 189, 184)": [
+        "P"
+      ],
+      "color | rgb(186, 197, 172)": [
+        "drawer-heading",
+        "SPAN",
+        "drawer-close"
+      ],
+      "color | rgb(187, 196, 178)": [
+        "dynamics-review",
+        "LABEL",
+        "SPAN"
+      ],
+      "color | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "color | rgb(209, 215, 202)": [
+        "layout-place",
+        "layout-edit",
+        "layout-power"
+      ],
+      "color | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "color | rgb(217, 223, 211)": [
+        "dynamics-availability",
+        "mini-availability",
+        "shift-ring-sample"
+      ],
+      "color | rgb(223, 214, 174)": [
+        "light-time-out",
+        "light-direction-out",
+        "reflection-out"
+      ],
+      "color | rgb(227, 217, 181)": [
+        "light-preset active",
+        "svg",
+        "circle"
+      ],
+      "color | rgb(229, 232, 230)": [
+        "theme-mode",
+        "layout-slot",
+        "layout-kind"
+      ],
+      "color | rgb(236, 237, 220)": [
+        "BUTTON"
+      ],
+      "color | rgb(241, 213, 130)": [
+        "blip",
+        "SPAN"
+      ],
+      "color | rgb(255, 255, 255)": [
+        "INPUT"
+      ],
+      "color | rgb(89, 104, 88)": [
+        "light-preset",
+        "svg",
+        "path"
+      ],
+      "color | rgb(98, 110, 100)": [
+        "small-caption"
+      ],
+      "fill | rgb(0, 0, 0)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "fill | rgb(183, 40, 36)": [
+        "text",
+        "load-hand-blade",
+        "circle"
+      ],
+      "fill | rgb(202, 202, 202)": [
+        "text",
+        "coolant-number",
+        "ignition"
+      ],
+      "fill | rgb(209, 215, 202)": [
+        "path"
+      ],
+      "fill | rgb(216, 238, 240)": [
+        "coolant-dot"
+      ],
+      "fill | rgb(22, 27, 28)": [
+        "rect"
+      ],
+      "fill | rgb(23, 42, 37)": [
+        "rect"
+      ],
+      "fill | rgb(232, 37, 30)": [
+        "circle"
+      ],
+      "fill | rgb(237, 237, 237)": [
+        "rect"
+      ],
+      "fill | rgb(25, 29, 27)": [
+        "circle"
+      ],
+      "fill | rgb(254, 230, 120)": [
+        "load-cell-0",
+        "load-cell-1",
+        "load-cell-2"
+      ],
+      "fill | rgb(255, 122, 26)": [
+        "path",
+        "circle"
+      ],
+      "fill | rgb(7, 17, 13)": [
+        "rect"
+      ],
+      "fill | rgb(8, 8, 8)": [
+        "scale-number",
+        "text",
+        "load-number"
+      ],
+      "fill | rgb(96, 183, 136)": [
+        "coolant-status",
+        "text",
+        "intake-column"
+      ],
+      "fill | rgba(255, 245, 224, 0.6)": [
+        "path"
+      ],
+      "filter | drop-shadow(rgba(0, 0, 0, 0.733) 1px 3px 2px)": [
+        "load-hand"
+      ],
+      "outlineColor | rgb(116, 129, 110)": [
+        "studio-note"
+      ],
+      "outlineColor | rgb(124, 137, 121)": [
+        "progress-time"
+      ],
+      "outlineColor | rgb(128, 140, 128)": [
+        "SMALL"
+      ],
+      "outlineColor | rgb(130, 148, 124)": [
+        "BUTTON"
+      ],
+      "outlineColor | rgb(133, 139, 133)": [
+        "tab-drive",
+        "tab-session",
+        "tab-dynamics"
+      ],
+      "outlineColor | rgb(138, 150, 135)": [
+        "layout-restore",
+        "dynamics-corner",
+        "reset"
+      ],
+      "outlineColor | rgb(148, 143, 113)": [
+        "pause-badge"
+      ],
+      "outlineColor | rgb(157, 150, 142)": [
+        "progress",
+        "light-time",
+        "light-direction"
+      ],
+      "outlineColor | rgb(158, 170, 152)": [
+        "setting-label"
+      ],
+      "outlineColor | rgb(180, 189, 184)": [
+        "P"
+      ],
+      "outlineColor | rgb(186, 197, 172)": [
+        "drawer-heading",
+        "SPAN",
+        "drawer-close"
+      ],
+      "outlineColor | rgb(187, 196, 178)": [
+        "dynamics-review",
+        "LABEL",
+        "SPAN"
+      ],
+      "outlineColor | rgb(202, 202, 202)": [
+        "BODY",
+        "app",
+        "HEADER"
+      ],
+      "outlineColor | rgb(209, 215, 202)": [
+        "layout-place",
+        "layout-edit",
+        "layout-power"
+      ],
+      "outlineColor | rgb(214, 214, 214)": [
+        "window-direction"
+      ],
+      "outlineColor | rgb(217, 223, 211)": [
+        "dynamics-availability",
+        "mini-availability",
+        "shift-ring-sample"
+      ],
+      "outlineColor | rgb(223, 214, 174)": [
+        "light-time-out",
+        "light-direction-out",
+        "reflection-out"
+      ],
+      "outlineColor | rgb(227, 217, 181)": [
+        "light-preset active",
+        "svg",
+        "circle"
+      ],
+      "outlineColor | rgb(229, 232, 230)": [
+        "theme-mode",
+        "layout-slot",
+        "layout-kind"
+      ],
+      "outlineColor | rgb(236, 237, 220)": [
+        "BUTTON"
+      ],
+      "outlineColor | rgb(241, 213, 130)": [
+        "blip",
+        "SPAN"
+      ],
+      "outlineColor | rgb(255, 255, 255)": [
+        "INPUT"
+      ],
+      "outlineColor | rgb(89, 104, 88)": [
+        "light-preset",
+        "svg",
+        "path"
+      ],
+      "outlineColor | rgb(98, 110, 100)": [
+        "small-caption"
+      ],
+      "stroke | rgb(11, 28, 33)": [
+        "coolant-dot"
+      ],
+      "stroke | rgb(149, 172, 179)": [
+        "line"
+      ],
+      "stroke | rgb(183, 40, 36)": [
+        "path",
+        "line"
+      ],
+      "stroke | rgb(202, 202, 202)": [
+        "svg",
+        "path",
+        "coolant-arc"
+      ],
+      "stroke | rgb(209, 215, 202)": [
+        "svg",
+        "path"
+      ],
+      "stroke | rgb(227, 217, 181)": [
+        "svg",
+        "circle",
+        "path"
+      ],
+      "stroke | rgb(237, 237, 237)": [
+        "circle",
+        "line"
+      ],
+      "stroke | rgb(255, 122, 26)": [
+        "path"
+      ],
+      "stroke | rgb(39, 58, 64)": [
+        "path"
+      ],
+      "stroke | rgb(44, 73, 153)": [
+        "path"
+      ],
+      "stroke | rgb(61, 103, 88)": [
+        "rect"
+      ],
+      "stroke | rgb(77, 85, 76)": [
+        "circle"
+      ],
+      "stroke | rgb(8, 8, 8)": [
+        "line",
+        "rect"
+      ],
+      "stroke | rgb(89, 104, 88)": [
+        "svg",
+        "path"
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+<svg aria-hidden="true" focusable="false" viewBox="0 0 168 168" width="168" height="168" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M42 134 L42 92 Q42 42 92 42 L134 42" stroke="#5e5e5e" stroke-width="2"></path>
+<path d="M72 134 L72 98 Q72 72 98 72 L134 72" stroke="#5e5e5e" stroke-width="2"></path>
+<path d="M50 134 C 50 104, 64 84, 80 80 C 98 76, 116 62, 130 48" stroke="#ededed" stroke-width="3"></path>
+<circle cx="50" cy="112" r="5.5" fill="#E8251E" stroke="none"></circle>
+<circle cx="80" cy="80" r="7" fill="#F5C400" stroke="none"></circle>
+<circle cx="122" cy="55" r="5.5" fill="#34C26B" stroke="none"></circle>
+<path d="M26 72 A60 60 0 0 1 142 72 A78 46 0 0 0 26 72 Z" fill="#ffffff" stroke="none" opacity="0.07"></path>
+</svg>

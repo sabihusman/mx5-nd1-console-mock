@@ -1,0 +1,156 @@
+{
+  "revision": "driving-minis-v8",
+  "source": "https://www.hmi.gallery/hmi/ferrari-luce-interface",
+  "colorSpace": "sRGB",
+  "palette": {
+    "ink": "#cacaca",
+    "muted": "#999999",
+    "dim": "#414141",
+    "yellow": "#fee678",
+    "orange": "#fc9f51",
+    "green": "#449469",
+    "clutch": "#60b788",
+    "blue": "#2c4999",
+    "teal": "#60b788",
+    "red": "#b72824",
+    "dark": "#080808",
+    "orangeFace": "#e55518",
+    "ice": "#95c9dd",
+    "lavender": "#b4a5df",
+    "coral": "#e78a7e"
+  },
+  "method": "Full-size gallery JPEG samples: modal flat regions for face colors; median foreground pixels for antialiased text and physical needles. These are image samples, not official Ferrari brand tokens. No global HSL adjustment, bloom or CSS saturation filter. Existing diffuse reflections render below dial markings.",
+  "samples": {
+    "yellow": {
+      "image": "Ferrari-luce-dial-multigraph-stopwatch.jpg",
+      "crop": [
+        1100,
+        680,
+        1370,
+        740
+      ],
+      "RGB": [
+        254,
+        230,
+        120
+      ],
+      "method": "dominant exact pixel (16,200 pixels)"
+    },
+    "orangeFace": {
+      "image": "Ferrari-luce-power-dials-scaled.jpg",
+      "crop": [
+        405,
+        535,
+        500,
+        650
+      ],
+      "RGB": [
+        229,
+        85,
+        24
+      ],
+      "method": "dominant exact pixel (10,925 pixels)"
+    },
+    "ink": {
+      "image": "Ferrari-luce-central-dial-full.jpg",
+      "crop": [
+        870,
+        420,
+        1050,
+        500
+      ],
+      "RGB": [
+        202,
+        202,
+        202
+      ],
+      "method": "dominant exact foreground pixel"
+    },
+    "orange": {
+      "image": "Ferrari-luce-central-dial-full.jpg",
+      "crop": [
+        1028,
+        260,
+        1100,
+        353
+      ],
+      "RGB": [
+        252,
+        159,
+        81
+      ],
+      "method": "median bright orange pixels"
+    },
+    "green": {
+      "image": "Ferrari-luce-central-dial-full.jpg",
+      "crop": [
+        900,
+        600,
+        1010,
+        670
+      ],
+      "RGB": [
+        68,
+        148,
+        105
+      ],
+      "method": "median green foreground"
+    },
+    "clutch": {
+      "image": "Ferrari-luce-power-dials-scaled.jpg",
+      "crop": [
+        2000,
+        888,
+        2050,
+        960
+      ],
+      "RGB": [
+        96,
+        183,
+        136
+      ],
+      "method": "median green needle"
+    },
+    "red": {
+      "image": "Ferrari-luce-power-dials-scaled.jpg",
+      "crop": [
+        653,
+        560,
+        669,
+        650
+      ],
+      "RGB": [
+        183,
+        40,
+        36
+      ],
+      "method": "median red needle"
+    },
+    "blue": {
+      "image": "Ferrari-luce-driver-dial-interface-scaled.jpg",
+      "crop": [
+        1085,
+        235,
+        1135,
+        285
+      ],
+      "RGB": [
+        44,
+        73,
+        153
+      ],
+      "method": "median blue marker foreground"
+    }
+  },
+  "supplemental": {
+    "muted": "neutral secondary gray, adapted for legibility",
+    "dim": "neutral grid gray, adapted",
+    "blue": "sampled cold-end marker, approximate due to small source feature",
+    "teal": "reuses green needle sample; no separate teal source hue",
+    "dark": "near-black reference face marking",
+    "ice": "User-approved complementary ice blue; yaw and manifold pressure",
+    "lavender": "User-approved complementary lavender; air/fuel feedback",
+    "coral": "User-approved complementary coral; brake pressure"
+  },
+  "roles": "Blue is confined to the cold-end accent. Temperature and voltage primary numerals and active sweeps use reference white, as in the gallery temperature dial, to retain legibility. Clutch needle/dash/dot all use clutch green. Yellow/amber faces are flat colors under diffuse glass. Driving rev-match face uses #FEE678 with black text. Rotary selector selected labels use green #60B788 (ECO), yellow #FEE678 (CITY), coral #E78A7E (PERF); the score face remains yellow."
+}

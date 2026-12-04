@@ -1,0 +1,1411 @@
+MX-5 ND1 — Satin Aluminium Console — FINAL Build Handoff
+
+
+FINAL PRODUCTION BUILD HANDOFF · 14 NOVEMBER 2026 · REVISION 30
+
+MX-5 ND1Satin Aluminium Console
+
+2016 Mazda MX-5 Miata ND1 Club · six-speed manual · iPhone landscape · OBDLink CX
+
+Use this design. The selected satin aluminium console and the current interactive demo supersede the previous sculpted binnacle and every earlier design direction in the original handoff. The original functional scope remains in force. This is a visual and behavioral prototype, not the implemented vehicle application.
+
+Upload this one HTML file to the build chat. Begin with the new production build guide; it includes a copy-ready prompt and a checksum-verified source extractor. It contains the current demo source, thirty browser screenshots plus an archived compass detail, behavior specifications, the entire original functional scope, original Luce reference screenshots, sampled Luce palette values, and a byte-for-byte downloadable copy of the original handoff. No image or code dependencies are required to view it offline.
+
+Download current demo HTMLDownload original archiveDownload behavior notesOpen hosted demo
+The hosted review site is private and may require ChatGPT sign-in. That gate is unrelated to the future native app: the retained scope still specifies on-device storage with no account or cloud service.
+
+Appearance and color inventoryRed ND1 illustrationSelected B navigationLatest sizing, power colors & button proposalLatest dial stacks, power & resetLatest readability & trip alignmentBuild chat · start hereInteractive demoScreenshotsDesign authorityGauge behaviorReflectionsClutch & gearDynamics addendumMini dials & knobTrip & detailTransition choicesNavigationShift ringBuild boundaryOriginal scopeReferencesSource & checks
+
+
+Revision 30 · Dark default and optional first-proposal Light
+Current accepted appearance. Dark remains the default, and its existing visual rules, renderer and simulation are unchanged. The user selected the first light proposal: satin aluminium, ivory dial faces, graphite text, a burgundy RPM needle, orange speed needle and yellow Rev Match / Drive School faces. Muted pewter and later teal/cobalt alternatives were not selected.
+Choose Settings → Appearance → Theme → Light. The explicit selection is saved on this device. Missing, invalid or inaccessible storage starts in Dark. Switching appearance preserves the current page, telemetry, selected gauges and mode. Light applies to all five windows, Settings, shared backpanel signals, destination controls, pagination and enlarged dials. Existing dark colors and lighting remain intact.
+
+RoleDarkLight
+
+Console#252829#D8D8D3
+
+Dial face gradient#111617 → #030607#FAF9F3 → #F3F1E8
+
+Primary numbers#CACACA#18181A
+
+Secondary text#999999#606562
+
+RPM needle, released#FEE678#91062A
+
+Clutch needle / gear dash#60B788#286044
+
+Yellow faces / rising shift bars#FEE678#FEE678
+
+Light uses deeper green and amber text on ivory for readability; the estimated power dial retains a dark inset so its red HP and yellow torque channels stay distinct. Green shift-window and red late-shift logic are unchanged. The same phone-motion reflection model runs with lower reflection opacity in Light. The five-second Balloon detail and the red ND1 car are retained.
+Implemented Light: satin aluminium, ivory lenses, graphite scales, burgundy RPM needle, yellow rev-match dial. Dark remains the default.Light detail view keeps the other dials visible and returns after five seconds.Download theme contractDownload isolated Light CSSDownload complete color inventoryDownload color inventory JSONDownload dark-preservation verification
+The color inventory contains 352 unique encoded values: role mappings, material gradients, navigation SVG colors, reflection tints, explicit source values and browser-observed CSS colors. Retained source rules are distinguished from observed values. The separate Luce image-sampled palette is a reference; this inventory documents the actual mockup. Gradient blending, antialiasing and the PNG car create additional pixel shades.
+Driving screenshotEngine screenshotSession screenshotDynamics screenshotDrive School screenshot
+Verification: the fixed paused Dark screenshot matches the pre-theme build pixel-for-pixel; original dark CSS and renderer/simulation script hashes match. All 69 automated behavior checks pass. Browser checks cover both theme choices and reload persistence, five light windows, clutch green blade/dash, detail return, power channel contrast and inventory filtering. Original functional scope and original archive remain preserved.
+
+
+Revision 29 · Red ND1 wheel-speed illustration
+Approved and implemented. The generic center car is replaced by the approved red 2016 Mazda MX-5 ND1 soft-top roadster illustration, viewed from above with the nose up and the two-seat cabin open. The transparent asset is embedded into the demo so downloaded HTML works without external image requests.
+The shared wheel-speed dial uses the same illustration in Dynamics and in customized main-dashboard positions. FL / FR / RL / RR readings remain live, with existing MPH/KM/H conversion and unavailable states. The car is decorative; it does not imply steering animation or a separate slip signal. Tap-to-enlarge retains the same art, live readings, five-second return and phone-motion glass reflections. Existing navigation controls, gauge sizes and middle-right page dots retain revision 28 behavior.
+Current Dynamics window with the approved red ND1 center illustration.Balloon detail view: the same transparent vehicle asset scales with the dial and the four corner readings stay live.Customization verification: wheel speeds temporarily assigned to the main dashboard; the default G-force layout was restored after verification.Download transparent red ND1 artworkDownload illustration contractDownload detail screenshot
+All 69 existing automated behavior checks pass. Browser verification covered the normal Dynamics dial, enlarged live detail, automatic return and a customized main-dashboard slot. This is a stylized vehicle illustration rather than dimensionally certified CAD. The original functional scope and original handoff archive remain preserved.
+
+Revision 28 · Larger navigation controls. Both circular destination icons and their artwork are enlarged by 15% from the accepted B baseline. Circle diameter is now 64.4 px, with a 92 × 64.4 px activation area. Lower-corner anchoring, gauge sizes and middle-right pagination retain their accepted placement. Browser checks confirmed navigation through all five windows and the larger control geometry.
+Revision 28 · Selected B / Recessed graphite navigation
+Accepted and implemented. The user chose B from the three circular-button variations. The current demo now has recessed graphite circular destination controls at the lower outside corners, using the user's supplied pictograms. The five global page dots form a vertical column at the middle-right edge. This selection supersedes earlier colored medallion, half-circle and pending button proposals.
+FeatureCurrent contract
+
+MaterialSlim graphite rim, dark recessed face and a small colored lower accent. Original SVG symbols and their colored details are retained. Styling is scoped to navigation controls.
+
+Circle / hit area64.4 px circular face (15% larger); 92 × 64.4 px semantic button includes the adjacent direction chevron. In the locked 874 × 402 frame, visible circles sit 8 px from lower outside edges. Actual safe-area environment insets are respected.
+
+DestinationLeft opens the previous window; right opens the next. Symbols and accessible labels identify the destination, not the current page.
+
+OrderDriving → Engine → Session → Dynamics → Drive School → Driving, with wrapping in both directions.
+
+Global dotsFive 5 px dots in a vertical column with 8 px gaps, centered at the right edge with a 16 px inset. Current dot yellow, inactive dots gray. Inside-dial carousel dots stay unchanged.
+
+ActivationClick, tap, Enter and Space. Keyboard focus survives page changes; Space on a navigation button does not toggle demo playback. Button gestures do not become page swipes.
+
+Main-page dial carousels, hold/drag stack swaps, footer swipes, Settings reset, five-second Balloon detail, red/yellow estimated power channels and motion-only reflections retain their behavior. The current source and latest captures govern design; older retained behavior images may show earlier navigation placements.
+Selected B: user-supplied symbols, recessed dark faces, slim rims and lower destination accents. These controls are now functional in the current mockup.Current Driving window: left destination Drive School; right destination Engine. The active global page dot is at the top of the middle-right column.Download selected navigation contractDownload destination mapping testsDownload selected B referenceDownload selected B screenshot
+All 69 automated checks pass. Browser checks traversed all five windows, verified icon/label destinations and active-dot positions, checked wrapping both directions, and confirmed Enter/Space preserve playback and focus. Footer page swipes, main dial cycling and subsequent button activation were also verified. Physical iPhone/Safari touch performance and mounted-device ergonomics remain production device checks. The complete original functional scope and original handoff archive remain byte-for-byte preserved.
+
+
+Revision 26 · Right-side page dots, larger console and updated power colors
+Implemented in the current dashboard. Historical revision 26 placed the global dots at lower right; revision 27 supersedes that with a middle-right vertical column. Console contents grow uniformly by 3.5% inside the same 874 × 402 landscape review frame, preserving circular shapes and proportional clearances. The main footer releases its former 14 px center-dot reservation. Inside-dial carousel dots remain inside their own dials.
+Current itemImplemented result
+
+Dial sizesMain large / medium / small painted diameters are approximately 292.44 / 218.09 / 89.08 CSS px. Dynamics dials are 256.68 px. The original slot model remains; a uniform 1.035 parent scale enlarges the composition.
+
+Page dotsSuperseded by revision 27: vertical middle-right column on all five pages, with exactly the current window in yellow.
+
+HPRed #E7584F caption, number and left inner segmented arc.
+
+TorqueLuce yellow #FEE678 caption, number and right inner segmented arc; lb-ft units.
+
+InteractionDial swipes, page swipes, hold/drag swaps, Settings reset, detail enlargement and motion-only lighting retain their behavior. Feedback messages are pointer-transparent so they cannot block footer swipes.
+
+EST power remains an illustrative synthetic fixture, not a measured reading or a production estimator. Browser review checked all five pages, the right-aligned dots, equal width/height for circular dials, viewport fit, live red/yellow channels, drag swaps, detail and footer gestures through reset feedback. Main-page minimum geometric clearance remains approximately 24.83 px. All 67 automated checks pass. The fixed canvas remains a review target; final hardware viewport and mounted-phone behavior require device validation.
+Download current sizing and button proposal notesCurrent dashboard with proportional console enlargement and revision 27 selected B controls / vertical page dots.Current power detail: HP and its left bars in red; torque and its right bars in Luce yellow.
+Historical window-button proposal · superseded by selected B
+Not added to the actual dashboard. The user requested a design review before implementation. This separate proposal shows circular 48 px destination buttons with graphite rims, soft highlights and dark pictograms. The destination icon and color would update according to the adjacent window. Existing arrows remain in the actual dashboard until this proposal is accepted.
+DestinationProposed face / icon
+
+DrivingGreen #60B788 / speedometer
+
+EngineOrange #FC9F51 / engine
+
+SessionIce blue #95C9DD / trip clipboard
+
+DynamicsLavender #B4A5DF / cross-axis movement
+
+Drive SchoolYellow #FEE678 / graduation cap
+
+The proposed locations are the two upper outer shoulders, with small direction chevrons. The Driving example shows Drive School on the left and Engine on the right. Enlarged button samples are for inspection; actual targets in the example are 48 × 48 px. This is an appearance proposal, not a verified driving-use control.
+Visual proposal only: destination medallions and Driving-window placement. These are not implemented page-switch buttons.Download current selected B referenceDownload proposal builderDownload button proposal screenshot
+
+Revision 25 · Dial stacks, estimated power and Settings reset
+Current design and interaction authority. All five main-page positions now support independent swipe lists. Left/right swipes on a dial cycle its telemetry; the dots inside its lower edge show the selection. Swipe the bare console/footer to change dashboard windows. Hold a dial, then drag to swap its whole stack with another; both resize into their destination slots. This supersedes earlier statements that center RPM is fixed or that main-page gauge swipes change windows.
+PositionDefault / swipe order
+
+Large centerRPM → road speed → engine load
+
+Medium leftRoad speed → coolant → intake air → fuel
+
+Medium rightG-force → brake pressure → steering/yaw → wheel speeds
+
+Small leftTrip → fuel → electrical
+
+Small rightRev match → estimated HP/torque
+
+Settings lets you designate 1–4 choices per position, place a gauge directly, or enter drag-arrange mode. Settings → Reset gauge layout restores the five default positions, current selections and swipe lists together, exits arrangement and preserves units, mode, lighting and simulation settings. Layout and lists persist in this browser. Dials retain the exact accepted geometry and clearances; only their contents and internal pagination change. Other dashboard windows keep their layouts.
+
+HP/torque dial
+
+Persistent EST label; red HP number and left 12-segment inner arc; yellow torque (lb-ft) number and right 12-segment inner arc. Bars grow fractionally and match their captions. Both visual scales span 0–200. These are simulated estimates from an illustrative animation fixture, not measured output or a validated ND1 power estimator. HP = torque × RPM / 5252 relates the displayed quantities. The throttle-scaled fixture must not be shipped as a production calibration. Unavailable power shows dashes and clears both bars; valid zero remains zero.
+
+Interaction details
+
+Dial swipes require 24 CSS px with clear horizontal intent; window swipes retain 40 px or a qualifying fast flick. Hold for 400 ms with ≤8 px drift to drag; a stack swap includes both the displayed dial and its entire list. Tap keeps the accepted five-second Balloon A view. A 240 ms face change and 420 ms resizing transition respect reduced motion. Implicit SVG-to-main capture transfer remains supported; true capture loss, cancellation, vertical intent and additional fingers cancel safely. Duplicate telemetry in independent positions stays live through namespaced SVG IDs.
+Download gauge stacks & power specificationDownload layout/power testsDownload gesture/reset tests
+67 automated checks pass. Browser review verified center/mini cycling, matching dots, live duplicate speed copies without duplicate IDs, footer window navigation, medium/small stack resizing, saved layouts, custom-list reset, missing power and enlarged auto-return. Actual mounted-iPhone finger behavior remains physical-device validation.
+Small HP/torque dial selected through its carousel. Red HP and yellow torque have matching inner bars; EST stays visible.Balloon enlargement preserves live power values and both segmented arcs; surrounding dials remain visible and the view auto-returns after five seconds.Whole-stack swap: HP/torque grows into the medium right slot while G-force shrinks into the small right. Their swipe lists travel with them.Center stack on road speed, with its second internal dot active. The left speed dial remains live independently; this is still dashboard window one.Settings contains Position/Instrument, swipe-list configuration, arrangement controls and Reset gauge layout. No layout-reset button appears on the dashboard.Unavailable power clears both numbers to dashes and empties the arcs; it does not fabricate zero.
+Current revision 30. Preserve the existing Dark appearance. Add the optional first-proposal Light theme through Settings and persist the explicit choice. Read appearance and inventory; all earlier functional scope continues to apply.Current revision 29. Use the red ND1 artwork in the shared wheel-speed dial; see the approved implementation and current captures. Revision 28 navigation and the remaining dashboard behavior continue to apply.Current revision 27. B / Recessed graphite navigation is selected and implemented. Start with the accepted navigation contract. Earlier button proposals and lower-right page-dot placements are superseded. The embedded demo, SVG source, build guide, current screenshots and 69-test suite reflect this selection.Previous revision 26. Right-aligned page dots, uniform console growth and red/yellow HP/torque channels are implemented. Read the latest section first. That earlier proposal is superseded by the selected B treatment in revision 27.Previous revision 25. Read the latest gauge-stack contract first. The embedded demo, source, build guide, screenshots and 67-test suite include the current carousel, power and Settings reset work. Earlier revision notes below are retained history and yield to revision 25.Previous revision 24. Read the latest Engine readability and Trip Summary alignment notes. The source, embedded demo and refreshed screenshots include these changes, plus the revision 23 touchscreen swipe repair and phone-motion-only reflections.Revision 23 · touchscreen swipe repair. Fixed the gauge-to-dashboard pointer-capture handoff: a child gauge losing implicit touch capture no longer cancels the horizontal page swipe. Genuine dashboard capture loss still cancels safely. Six event-wiring regressions reproduce this sequence; three failed before the repair and all six now pass. All 52 prototype tests pass. Mouse browser review still traverses all five windows with matching dots, and taps still enlarge. Actual iPhone finger testing remains a physical-device check. Inside this document, enable Use interactive demo before swiping; the standalone demo needs no activation.
+Build chat · start here
+
+Retained lighting decision · revision 22. Dynamic reflections now respond only to phone motion. Finger, mouse and pen movement navigate the pages without moving the light; automatic light drift is removed. Static drawer settings are review fixtures. The current final demo and addenda supersede historical visual directions, while the complete original functional scope remains authoritative for the vehicle application.
+
+This is a self-contained handoff: share this HTML directly with the build chat. It includes the finished interactive prototype, editable source, screenshots, test files, reference assets and original archive. The prototype uses synthetic telemetry. Real BLE/CAN acquisition, calibration, recording, scoring and native permissions are production work described in the retained scope.
+
+Download BUILD-CHAT-START-HERE.mdDownload extract-handoff.pyDownload BUILD-MANIFEST.jsonDownload phone-motion behavior
+
+Give the next chat this instruction
+I am providing the final MX-5 ND1 Satin Aluminium Console handoff HTML. Read its build guide and extract the embedded files. Reproduce the accepted demo and current behavior without redesigning it. Preserve the full original functional scope, including Phase 0 verification, gear/clutch inference, mode scoring, trip recording, parked Logbook/reports and privacy. Use phone-motion-only reflections. Keep the animated yellow RPM ring, exact 500 RPM green mode window and red overrun after the 250 RPM grace. Keep estimates and unknown/stale values explicit. Inspect my production repository and implement in reviewable phases; verify on the actual ND1 and mounted iPhone before claiming hardware support.
+
+Extract the complete package
+
+python3 extract-handoff.py MX5_ND1_Satin_Aluminium_Handoff.html ./mx5-dashboard-handoff
+cd mx5-dashboard-handoff
+python3 scripts/build-preview.py
+node --test tests/*.test.cjs
+
+The extractor checks every SHA-256, rejects unsafe paths and writes a clear folder tree. It uses Python’s standard library. The prototype tests use Node.js with no npm dependencies. Open dist/index.html for the fixed landscape demo; edit dist/dashboard.html. The full build guide includes the production sequence, data-quality requirements and copy-ready prompt.
+
+
+Read firstPurpose
+
+
+docs/BUILD-CHAT-START-HERE.mdAuthority order, accepted UI contract, production phases, known limits and build-chat prompt.
+
+
+dist/dashboard.html + current addendaAccepted SVG geometry, materials, interactions, mode knob, gear states, shift ring and phone-motion controller.
+
+
+archive/ORIGINAL-FUNCTIONAL-SCOPE.htmlFull recorder, event/scoring, data quality, Logbook/reports, privacy and Phase 0 requirements. Older visual instructions are superseded.
+
+
+tests/ + screenshots/52 prototype regressions and browser appearance references. Hardware and physical iPhone testing remain separate.
+
+
+
+Production boundary: the approved 874 × 402 CSS-pixel canvas is the review format; validate actual target-device safe areas and smallest text on the mounted iPhone. Do not infer signal availability from synthetic demo values. Distinguish measured, ECU-estimated, app-estimated and unavailable oil temperature; downstream O2 voltage is diagnostic, not wideband lambda. The compass stays deferred. A native production repository and verified ND1 CAN database are not included.
+
+
+Latest refinements · Engine readability and centered Trip Summary
+Revision 24 · accepted gauge sizes retained. The Engine screen now uses larger labels and brighter yellow segments on a near-black inset track. Trip Summary has a centered, vertically stacked AVG MPG caption and value; its upper rows move higher and its paired speed columns stay symmetric. Both changes are in the current demo and downloadable source.
+AreaCurrent design
+
+Engine side gaugesMinimum 19 SVG-unit supporting text, approximately 12.71 CSS px at the locked 874 × 402 preview. Larger units, scale numbers, ignition and air/fuel readings. The redundant ENGINE TEMPERATURE subtitle is removed.
+
+Engine center gaugeMinimum 14 SVG-unit labels, approximately 12.72 CSS px. Larger ENGINE / LOAD, PERCENT and MAF. Footer labels are 12 px; primary footer values are 18 px.
+
+Bar contrastActive segments use full-opacity Luce yellow #FEE678 on #161B1C, approximately 13.9:1 flat-color contrast before reflections. Inactive segments remain dim. The ten cells retain the existing load-driven behavior; MAF remains the separate synthetic g/s number below.
+
+Trip SummaryAVG MPG and its value share x150, at y230 and y270. Distance and speed rows move higher; speed columns stay at x89 and x211. The normal 86.068125 px diameter and enlarged-view size remain unchanged.
+Download exact readability and trip layout notes
+All 52 regression checks pass. Browser review measured the rendered Engine font sizes, checked label bounds, and verified centered trip details in mi/mph and km/km/h. Current Driving, Engine, enlarged trip, metric trip and A/B detail screenshots are refreshed. Other retained captures document unchanged behavior; the latest demo/source governs current typesetting. Physical mounted-iPhone readability remains device validation work.
+
+
+01 · Current design authority
+
+
+Selected direction: satin aluminium. One continuous dark graphite anodized-aluminium faceplate has extremely subtle horizontal grain. Black circular lens wells are recessed behind narrow machined rims. The Luce glass reference supplies the curved glass reflection treatment across all circular lenses. There is no sculpted hood, lower lip or separate housing. The same uniform material continues between and around every instrument; no rectangular islands. This replaces the earlier sculpted binnacle choice. Rectangular reflection bounds must never be visible.
+
+
+Exactly five driving windows: Driving → Engine → Session → Dynamics → Drive School, in that order. Drive School is last. The parked Logbook is outside this sequence. Dynamics is fourth; Drive School moves to fifth.
+
+
+No persistent navigation tab row. Reclaim that space for the instruments. Use side arrows or left/right keyboard keys; horizontal touch swipes across the console or a gauge navigate. Page selection remains in the controls drawer. Horizontal mouse, pen and touch swipes across gauges navigate; only phone motion animates reflections. The coaching knob owns its own gestures.
+
+
+Driving arrangement: speed left, RPM center and largest, G-force on the absolute right. Speed, RPM and G-force now share one bottom bezel baseline. The mini dials occupy the spaces between the large RPM dial and each adjacent medium dial. Each mini dial has equal clearance to those two neighbors, with no touching or overlap. A small black Trip Summary dial sits in the upper-left gap and a solid-yellow, black-text pure rev-match dial sits in the upper-right gap, following the user’s annotated placement.
+
+
+Within the RPM dial, only the numeric value is enlarged. For example, “5210” grows from the prior SVG size 27 to 39 and is horizontally centered. The RPM label, ×1000 label, scale numerals and tick sizes stay at their earlier sizes. The earlier G-force layout and typography are retained. The subsequently generated previews with oversized RPM headings or G-force graphics are superseded.
+
+
+Match Luce reference colors and vibrancy. Use the sRGB samples below from the full-size images on the supplied HMI Gallery page. This replaces the earlier HSL lightness +0.065 adjustment and all prior palette approximations. Preserve each color’s sampled hue, saturation and brightness. No global saturation, brightness filter, bloom or neon glow. Flat face colors remain beneath the existing diffuse glass highlights; the translucent curved reflection overlays the face at limited opacity so readings remain legible.
+
+
+Dynamics is implemented. Three matching circular housings have distinct internals: coral brake arc, yellow/ice-blue steering and yaw arcs, green four-corner wheel speeds. Dynamics visualizations retain at most two telemetry types each. Wheel speeds are one four-channel family. The new Trip Summary explicitly contains the four user-requested trip statistics.
+
+Supporting readings belong to the backpanel. EST OIL is a small amber outlined out-of-gauge indicator. The compact MAP/BARO pair occupies the upper-left gap, lambda the upper-right, EST OIL in the top-right corner, and downstream O2 at bottom-center. These unframed engraved-style scales and values are distributed directly on the shared satin console rather than grouped in one bottom strip. They do not receive lens reflections, separate card backgrounds or glass housings.
+
+Locked landscape phone preview. Every window renders in the same 874 × 402 CSS-pixel landscape review canvas with 59/59/21 px left/right/bottom safe-area margins. The outer viewer scales uniformly to fit, up to 1:1; a wider desktop window cannot stretch or reflow the dashboard. Portrait shows the same landscape composition at reduced size with a rotation hint. This is the agreed review viewport, not verified iPhone 18 Pro hardware dimensions. Production uses the actual device viewport and safe-area insets.
+
+
+Older instructionCurrent replacement
+
+Six screens / 01A–01C / Binnacle, Linear, Dual optionsFive windows only; no alternate driving layouts.
+
+Floating instrument islands / individual dark rectanglesOne shared satin aluminium faceplate and strict circular lens clipping; no hood or sculpted housing.
+
+Sharp wedge reflection or immediate sensor mappingDiffused, bounded, adaptive smoothed reflection controller.
+
+“Dashboard layout unchanged”; Coach/CAN-banner/5-row positioningCurrent demo and screenshots control presentation. Keep the underlying signals, event history and functional metrics from the scope.
+
+Original full-yellow/colored gauges and per-gauge shapesUse current Engine, Session and Drive School instruments shown here; not the older templates.
+
+Earlier “not approved” design status / do not update design docsUser selected this newer design and explicitly requested this consolidated handoff.
+
+
+Luce reference palette + Dynamics accents · revision 8
+
+Source: Ferrari Luce · HMI Gallery. Colors were sampled from its original full-size JPEGs in sRGB. These are reference-image samples, not manufacturer-issued design tokens; photography, antialiasing, reflections and display settings affect perceived appearance.
+
+RoleSamplesRGB HEXReference
+
+Yellow · tach marks and coaching face#FEE678Stopwatch: flat lower face; dominant exact pixel
+
+White · digital numbers and speed scale#CACACACentral speed dial: 210 readout; dominant foreground
+
+Orange · speed needle and G marker#FC9F51Central dial: bright physical needle; median foreground
+
+Orange · engine load face#E55518Power dial: flat face away from glare; dominant exact pixel
+
+Green · fuel arc and fuel number#449469Central cluster: green range label; median foreground
+
+Green · clutch blade, dash and status dot#60B788Power dial: green physical needle; median foreground
+
+Red · needle and high-end markings#B72824Power dial: red physical needle; median foreground
+
+Blue · cold-end accent only#2C4999Temperature dial: blue endpoint; small-feature median
+
+Dynamics · yaw and MAP#95C9DDApproved complementary ice blue
+
+Dynamics · air/fuel feedback#B4A5DFApproved complementary lavender
+
+Dynamics · brake pressure#E78A7EApproved complementary coral
+
+Secondary gray text and grids are neutral support inks. Temperature and voltage primary readings use reference white for visibility; blue remains an endpoint accent. The intake visualization reuses the sampled green needle color. The original instrument geometry and RPM hierarchy are retained. Dynamics adds the approved complementary colors; these three accents are design choices, not samples from Ferrari artwork. Hidden navigation and adaptive diffuse reflections continue across all five windows.
+Download exact palette and sampling notes
+
+02 · Visualization behavior
+
+Window / instrumentAppearance and response
+
+
+01 Driving · speed, leftReference-white 0–160 mph scale (metric variant supported), orange needle and digital speed. Fuel reserve is a green segmented lower arc. Digital speed, needle and units always agree. Session odometer is subordinate.
+
+
+01 Driving · RPM, centerLargest dial. Reference-yellow 0–8 ×1000 scale, restrained red upper zone, large centered RPM numeral. Needle position follows RPM. The separate exterior 18-bar RPM ring follows the selected mode and pulses green in its 500 RPM window and turns red after the 250 RPM overrun margin; see the revision 20 specification below. Only the needle blade changes to green while the clutch pedal is pressed; the hub and scale do not change color. Gear readout follows the state rules below.
+
+
+01 Driving · G-force, rightRetained earlier crosshair, dotted grid, lateral/longitudinal scales, moving orange dot/vector and faint trail. Combined G numeral beneath. Dot displacement follows the two axes; it is not a substitute for gear or power. G is context, never a scoring reward.
+
+
+01 Driving · Trip Summary, upper-left gapBlack Luce-style face: distance covered at top, green MAX SPEED / AVG SPEED row, yellow AVG MPG caption and white economy value. 86.07 px auxiliary size and separated rims. Tap to enlarge for five seconds. Distance and speed convert together with MPH/KM/H; fuel economy remains US MPG. Missing readings use dashes. Compass is deferred.
+
+01 Driving · rev match, upper-right gapSolid Drive School yellow (#FEE678), black REV MATCH text and large black score. Same confirmed pure rev-match average as the School subdial, independent of the weighted mode score. Empty/invalid grades show a dash.
+
+02 Engine · coolant, leftReference-white temperature sweep with a blue cold-end accent and a distinct dot on the rim, numeric °C, normal/high indication and small ignition context. High segment is red. Demo temperatures are synthetic.
+
+
+02 Engine · load, centerReference-orange full-face instrument with dark text, warm red needle, large percent and ten load blocks. Small MAF context. The colored face makes this distinguishable without reading the label.
+
+
+02 Engine · intake, rightGreen thermometer column and bulb, triangular level marker and numeric °C. Air/fuel figure is contextual demo text. This is intake temperature, not oil temperature.
+
+
+03 Session · fuel, leftGreen segmented horseshoe, reserve warning section, percent and estimated range. Range is an estimate. No EV battery-energy display is implied by the Luce inspiration.
+
+
+03 Session · trip, centerRolling-odometer style distance with separate average-speed and average-MPG cells and elapsed timer. Mockup values are illustrative; production statistics come from the recorder.
+
+
+03 Session · voltage, rightVertical reference-white stack and volts numeral for the 12 V electrical system, with charging label. Not a traction-battery state-of-charge instrument.
+
+
+04 Dynamics · brakeCoral segmented 0–100 bar arc, bounded marker, large numeric pressure. Physical pressure scaling must be verified on the actual car; the mockup values are synthetic.
+
+
+04 Dynamics · steering/yawYellow signed steering angle with ±180° arc above an independent ice-blue ±30°/s yaw arc. Separate units and markers; never equate yaw with lateral G or a handling score.
+
+
+04 Dynamics · wheel speedsFL/FR/RL/RR values in green quadrants around a small roadster silhouette. All four channels convert with speed units; these are speeds, not tire pressures or a slip verdict.
+
+
+04 Dynamics · intake pressureDirectly on the backpanel: cyan manifold absolute pressure and white barometric pressure tracks, common 0–110 kPa scale. No separate glass, card background or third derived boost reading.
+
+
+04 Dynamics · mixture and O2Separate backpanel lavender lambda feedback above-right and orange downstream oxygen-voltage trace at bottom-center. Independent signals and units. Never derive lambda from downstream voltage or label raw upstream A/F current as volts.
+
+
+04 Dynamics · EST OILSmall amber outlined backpanel indicator in the top-right corner, left of the settings/fullscreen controls. It is explicitly an ECU estimate when supported. Unavailable data shows a muted dash. No measured oil-temperature sensor or generic app estimator is introduced.
+
+
+05 Drive SchoolYellow chronograph-style mode score, red hand and two dark subdials (rev match / shifts), three-position rotary ECO–CITY–PERF selector (tap to cycle; swipe left toward ECO/right toward PERF; endpoint stops), three visible recent-event rows, one coaching line and a compact footer. The complete event history and scoped metrics remain recorded; three visible rows is a presentation limit, not a storage limit.
+
+
+Keep primary readings fixed in place and use tabular numerals. Motion, color and shapes should allow quick recognition without reading a legend. Maintain the common faceplate across windows. The enlarged RPM numeral must not collide with the pivot, gear box or needle tail.
+
+
+Final revision 22 · phone motion only. Pointer/hover/drag lighting and automatic idle drift are removed. Off, denied or unavailable motion leaves stationary glass. Enable motion explicitly and use Recenter for the mounted angle; retain bounded smoothing and rapid-turn recovery. All horizontal primary pointer types can navigate across gauges. Physical iPhone motion permission and mounted-sensor testing remain outstanding.Reflection coverage bug fixed. The earlier finite band ended inside the glass, leaving an unintended dark missing section near the rim as it rotated. The reflection silhouette now extends far beyond the lens; only the intended curved lower boundary remains visible, and the circular lens clips the outside. Verified on Session at −90°, −34° and +20°; at the extreme +140° target the bounded controller faded reflection opacity to zero as intended. Night also fades the reflection. Movement smoothing and all telemetry behavior are unchanged.Revision 10 glass reference · compass now deferred. The archived compass follows the supplied Luce close-up: an ivory graduated ring, tangential numerals/cardinals, black center, fixed silver reference bar with red tips, rotating red north needle and shaded hub, and red translucent sector. The earlier center heading number is removed from the available state; an unavailable heading still shows a dash. All circular gauges now use a broad curved glass highlight with a softly feathered edge, diffuse environmental wash and perimeter glint. The existing smoothing, rapid-turn catch-up, bounded travel, fading and night behavior remain. This is an editable SVG/CSS recreation; proprietary typography and physical optics are approximated.
+03 · Reflections and movement
+
+The lens effect is a broad curved softbox reflection, a diffuse environmental wash and a subdued rim catch. The curved edge is feathered by 1.6 px, the ambient wash blurred by 8 px and the perimeter glint by 0.65 px. The exact current CSS and controller are embedded in the demo source.
+
+
+One animation controller: phone orientation sets dynamic targets. Explicit static angle and daylight controls remain design-review fixtures only. There is no pointer/hover/drag lighting and no automatic drift. Only requestAnimationFrame paints current position, angle and opacity. No event handler directly jumps the glass.
+
+Slow turns: approximately 220 ms exponential response. Ignore tiny target changes below roughly 0.18° plus a small position deadband.
+
+Sudden turns: adaptive response approaches 45 ms and briefly holds a fast recovery period of about 180 ms. Approach monotonically; no overshoot, spring wobble or multi-revolution spin.
+
+Bounded travel: rest angle −34°, angular limit ±70° about rest. Normalized x is limited to ±0.9, y to ±0.75. Visibility smoothly fades from travel 0.82 to 1.25; further movement must not reveal a light rectangle outside the lens.
+
+Phone orientation: calibrate the enabling angle as neutral. Use gravity projected into the screen coordinate frame, shortest-angle differences and either landscape side. Recalibrate after screen-orientation changes. Recenter explicitly sets a new neutral.
+
+Day / golden hour / night: preserve hue warmth at dusk; reflection power eases toward zero at night while dial markings stay readable. These lighting presets and time controls are demo affordances. The original optional live-sun idea is deferred; no autonomous sun or time driver moves the reflections in this final build.
+
+Strict lens masking: circular overflow, clip-path and WebKit-compatible masking contain all blur/filter layers. The translucent curved reflection overlays the rendered face, including colored faces, while its limited opacity preserves reading contrast; it must never become an opaque patch. Test on actual iPhone Safari as well as browser preview; desktop verification alone does not prove the GPU clipping issue is resolved on-device.
+
+
+The regression tests cover stationary tremor attenuation, slow-turn lag, abrupt-turn recovery, bounded fading and recovery, gradual fade, 30/60/120 Hz consistency, night fade, invalid inputs and angle wrapping. All eight tests passed during this update.
+
+
+
+04 · Clutch and gear display states
+
+Terminology: the green cue means clutch pedal pressed/down. Mechanically the driveline clutch is disengaged then. Use an explicit clutchPressed meaning in the build; do not confuse older uses of “clutch engaged” with the opposite mechanical state.
+
+
+StateNeedleGear readout
+
+Pedal released, forward gear confirmedWarm yellowConfirmed 1–6; never a stale prior gear
+
+Pedal pressed / shift in progressSoft green blade only; hub unchangedMatching green dash “—”; caption SHIFTING; clutch dot green
+
+Pedal released, gear estimate not yet reliableWarm yellowDash persists; caption CALCULATING
+
+New forward gear reliably resolvedWarm yellowNew gear number replaces dash
+
+Neutral positively confirmedNormal RPM responseN; stopped speed alone is not proof of neutral
+
+Unknown / ambiguous ratio / invalid or stale dataUse real available RPM; do not fabricate itDash; do not invent N or a forward gear
+
+
+Mockup only: an approximately 450 ms scripted post-release delay demonstrates calculation. Its zero-speed scenario includes a synthetic confirmed-neutral flag. Neither is the production gear-inference system. The build must infer forward gear from speed/RPM with confidence and retain a dash until reliable. Neutral/reverse availability and mapping must be verified on the actual car; never treat CAN 0x165 or the demo's gear variable as a verified manual forward-gear sensor.
+
+
+
+05 · What to build, what this demo does not implement
+
+The demo is one dependency-free HTML file with synthetic telemetry, a 78-second loop, scripted automatic shifts and manual blip examples. It demonstrates appearance, controls, state transitions and motion. It does not connect to BLE, decode CAN, infer real gears, store real trips, grade real driving, generate reports or verify sensor availability.
+
+
+Use original scope §§2–5 and 7–16 for production behavior: mode profiles, detectors, scoring, recording, trip lifecycle, data model, Logbook/reports, exports, calibration, privacy and hardware verification remain required.
+
+Do not port the demo's scoring shortcuts. Original §8.2 proposes rev-match weights of 10% Eco / 20% City / 50% Performance. The demo uses illustrative blends and fixed context values. Original low-sample rules, segment scores, retained event windows, re-scoring and baseline requirements are not implemented by that illustration.
+
+Drive School telemetry remains required: preserve clutch/brake/target/blip signal capture and traceability. The older CAN-banner arrangement, five visible rows and specific footer placement are superseded. Supporting signal detail and the scoped harsh/idle/high-RPM/MPG metrics can be presented in appropriate Drive School detail or parked trip detail without adding a sixth driving window.
+
+Logbook remains parked-only, outside the five windows. Its moving lockout and on-device privacy rules remain unchanged. Blip Downshift, playback, light studio, demo drawer page selection and keyboard shortcuts are review controls; the actual car supplies real shift events.
+
+Phase 0 still gates hardware work: verify clutch 0x050, brake 0x078, neutral/reverse signals if available, sample rates and adapter/library support on this exact ND1. Retain the original fallbacks and confidence flags. No measured oil-temperature or direct tire-pressure readings are introduced. The new EST OIL indicator is permitted solely for an independently verified ECU estimate; otherwise it shows a dash.
+
+Original decisions A–G remain open where not explicitly resolved: recommendations in the original scope are proposals, not new user approvals. Choosing a console design does not approve scoring weights, GPS, retention, cloud sync or notifications.
+
+
+Suggested first message to the next build chat
+Use the current demo, screenshots and visual behavior sections of this pack as the design source of truth. Build the iPhone landscape app for the 2016 MX-5 ND1 Club 6MT using the retained functional scope. Keep exactly five driving windows (Driving, Engine, Session, Dynamics, Drive School) and the selected satin aluminium console. Dynamics uses three circular chassis instruments with no more than two telemetry types per visualization. Estimated oil, MAP/BARO and lambda/downstream O2 sit directly on the backpanel. Follow their per-signal availability and unit rules in the Dynamics addendum. Enlarge only the numeric RPM value; keep the earlier RPM labels and G-force visualization. Follow the clutch/unknown-gear/neutral display rules and diffused adaptive reflections. Begin by identifying the existing app source, if any, and completing Phase 0 signal verification; do not treat synthetic demo values, gear constants, scores, rates or sensor flags as validated vehicle behavior. Preserve all recorder/report/privacy requirements, and list the remaining A–G decisions before those choices become dependencies.
+
+
+Revision 19 · approved Dynamics layout. Implement the accepted proposal: EST OIL moves to the top-right corner above wheel speeds, and downstream O2 voltage/trace moves to bottom-center beneath steering/yaw. Three equal 248 px lenses grow about 5.7%; side bottoms align, center stays 55 px higher. Browser geometry: 11.887 px nearest bezel clearances, approximately 7.887 px after outer outlines; both side bottoms at y332. All lenses remain within the 59 px horizontal safe margins. The O2 trace clears the fourth highlighted page dot. Preserve the actual SVG designs, sampled colors, diffused reflections and all telemetry behavior.Download approved Dynamics layoutDownload approved visual proposal reference
+Dynamics · approved implementation and build addendum
+
+The approved three-dial concept is implemented as animated SVG, with the distributed backpanel treatment superseding both its separate lower glass housings and the earlier continuous bottom strip. Production acquisition of the new channels remains a Phase 0 dependency. The mockup does not connect to the vehicle.
+
+
+Independent availability: unsupported, stale, null or nonfinite readings show dashes and clear active markers/traces. A valid zero stays zero. Missing oil does not clear other channels.
+
+No false pressure units: brake pressure requires a verified physical-unit calibration. MAP and BARO use absolute kPa; neither is labeled boost.
+
+Air/fuel channels: use validated ECU lambda feedback and a separate downstream HO2S voltage. Do not convert upstream A/F current or downstream oxygen voltage into an invented lambda value.
+
+Oil scope correction: the 2016 service table lists estimated OIL_TEMP. This new display is explicitly EST OIL and uses that estimate only if acquired and verified. Earlier blanket design exclusions of oil temperature are superseded only to this extent. No measured temperature, new sensor, guessed substitute or warming model is included.
+
+Recorder extension: retain the original recorder/report/privacy requirements. Capture the new channels with source, units, timestamps, validity and confidence metadata once verified; displaying synthetic values does not implement those recorder changes.
+
+Demo review: the drawer contains Show braking & turn, all-readings, oil-unavailable and all-signals-unavailable scenarios. Playback animates the values; pause freezes them. These are review controls, not production controls.
+
+
+Signal documentation: 2016 Mazda PCM data monitor and 2016 Mazda DSC data monitor. These establish documented module data, not successful acquisition through this app and adapter.
+Download Dynamics design & behaviorDownload Dynamics regression tests
+Revision 17 · larger small dials and clean detail return. First window only: match Engine with RPM 282.55 px and speed/G-force 210.72 px diameters. Increase the two small dials by a further 10%, from 78.24375 to 86.068125 px. The 748 × 282.55 px row retains aligned main bottoms and symmetric 24 px geometric / approximately 20 px visible outlined-rim gaps. Browser measurements: gaps 23.992–24.004 px; all main bottoms 309.266 px; normal and focused geometry identical. Mini tops sit 11.789 px above the RPM top. Pointer/touch return no longer leaves a yellow outline, and enlarged views have no X button. Keyboard Tab focus uses a neutral white indicator. Tap the dial/backdrop, press Enter/Space on the enlarged dial or Escape, or wait five seconds to return. Five passive round dots sit below the readouts on their own line, with the current window yellow and the others grey on every window. Gauge geometry on the other windows is retained; pagination is now visible on every window, and their footer text moves up 7 px where needed. Fixed 874 × 402 canvas and 59/59/21 review safe margins remain.
+Driving mini dials, distributed marks and rotary selector
+
+Mini-dial placement: Trip Summary upper-left and pure rev-match upper-right; speed, RPM and G-force aligned along their bottom bezel edges, with each mini dial nested symmetrically between its two neighbors; RPM retains its established scale and label sizes.
+
+Score identity: the yellow mini dial is pure rev-match grade, not Eco/City/Performance blended score. It updates from confirmed grades; a pending shift must not generate an early grade.
+
+Deferred compass: shelved and removed from active windows and availability controls. Preserve its SVG renderer and appearance for a future optional gauge. Phone-to-vehicle direction requires mounting-offset and orientation calibration before any future activation; see the deferred specification.
+
+Backpanel distribution: MAP/BARO in the upper-left gap; air/fuel lambda in the upper-right; EST OIL at top-right; downstream O2 at bottom-center. Keep all supporting marks outside glass and on one continuous satin surface.
+
+Rotary control: red knob with three labeled positions. ECO lights green (#60B788), CITY warm yellow (#FEE678), PERF coral (#E78A7E). Pointer alignment also communicates selection. The score face stays yellow.
+
+Tap and swipe: knob taps cycle ECO → CITY → PERF → ECO. Left/right swipes step toward ECO/PERF, stopping at the ends. Labels are directly tappable. A swipe triggers one change, suppresses the follow-up click and never navigates to another dashboard window.
+
+Font-size finding: the earlier School captions REV MATCH and SHIFTS remain approximately 4.93 CSS px. The 86.07 px Trip Summary introduces smaller secondary unit text: 12 SVG units, approximately 3.12 CSS px in its 78.07 px lens, increasing to approximately 10.88 CSS px in the 300 px enlarged dial with proportionally scaled bezel padding. Its compact distance number is approximately 14.05 CSS px. The compact trip is a tap-to-inspect summary; do not treat tiny unit/caption text as a production driving-legibility target. Validate on the mounted physical device before implementation approval.
+Download current Driving geometry and dotsDownload mini-dial and knob behaviorDownload auxiliary and mode tests
+
+Trip Summary and five-second gauge detail · revision 15
+Current design authority. Trip Summary replaces the compass in the upper-left auxiliary position. Compass is shelved for later use. Preserve the existing 24 px geometric / approximately 20 px outlined-rim clearance and the fixed landscape phone canvas.
+Four trip statistics: distance covered, maximum speed, average speed and US MPG. Black face, white values, green speed captions, yellow economy caption, thin horizontal rules. The electric-energy fields in the reference are replaced with the requested petrol-car trip data.
+
+Tap to inspect · A selected: all circular gauges across all five windows can be tapped or activated with Enter/Space. One enlarged live dial grows from its slot over 560 ms with a gentle 3.5% settle. Values and reflections keep updating. Other gauges remain visible without blur; the underlying layout stays in place.
+
+Five-second return: automatically return five real seconds after opening, even while the simulation is paused, shrinking smoothly into the original slot over 320 ms. A countdown shows remaining time. Tap the enlarged dial, backdrop, or press Escape to return sooner. Closing restores focus.
+
+Preserve gestures: drags greater than 10 px and cancelled touches do not become detail taps. Mouse and pen swipes across gauges navigate; they never steer reflections. Horizontal touch swipes on a gauge now navigate; taps still enlarge. The coaching knob retains its separate mode gestures. SVG identifiers are namespaced so enlarged and original readings/gradients cannot interfere.
+
+Availability and units: each invalid trip field shows a dash independently; real zero stays zero. MPH uses mi/mph; KM/H uses km/km/h. Economy remains US MPG. The review drawer now offers Trip Summary unavailable, rev-match unavailable, or both.
+
+Deferred compass requirements: preserve the Luce compass appearance and archived renderer. Before future use, validate the phone mounting angle and vehicle heading transform, offset calibration, orientation/mount changes, heading reference, accuracy and missing/stale states. No current compass feature, sensor integration or calibration UI is built.
+Download trip and enlargement behaviorDownload deferred compass spec and rendererDownload trip/detail tests
+
+Tap-to-enlarge · revision 15 · A selected
+Selected: A · Balloon lift. All circular gauges in the main demo now grow smoothly from their original slot, with surrounding instruments visible. The embedded demo and downloadable source use A by default. B remains an alternate preview for reference.
+OptionOpeningReturn and context
+
+A · Balloon lift · selected defaultGrows from the original dial position toward a nearby safe location over 560 ms. Uniform circular scaling, a gentle 3.5% overshoot, then settles.Other gauges stay visible without blur; only 8% black backdrop tint. Returns to its source over 320 ms.
+
+B · Center glide · alternateGrows and travels from the original position into the center over 460 ms, without overshoot.Side instruments remain especially visible around the central enlarged dial. Same light tint and smooth 320 ms return.
+
+Both keep the five-second timer from opening, live readings, existing reflection smoothing, SVG ID isolation, pointer-drag rejection and keyboard/Escape behavior.
+
+Only the selected source is temporarily hidden while its enlarged live clone is lifted; it is restored when the clone reaches its slot. Background gauges can be partly covered by the enlarged circle but are not blacked out or blurred.
+
+Early closing starts from the current interpolated pose. Replay and quick option switching cancel and clean up the previous animation. Reduced motion skips the transform animation.
+
+The comparison page starts with an identical paused sample. The controls sit outside the fixed 874 × 402 phone canvas. The full phone viewer also supports temporary ?transition=balloon or ?transition=glide previews; the ordinary URL uses the selected Balloon lift and runs the simulation normally. Explicit transition URLs start a paused comparison sample.
+Download live A/B comparisonDownload transition behaviorDownload motion testsDownload comparison builderOpen hosted comparisonTry both transitions inside this handoff
+Revision 25 update: main-page dial swipes cycle telemetry; bare-console/footer swipes navigate windows. The current five-page dots remain on every window. The older capture repair below is preserved in both gesture paths. See the latest gauge-stack contract.Revision 23 · touchscreen swipe repair. Fixed the gauge-to-dashboard pointer-capture handoff: a child gauge losing implicit touch capture no longer cancels the horizontal page swipe. Genuine dashboard capture loss still cancels safely. Six event-wiring regressions reproduce this sequence; three failed before the repair and all six now pass. All 52 prototype tests pass. Mouse browser review still traverses all five windows with matching dots, and taps still enlarge. Actual iPhone finger testing remains a physical-device check. Inside this document, enable Use interactive demo before swiping; the standalone demo needs no activation.
+Dashboard swipes and persistent page dots · final revision 23
+Active navigation authority. Five dots stay at the same bottom position in all five windows; exactly the active window is yellow. The old background-only swipe restriction is removed.
+Horizontal touch, pen and mouse swipes can begin on a gauge, bare console or readout strip. Left advances one window; right goes back one, in the existing cyclic order. A deliberate swipe needs 40 px; a fast flick can qualify at 24 px within 220 ms and 0.25 px/ms. Horizontal travel must exceed vertical travel by 1.25×.
+
+Direction locks after 12 px, with pointer capture across lens boundaries. Vertical intent, multi-touch, cancelled gestures and lost capture do not change pages. One gesture advances at most one window.
+
+A swipe cancels enlargement and consumes its synthetic follow-up click. The next deliberate pointer-down clears suppression immediately so taps after a swipe still work. Tap-to-enlarge and five-second Balloon lift remain unchanged.
+
+Buttons, links, sliders, drawer, enlarged view and the Drive School rotary selector are excluded from page swipes. The knob still toggles modes. Mouse, pen and touch swipes navigate across gauges and bare console; none change the light pose.
+
+Dots are passive indicators, with an accessible current-window label. Footer text in Engine, Session and Drive School moves up 7 px for clearance. Gauge geometry, palette, lighting, telemetry and five-window order remain unchanged.
+Download navigation behaviorDownload gesture testsDownload touchscreen event tests
+Validation: 36 automated checks pass. Browser review followed all five windows with drag gestures, checked right/left navigation, vertical rejection, wraparound, every highlighted dot, preserved knob ownership and immediate tap-to-enlarge after a swipe. Physical iPhone/Safari touch testing remains to be done.
+
+
+RPM ring animation and color zones · revision 21
+Current ring behavior authority. The 18 bars now grow continuously with actual RPM over the full 0–8,000 scale. Filled bars are yellow, green only inside the selected mode’s exact 500 RPM window, and red more than 250 RPM above it. This supersedes revision 20’s fill-to-threshold saturation, blue leading bars, variable green windows and lack of a red overrun state.
+PreferenceGreen window · 500 RPMYellow grace above windowRed begins
+
+ECO2,000–2,500above 2,500 through 2,750above 2,750
+
+CITY2,750–3,250above 3,250 through 3,500above 3,500
+
+PERF5,800–6,300above 6,300 through 6,550above 6,550
+
+These are initial visualization settings, not measured optimal shifts or factory ECU recommendations. ECO retains the scoped band; CITY uses a centered 500 RPM subset; PERF uses a 500 RPM window ending at the scoped working-band ceiling. Production retains the original verified/calibrated mode profiles and context/confidence requirements.
+
+Continuous growth: progress = clamp(18 × RPM / 8,000, 0, 18). At 4,000 RPM nine bars are filled; at 6,000 thirteen and a half. A partially filled current segment grows using normalized path length and stroke dasharray, with 90 ms transitions. Fill is independent of mode, so it keeps moving above low shift thresholds.
+
+Color: yellow during ordinary growth. The filled portion pulses green (#60B788) over 750 ms only inside the inclusive 500 RPM window. Green never extends beyond it. Above the window, allow 250 RPM of yellow grace before steady warning red (#E7584F). No mode color forces all eighteen segments full. Reduced motion keeps green steady and removes decorative transitions.
+
+Context: clutch-in, pending/unknown gear, neutral, sixth gear, stopped/braking/coasting contexts suppress both green and red while retaining yellow RPM context. Invalid RPM clears active fill. The separate clutch blade/dash remains green only when the clutch is pressed; the needle stays yellow during a green ring cue.
+
+Playback: normal simulated telemetry starts playing even with reduced motion. The drawer’s Animated RPM sweep is now a genuine 12-second 800→7,200 RPM sweep with an RPM SWEEP badge, rather than a static snapshot. In 500 RPM shift window and Past window · red are static fixtures. Play, scrub, reset, blip and Dynamics turn restore the live loop.
+
+Preserved: the approved exterior segmented geometry, gauge sizes and spacing, independent rev-match score, bounded reflections, Balloon lift/live clones, five windows and navigation. No real vehicle signal, calibration, scoring or recorder system is added.
+Download current ring behaviorDownload ring testsDownload browser animation recordingDownload earlier visual reference · behavior superseded by revision 21Watch the implemented yellow → green → red animation
+Actual browser frames, retaining capture timing. The interactive mockup runs at its own display cadence.
+
+
+06 · Current interactive demo
+
+Locked by default so the document scrolls normally. Enable the demo to use the side arrows, gauge enlargement, window swipes and control drawer. Dynamic reflections use phone motion only. The five window tabs are inside the review drawer, not a persistent row. For on-device motion permissions, use the hosted demo in a supported secure browser.
+Use interactive demo
+
+07 · Current implemented mockup screenshots
+
+Browser captures cover all five windows, clutch/neutral and missing-data states, reflection coverage and fading, Balloon lift details, mode-knob states and the animated shift-ring colors. Revision 24 refreshes Driving, Engine, trip detail in both units and both retained enlargement options. Engine now has larger labels and yellow bars on a dark track; trip details show the centered economy row. Other retained captures document unchanged behavior. The final captures show motion controls and the refreshed Engine window. Static captures show appearance; use the interactive demo and embedded ring video for animation. The shelved compass is retained only as a deferred reference.
+01 · Driving — Trip Summary replaces compass; both mini dials remain clearly separated from their adjacent gauges: 24 px geometric clearance / 20 px after outer outlines. The three main bottoms align. Larger 282.55 / 210.72 / 86.07 px gauges match the second window; five dots occupy a dedicated footer line. Fixed phone frame, satin faceplate and proportional type hierarchy.02 · Engine — Larger labels, scale numbers and secondary values; bright yellow load cells on a near-black inset track. The coolant, orange engine-load face and green intake thermometer retain their sizes.03 · Session — Retained fuel, trip and electrical instruments.04 · Dynamics — Larger 248 px gauges fill more of the phone canvas. MAP/BARO and lambda remain in the upper gaps; EST OIL sits at top-right and downstream O2 is centered below steering/yaw. All are marks on the shared satin backpanel.05 · Drive School · CITY — New rotary mode selector with selected CITY label illuminated in warm yellow. Drive School stays last.Clutch pedal pressed — RPM blade and gear dash turn green while the exterior shift ring stops flashing. Pure rev-match grade remains the last confirmed average while the shift is in progress.Confirmed neutral — Synthetic confirmed-neutral state; Trip Summary and pure rev-match score remain independent.Dynamics signals unavailable — Dashes replace missing readings and active markers/traces clear in the distributed layout.Oil estimate unavailable — EST OIL dims and shows a dash; other signals stay independent.Dynamics · KM/H — Four wheel values convert together, with all pressure/mixture/yaw units preserved.Driving mini dials unavailable — Unavailable trip statistics and rev-match grade show dashes; no false zero is fabricated.Drive School · ECO — Selected ECO label is green and the rotary pointer moves left.Drive School · PERF — Selected PERF label is coral and the rotary pointer moves right. Taps and left/right drags are supported.Driving · focused phone view — Focused view uses identical explicit dimensions and positions, including the widened equal mini-to-main gaps and main bottom baseline.Session · reflection −90° — The curved reflection meets the rim continuously on all three lenses.Session · reflection +20° — Opposite light angle, without the former missing section.Session · reflection travel limit — At the +140° control target, angle is bounded and reflection opacity fades to zero.Session · night — The reflection fades away while readings remain visible.Trip Summary · enlarged — AVG MPG and its value share the center axis. Higher distance/speed rows and balanced paired columns fit within the unchanged dial size. Countdown returns the dial after five seconds.RPM · enlarged live view — Existing readings, needle, gear and glass stay live in the temporary detail view.Trip Summary · metric detail — Distance and both speed values convert together; economy remains US MPG. Keyboard activation and Escape closing are supported.A · Balloon lift · selected default — The trip dial lifts near its original slot with a soft settle. The surrounding console and other dials remain visible.B · Center glide · preview only — The enlarged dial settles centrally, with both side instruments clearly visible. B remains an alternate; A is the selected dashboard default.RPM ring · rising — Actual RPM sweep: yellow bars grow continuously, including a partially filled current bar. Fill no longer saturates at the shift threshold.RPM ring · CITY cue — A frame of the green pulse within CITY’s 2,750–3,250 RPM window. Filled length still represents RPM; the needle stays yellow.RPM ring · ECO cue — ECO cues at the earlier scoped band, using the same persisted mode preference.RPM ring · PERF cue — Performance example near the top of its scoped working band. The lit portion pulses green in the 5,800–6,300 RPM window; the yellow rev-match face and yellow needle remain separate.RPM ring · past window — Filled bars turn red once RPM exceeds the selected 500 RPM green window by more than 250 RPM. This is a timing cue, not a scoring or diagnostic verdict.Final controls · Use phone motion and Recenter remain; pointer lighting and Auto light are removed. Explicit static preview settings are review fixtures.Engine capture refreshed for revision 24 typography and yellow segments; the second dot denotes Engine. Revision 23’s six touchscreen event-wiring regression tests remain included and passing.
+
+08 · Original functional scope — complete retained text
+Design supersession applies throughout this appendix. References to six screens, 01A–01C, unchanged dashboard layout, the old Coach arrangement, five visible rows, old colors, sharp reflections and old approval status are historical. Apply the current design, visualization and Dynamics addendum sections instead. The current sequence is five windows, with Dynamics fourth and Drive School fifth. New Driving mini dials, distributed backpanel marks and the rotary mode selector supersede earlier placement and segmented-button directions. The approved EST OIL display permits a verified ECU estimate only; it does not claim a physical oil-temperature sensor. All nonvisual scoring, recorder, report, data, privacy, validation, fallback, build-phase and decision requirements remain in scope. The original document is reproduced below without silently rewriting its requirements.
+
+
+  
+    Scope Document — Not Yet Built
+    
+Drive School
+
+    
+Coach, renamed and mode-aware — plus the behind-the-scenes trip logger, reports & analytics
+
+  
+  2016 Mazda MX-5 ND1 Club · 6MTiOS · OBDLink CX (BLE)Companion to the telemetry handoff spec
+
+
+
+  Status & how to read this document
+  
+This is a scope, not a build. Nothing here is implemented yet. It scopes two things you asked for: (1) the existing Coach dashboard screen, renamed Drive School, kept visually as it is, but driven by a target mode you pick — Eco, General City, or Performance; and (2) a behind-the-scenes layer that quietly records every trip and generates reports and analytics on demand. That second layer is not a seventh dashboard screen — it lives outside the driving cluster and is only opened when parked.
+
+  
+Items marked Existing are already in the fixed v2 mockup / handoff spec and are carried over unchanged. Items marked New are proposed in this scope. Items marked Verify depend on hardware behaviour the handoff already flags as unconfirmed on the ND1.
+
+
+
+
+Contents
+
+
+  
+What changes, what does not
+
+  
+The mode system
+
+  
+Mode 1 — Eco Driving
+
+  
+Mode 2 — General City Driving
+
+  
+Mode 3 — Performance Driving
+
+  
+The Drive School screen, element by element
+
+  
+Event detection — generalising the rev-match grader
+
+  
+Scoring engine
+
+  
+Behind the scenes — data pipeline
+
+  
+Data collected — signal catalogue
+
+  
+Trip lifecycle & trip record
+
+  
+Data model & storage budget
+
+  
+Reports & analytics (the off-dashboard screen)
+
+  
+Privacy, safety & data control
+
+  
+Edge cases & data quality
+
+  
+Build phases & acceptance criteria
+
+  
+Decisions needed from you
+
+
+
+
+1. What Changes, What Does Not
+
+
+
+ItemDetail
+
+
+
+Name NewTab and screen 04 · Coach becomes 04 · Drive School everywhere: tab label, screen headings, tip byline (“Coach” → “Drive School”), log heading, and report branding. Internal IDs can stay w4*; only user-visible copy changes.
+
+
+Dashboard layout ExistingUnchanged. Same left circular score dial, same live CAN banner (clutch 0x050 · brake 0x078 · target / blip), same 5-row event log, same tip line, same four footer stats. One addition only: a three-way mode selector (see §2). No new gauges, no new dashboard screen.
+
+
+What the score means NewToday the dial is a pure rev-match score. Under Drive School the dial shows a mode score: the same dial, needle and 0–100 scale, but the number is a weighted blend of the events the selected mode cares about. The pure rev-match score is preserved as its own stat and in every report — it is never thrown away, and in Performance mode it remains the largest single component.
+
+
+Recording NewRecording runs in every mode and on every screen, not just while Drive School is visible. The other five screens already compute everything needed; the recorder simply stops discarding it at the end of the session. Mode affects only how a trip is scored and coached, never what is recorded — so a trip can be re-scored under a different mode later (see §2.4).
+
+
+Reports NewA separate, non-dashboard area of the app — working name Logbook — reached from the app’s parked/home view, never from the driving cluster’s tab bar. Trip list, trip detail, on-demand reports, trends. Locked while the car is moving (§13).
+
+
+Hardware & signals ExistingSame OBDLink CX over BLE, same two-tier CAN/OBD split, same exclusions: no oil temperature (no sensor on the 2016 car — intake temp + engine load stand in) and no direct TPMS pressures (indirect ABS system). Drive School adds no new hardware. One optional software addition — phone GPS — is flagged wherever it appears and is off unless you turn it on (§10, §16).
+
+
+
+
+
+2. The Mode System
+
+
+2.1 The selector — the one new control on the dashboard
+
+
+
+Placement: a three-segment pill — ECO · CITY · PERF — in the Drive School log column, directly under the CAN banner and above the log heading. It mirrors the existing clutch pill styling, so it reads as part of the instrument, not a settings menu. On the other five screens the mode is not shown and cannot be changed; Drive School is its home.
+
+
+One tap, immediate effect: tapping a segment switches the target mode at once — scoring weights, tip selection, footer-stat emphasis and log highlighting change from the next detected event. A one-line confirmation replaces the tip for 3 seconds, e.g. “Drive School — now targeting Eco. Shift early, coast long.”
+
+
+Set before you move: the selector is fully usable while parked. While the car is moving above 5 mph it still works (it is a single tap, same interaction class as the existing Blip button), but the app never asks about mode mid-drive — no prompts, no dialogs, ever.
+
+
+Persistence: the chosen mode is remembered across trips and restarts. It is a standing target — “this is how I’m driving at the moment” — not a per-trip form to fill in.
+
+
+Default: General City on first run, because it scores the widest set of everyday behaviours and punishes nothing the other two modes reward. (Your call — §16, decision A.)
+
+
+
+
+2.2 What a mode actually is
+
+
+A mode is a scoring and coaching profile, nothing more. Concretely, each mode defines five things:
+
+
+
+Weights — how much each scored skill counts toward the dial (§8.2). This is the core of the whole feature.
+
+
+Targets & bands — the numeric ranges scored as “good” for that mode: shift-up RPM, throttle ceiling, idle tolerance, braking gentleness, and so on (§§3–5).
+
+
+Event emphasis — which detected events get written to the visible 5-row log and which are recorded silently. Eco surfaces coasting and idle events; Performance surfaces blips and braking zones; all events are always recorded either way.
+
+
+Tip library — the coaching sentences the tip line draws from, in that mode’s voice and priorities.
+
+
+Footer emphasis — which of the existing footer stats is treated as headline (Eco: Session MPG; City: Harsh Brake / Accel; Performance: Time >4.5k RPM). The four stats themselves do not change.
+
+
+
+A mode is not a driving style the car adopts, not a map or route feature, and not a difficulty level. It never changes what the gauges show on screens 01A–03.
+
+
+
+2.3 Switching modes mid-trip
+
+
+
+The trip is segmented at the switch: the recorder stamps a mode-change marker with time, odometer and location-off/GPS state, and closes the current segment.
+
+
+Each segment is scored under its own mode. The trip’s headline score is the distance-weighted average of its segment scores, and the trip report shows the segments separately — a 20-minute Eco run to the highway and a Performance segment after it never blur into one meaningless number.
+
+
+The live dial, after a switch, shows the current segment’s score once at least 3 scored events exist in the new segment; until then it holds the previous segment’s number with the sub-label CALIBRATING (see §8.3, low-sample rule).
+
+
+Mode switches are themselves logged and countable in reports (“you switched to Performance in 4 of the last 10 trips, always after the same on-ramp” is the kind of pattern the analytics can surface — §12.3).
+
+
+
+
+2.4 Re-scoring a trip under another mode
+
+
+Because recording is mode-independent and every scored event keeps its raw measurements (§11), any past trip can be re-scored in the Logbook: open the trip, pick a mode, see the score and event grades that mode would have given. Re-scoring is a view, never an overwrite — the original mode and score stay on the trip record. This answers the natural question — “that felt like a good drive; how would Eco have graded it?” — without needing to drive it twice.
+
+
+
+3. Mode 1 — Eco Driving
+
+
+Goal in one line: use the least fuel for the trip — early shifts, long coasts, minimal idling, nothing wasted.
+
+
+
+TargetBand scored as good (initial values, §8.4 calibration applies)
+
+
+
+Upshift pointsShift up at 2,000–2,500 rpm in normal running. Each upshift above 3,000 rpm (outside a flagged merge/grade event, §7) loses points in proportion to the overshoot; upshifts above 4,500 rpm score at the floor for that event.
+
+
+Cruising gearBe in the highest gear that keeps RPM ≥ ~1,400 without lugging (load >85% at low RPM counts as lugging and is scored down — Eco is not “wrong-gear” driving).
+
+
+Throttle usePeak throttle per acceleration event ≤ 50%; smooth pedal application (low throttle-rate-of-change). Full-throttle events are counted and reported, not hidden.
+
+
+CoastingRewarded: in-gear coast (throttle 0%, clutch engaged, decelerating gently) and anticipation — lifting off early for a stop instead of braking late. Coast distance and coast share of trip are headline Eco metrics.
+
+
+BrakingGentle, early, single-application braking. Harsh braking (longitudinal G beyond the §7 threshold) is the biggest single Eco deduction after high-RPM running.
+
+
+IdlingIdle episodes over 60 seconds with coolant at full temperature are flagged; idle share of trip time is scored against a 5% target. Cold-start warm-up idle (coolant <70 °C) is excluded — that idle is the car’s, not the driver’s.
+
+
+Speed disciplineSteady cruise scores better than saw-tooth speed at the same average. No absolute speed target is scored — Eco grades smoothness and waste, not slowness.
+
+
+Rev-matchingStill recorded, still shown in the log when it happens, but a small weight (§8.2) — a perfect blip does not rescue an otherwise wasteful trip, and a sloppy one barely dents a frugal one.
+
+
+
+
+Headline Eco outputs: trip MPG (MAF-derived, as today), estimated fuel used, coast share %, idle share %, “time in the 2,000–2,500 shift window” %, and a per-trip waste list — the 3 costliest events with plain-language reasons (“held 3rd to 4,800 rpm on a flat street — ~1 gear too low for ~20 s”).
+
+
+Tip voice — economical, never nagging. Examples: “You coasted 18% of that trip — your best yet.” · “Three upshifts went past 3,500 rpm on flat ground. Earlier by a gear is free fuel.” · “2 min 40 s idling warm today. Once you’re rolling, the engine warms faster under light load.” One tip per event class per trip section; the same criticism never repeats back-to-back.
+
+
+
+4. Mode 2 — General City Driving
+
+
+Goal in one line: smooth, calm, unhurried everyday driving — the default, and the mode most trips will actually be driven in.
+
+
+
+TargetBand scored as good (initial values)
+
+
+
+Upshift points2,500–3,500 rpm — the engine’s easy middle. No penalty for using revs to merge or climb; the score looks at the pattern across the trip, not single shifts.
+
+
+Smoothness (headline)Low jerk: gentle longitudinal-G changes, clean clutch engagements (small RPM flare or dip at engagement), no driveline shunt. This is City’s signature metric and barely exists in the other modes’ top weights.
+
+
+Braking & accelerationHarsh brake / harsh accel counts (already in the footer today) become primary. Target: zero harsh events per trip; each one is logged with speed and context, not just counted.
+
+
+Rev-matchingModerately weighted — a matched downshift is smoother for passengers and kinder to the clutch, which is exactly City’s point. Graded with the existing grader, unchanged.
+
+
+Stop-and-go handlingCreep and clutch behaviour in traffic: repeated half-clutch slipping above ~3 s, and launches above 2,500 rpm, are counted. Long lights in neutral with clutch out score well (clutch and back both benefit).
+
+
+Idling & MPGRecorded and reported, lightly weighted. City accepts that traffic idles; it scores what the driver controls.
+
+
+
+
+Headline City outputs: smoothness score, harsh events per 10 miles, clean-engagement %, launches and slips counted, plus the standard trip summary. Tip voice — calm and practical: “Four harsh brakes, all in the same school-zone stretch — traffic there bunches up; a longer gap would smooth it out.” · “Clutch engagements were clean all trip. Nothing to fix.” — a no-fault trip is allowed to just be praised.
+
+
+
+5. Mode 3 — Performance Driving
+
+
+Goal in one line: technique — rev-matching, braking, gear choice and throttle craft, executed precisely.
+
+
+
+TargetBand scored as good (initial values)
+
+
+
+Rev-matching (headline)The existing grader at full weight: matched = |blip − target| ≤ 100 rpm after the 350 ms settle, 100 pts at ≤20 rpm off, 95 at exactly 100 off, steeper falloff beyond (§8.1). Split in reports by gear pair (3→2 is historically the hardest — the current tip line already calls this out) and by entry RPM.
+
+
+Downshift executionBeyond the blip number: single clean blip vs. double-stab, blip timing within the clutch-in window, brake held steady during the blip (heel-and-toe evidence: brake pressure variance while throttle spikes, from 0x078 + pedal at 100 Hz), and clutch-out smoothness after engagement.
+
+
+Braking zonesFirm, committed, single-application braking scores well here — the opposite of Eco. Scored on consistency: one hard squeeze to the apex beats three dabs. Peak and mean braking G per zone are recorded. Braking that is both late and ragged still loses points — precision, not violence.
+
+
+Gear choice & rev useBeing in the responsive gear: time in the 4,500–6,300 rpm working band is reported (the footer already tracks >4.5k %), downshifting before a corner rather than lugging out of it scores well, and short-shifting a corner exit scores down. Upshifts near the top of the band are expected, not penalised.
+
+
+Throttle craftProgressive roll-on after apex (throttle trace vs. lateral G unwinding, from CoreMotion), no mid-corner stabs, full throttle used where the car is straight. Cornering G itself is recorded for context but is not scored — see the callout below.
+
+
+Upshift qualityFast, clean upshifts: small RPM drop error, minimal driveline shunt, no money-shift risk events. A downshift selected where an upshift was intended (ratio resolves two gears lower under braking) is flagged as a safety event, not a score deduction.
+
+
+
+
+  Performance scores technique — never speed
+  
+Performance mode must never become a reason to drive faster on a public road. By design: top speed, cornering G, acceleration times and any “fastest trip” comparison are recorded for context only and carry zero score weight; nothing in the app ranks trips by pace, and no report celebrates a number that requires breaking a limit to improve. Every element that is scored — blip accuracy, brake consistency, smoothness, gear choice — can be improved at legal speeds, and most of them can be improved at any speed. The mode’s own summary line says so: “Scored on precision, not pace.”
+
+
+
+Headline Performance outputs: rev-match score (overall, by gear pair, by entry-RPM band), heel-and-toe consistency %, braking-zone consistency, time in working band %, clean-upshift %. Tip voice — direct, technical, specific: “3→2 blips averaged 140 rpm short when braking above 0.5 g, 30 rpm short below it — the blip shrinks when the brake pedal is busy. Practise the roll-on at lighter braking first.” That class of tip — conditional, evidence-based — is only possible because the behind-the-scenes layer keeps the context of every event (§9).
+
+
+
+6. The Drive School Screen, Element by Element
+
+
+Same screen, renamed, with mode behaviour mapped onto each existing element. Nothing moves; nothing is added except the selector.
+
+
+
+Element (as built today)Drive School behaviour
+
+
+
+Tab label04 Coach → 04 Drive School. On narrower layouts where tabs truncate, 04 School is the approved short form — never “Coach”.
+
+
+Score dial (left, circular, 0–100, needle + arc)Label becomes DRIVE SCORE with the active mode as the dial’s sub-line, e.g. ECO · TRIP 31.2 MPG in place of today’s MPG/shift-count line position — shift count stays, moving into the sub-line rotation. The numeral is the §8 mode score for the current trip segment. In Performance the dial is numerically dominated by rev-match (50% weight), so it will feel familiar; in Eco it will move differently, and the sub-label makes clear why.
+
+
+Dial sub-label (CAN 0x050 READY / CAPTURING 4→3 BLIP)Unchanged during a capture. When idle it shows the mode state instead: ECO · 6 EVENTS SCORED, or CALIBRATING under the low-sample rule (§8.3).
+
+
+CAN banner (clutch pill · brake bar · target / blip)Unchanged in all modes. It is a live instrument, not a coaching surface.
+
+
+Mode selector NewNew row directly under the banner: ECO · CITY · PERF segments, active segment filled Giallo exactly like the clutch pill’s “on” state. Height matched to the banner so the log below does not shift when it appears — it is always present.
+
+
+Log headingDownshift Blip Log · Live CAN Capture becomes mode-aware: Eco → Efficiency Log · Live CAN Capture; City → Smoothness Log · Live CAN Capture; Performance → Downshift Blip Log · Live CAN Capture (unchanged). The right-hand note (±100 RPM = Matched) likewise becomes the mode’s one-line rule: Eco Shift window 2.0–2.5k; City Zero harsh events = target; Performance ±100 RPM = Matched.
+
+
+Log rows (5 visible)Same 3-column grid (when · what · verdict pill). Row content follows mode emphasis (§2.2): downshifts in all modes; Eco additionally surfaces upshift-window misses, long idles and coast milestones; City surfaces harsh events and clutch slips. Verdict pills reuse the three existing styles — good / shortfall (Giallo) / over (Rosso) — with mode wording: Matched ±30, Early ✓ / Late +900 for shift points, Coast 0.4 mi, Harsh brake. The 5 visible rows are a window; every event is in the trip record regardless.
+
+
+Tip lineSame position, same one-tip-at-a-time rule, now drawn from the active mode’s library and triggered by that mode’s events (§§3–5 give the voice for each). Tips never contradict the mode: Eco never advises holding a gear longer; Performance never advises short-shifting for economy.
+
+
+Footer stats (Harsh Brake/Accel · Idle % · Time >4.5k · Session MPG)All four stay, all four always computed. The active mode’s headline stat (§2.2) is rendered in ink while the other three sit in the muted tone — emphasis only, no data change.
+
+
+Blip Downshift buttonUnchanged in the mockup/simulation context. In the real app this button does not exist (real downshifts come from the driver); noted here so the rename work does not accidentally carry a simulation control into the product spec.
+
+
+
+
+
+7. Event Detection — Generalising the Rev-Match Grader
+
+
+Today’s coach is one detector: the handoff’s 4-step downshift state machine (clutch-in on 0x050 → track peak blip RPM at 100 Hz → clutch-out → wait 350 ms for the driveline to settle → infer the new gear from the RPM/speed ratio → grade against target RPM). Drive School keeps that machine exactly as specified and adds sibling detectors built the same way: a trigger, a capture window, a settle, and a grade. All detectors run on the recorder’s stream (§9), on every screen.
+
+
+
+EventTrigger & captureSignalsGraded on
+
+
+
+Downshift Existing0x050 0→1 above 5 mph; capture to 350 ms after 0x050 1→0; new gear < start gear0x050, 0x202 RPM/pedal, 0x078 brakeBlip error vs. target RPM; brake steadiness during blip; engagement smoothness
+
+
+Upshift NewSame clutch cycle; new gear > start gear0x050, 0x202, gear inferenceRPM at clutch-in (the shift point); engagement flare/dip; shift duration
+
+
+Launch NewSpeed 0 → moving, gear 1, clutch cycle0x202 RPM/pedal, 0x050, speedLaunch RPM; clutch slip duration; stall / near-stall (RPM <600 under load)
+
+
+Harsh brake Existing (counted today)Longitudinal deceleration beyond −0.45 g sustained 0.5 sCoreMotion 60 Hz + speed derivative cross-checkPeak decel; speed at onset; now stored as a full event, not just a counter
+
+
+Harsh accel Existing (counted today)Longitudinal accel beyond +0.40 g sustained 0.5 s, or throttle step 0→>80% in <0.3 sCoreMotion, 0x202 pedalPeak accel; pedal step size
+
+
+Braking zone NewBrake pressure above threshold continuously ≥1 s while decelerating0x078 at 50 Hz, speedApplications per zone (1 = best in Performance); pressure consistency; peak/mean pressure
+
+
+Coast episode NewThrottle 0%, clutch engaged, speed >10 mph, ≥3 s0x202 pedal, 0x050, speedDuration & distance; whether it ends in a gentle stop (anticipation) or a harsh brake (misjudged)
+
+
+Idle episode NewSpeed 0, engine running, ≥10 s (episodes join across short crawls <5 mph in traffic)Speed, coolant (warm/cold split at 70 °C)Duration; warm-idle total per trip
+
+
+Corner New|Lateral G| above 0.25 g sustained ≥1.5 sCoreMotion 60 Hz, speed, pedalContext only in Eco/City; in Performance: throttle roll-on profile on exit. Peak G recorded, never scored
+
+
+Merge / grade exemption NewFull or near-full throttle ≥3 s, or sustained high load on a rising speed trace0x202 pedal/load, speedNot scored — it exempts the concurrent upshift from Eco/City shift-window penalties. Using revs to merge safely is never punished
+
+
+Safety flag NewGear resolves ≥2 lower than expected under power, RPM flare >6,800, or repeated stallsGear inference, 0x202Not scored. Surfaced once, plainly, in the trip report (“possible mis-shift at 14:22 — check the log”) and nowhere on the live screen
+
+
+
+
+All thresholds above are initial tuning values for the first on-car calibration (§15), not claims about the car. Detector quality depends on two handoff caveats: the clutch switch (0x050) and brake pressure (0x078) are confirmed on ND2 and must be verified on this ND1; if either is absent, the fallbacks in §14 apply and the affected events are marked low-confidence rather than silently mis-graded.
+
+
+
+8. Scoring Engine
+
+
+8.1 The rev-match grade (unchanged, as fixed in v2)
+
+
+targetRPM = (speedAtClutchRelease / gearTopSpeed[newGear]) × 6800
+delta     = peakBlipRPM − targetRPM          // graded after the 350 ms settle
+
+|delta| ≤ 100 rpm  → matched: 100 pts at ≤20 rpm off, falling to 95 at exactly 100 off
+|delta| > 100 rpm  → 95 minus a steeper falloff, floored at 45 pts
+verdicts           → Matched (|delta| ≤ 100) · Short (delta < −100) · Over (delta > +100)
+
+
+Gear top speeds are the handoff constants — 37 / 63 / 87 / 121 / 145 / 168 mph for 1st–6th at 6,800 rpm. The gear readout blanks while the clutch is in, because the ratio that infers gear is broken in that window; the target marker stays visible. Every other skill below is graded 0–100 per event on the same principle: a defined good band, full marks inside it, proportional falloff outside it, and a floor so one bad event can never poison a trip.
+
+
+
+8.2 Mode weights — how the dial number is built
+
+
+The trip (or segment) score is the weighted mean of its skill scores. Each skill score is itself the mean of its graded events, weighted by event significance (a braking zone at 50 mph counts more than one at 15 mph; a downshift counts more than a launch).
+
+
+
+SkillEcoCityPerformance
+
+
+
+Rev-match quality (downshifts)10%20%50%
+
+
+Shift-point discipline (upshifts vs. mode window)30%15%10%
+
+
+Smoothness (jerk, engagement quality, pedal steps)15%35%15%
+
+
+Braking behaviour (mode-specific: gentle vs. consistent)15%20%15%
+
+
+Economy behaviours (coast share, warm idle, throttle ceiling)30%10%—
+
+
+Throttle & gear craft (roll-on, working-band gear choice)——10%
+
+
+Total100%100%100%
+
+
+
+
+Weights are a starting proposal for your approval (§16, decision B), stored as configuration — not hard-coded — so they can be tuned after real trips without an app update to the scoring logic. A skill with no events in a trip (e.g. no downshifts on a highway Eco run) is dropped and the remaining weights re-normalised; a trip is never punished for an event that never happened.
+
+
+
+8.3 Aggregation rules — keeping the number honest
+
+
+
+Low-sample rule: a skill needs ≥3 graded events before it enters the dial. Below that, the dial holds its last valid value with sub-label CALIBRATING, and reports show the skill as “not enough data” rather than a number built on one shift.
+
+
+Live dial: recomputed on every graded event, from trip start (per current segment, §2.3). It is a running trip score, not a lifetime score.
+
+
+Grade bands (display wording, all modes): 90–100 Excellent · 80–89 Strong · 70–79 Developing · 60–69 Rough edges · below 60 Off day. Bands describe the trip, never the driver.
+
+
+No cross-mode leaderboard: an 88 in Eco and an 88 in Performance are different achievements. Reports never average modes together, and trends are always drawn within one mode.
+
+
+Personal baseline: the first 10 recorded trips in a mode are a calibration period — scored and shown, but trend lines and “your best/worst” callouts only start after it. You are only ever compared with your own past driving in the same mode.
+
+
+MPG honesty: trip MPG is MAF-derived, as in the current mockup. Reports label it estimated and, if you log fuel fills (§12.2), show the pump-calculated figure beside it once available — the estimate never silently poses as a measurement.
+
+
+
+
+8.4 Calibration
+
+
+Every numeric band in §§3–5 and §7 ships as an initial value and is expected to move after the §15 on-car sessions. Bands live in one configuration table with the weights, each entry carrying the date it was last tuned and why — so a report generated next year can state which rulebook graded it.
+
+
+
+9. Behind the Scenes — Data Pipeline
+
+
+The recorder is a background service in the app, independent of which screen is showing. It starts when the OBDLink CX connects and stops when the trip ends (§11) — including when the phone is in a mount showing 01A the whole drive and Drive School is never opened.
+
+
+  1 · CaptureOBDLink CX over BLE; SwiftOBD2; two tiers per the handoff — CAN frames for the fast channels, Mode 01 polling for the slow ones
+  →
+  2 · Ring bufferFull-rate samples held in a rolling ~10-minute memory buffer. Blip capture needs 100 Hz; storage does not
+  →
+  3 · Detectors§7 state machines read the buffer, open capture windows on triggers, grade on close, emit event records with full context
+  →
+  4 · Trip recorderEvents + a downsampled 10 Hz trip trace + 1 Hz slow channels written to the on-device trip store as the drive happens (crash-safe, append-only)
+  →
+  5 · AnalyticsOn trip end: segment scores, trip summary, baseline updates. On demand: reports assembled from stored trips (§12)
+
+
+
+Why a ring buffer: 100 Hz capture exists so a ~0.8 s blip is measured, not guessed at. Once an event is graded, its window is summarised into the event record; the trip trace keeps 10 Hz, which is plenty to reconstruct speed/RPM/gear profiles for reports. This keeps a full trip to a few megabytes instead of hundreds (§11.2).
+
+
+Event windows are kept: for scored events only, the full-rate window (clutch-in to settle-complete, typically 1–2 s) is stored with the event, so a grade can always be re-derived and a re-score under another mode (§2.4) uses real data, not summaries of summaries.
+
+
+Failure isolation: if a detector or the analytics step fails, recording continues — a trip with raw trace but no scores is recoverable later; a trip lost to a scoring crash is not. Scoring is always re-runnable from stored data.
+
+
+Battery & thermal: BLE + 100 Hz processing is the app’s main cost. The recorder drops to slow-tier-only polling when the phone reports low battery (<20%) and marks affected events low-confidence; it never competes with the live gauges for the connection — display traffic has priority.
+
+
+
+
+10. Data Collected — Signal Catalogue
+
+
+
+SignalSource (per handoff)RateStored as
+
+
+
+Engine RPM, road speed, accelerator pedal %HS-CAN 0x202 (fallback PIDs 01 0C / 0D / 11)100 HzTrip trace at 10 Hz; full rate inside event windows
+
+
+Clutch pedal switchHS-CAN 0x050 Verify on ND110 HzTransitions only, timestamped — the backbone of every shift event
+
+
+Brake pressureHS-CAN 0x078 Verify on ND150 HzTrip trace at 10 Hz; event windows for braking & blips
+
+
+Gear (1–6)Inferred from RPM/speed ratio + CAN 0x165DerivedGear per trace sample; blank during clutch-in; confidence flag when ratio is ambiguous (wheelspin, clutch slip)
+
+
+Coolant temp · Intake air temp · Engine load0x420 / 0x4FA · PIDs 01 05 / 0F / 045 Hz1 Hz in trace (temps move slowly); min/max/mean per trip
+
+
+MAF · Timing advance · Fuel trims (ST/LT)PIDs 01 10 / 0E / 06 / 075 HzMAF feeds MPG at 1 Hz; timing/trims trip-level means + ranges — context for reports, not scored
+
+
+Fuel level · Battery voltageCAN 0x43F / PIDs 01 2F / 421 HzStart/end per trip + trace; fuel delta cross-checks MAF fuel estimate
+
+
+Lateral / longitudinal GiOS CoreMotion60 Hz10 Hz in trace; peaks per event; per-trip peak G (context only, §5)
+
+
+DTC statusOBD Mode 03 read at trip start & endPer tripCodes present at start/end. (In the mockup this is fixed text; in the app it is a real read, and any new code is a trip-report headline, never a live-screen alarm)
+
+
+Distance / odometerIntegrated from road speedDerivedPer-trip distance; cumulative app odometer. No dependence on the car’s odometer read
+
+
+Location / routePhone GPS New · optional · off by default1 Hz if onOnly if you enable it (§16, decision C). With GPS off, trips have distance, duration and profiles — but no map, no place names, and analytics avoid any claim that needs a location
+
+
+Clock timePhone clock—Trip start/end, event timestamps (the log’s 14:02-style stamps become real)
+
+
+
+
+Not collected, by design: audio, video, contacts, anything from other apps, passenger data, and — per the handoff — oil temperature and tyre pressures, because the 2016 car cannot provide them. No estimated substitute is ever presented as either.
+
+
+
+11. Trip Lifecycle & Trip Record
+
+
+11.1 When a trip starts and ends
+
+
+
+Arm: OBDLink CX connects (or the app is opened with the adapter already connected). Slow-tier read: DTCs, fuel, battery, coolant — the trip’s “before” snapshot.
+
+
+Start: first sustained movement — speed above 5 mph for 3 s. Everything from engine-on is buffered, so a launch from the driveway is not clipped. If the engine runs 10 minutes with no movement, the buffer is discarded and no trip is created (a warm-up is not a trip).
+
+
+Run: recorder writes trace + events continuously. Ignition-off is invisible to OBD on many adapters, so the end rule is behavioural, not electrical:
+
+
+End: speed 0 for 5 continuous minutes, or BLE disconnect lasting >2 minutes, or you tap End trip in the parked view. On end: final slow-tier snapshot, segment & trip scores computed, summary stored, trip appears in the Logbook.
+
+
+Merge rule: a new start within 5 minutes of an end, with fuel level consistent, is merged into the previous trip as a stop (fuel stops, errands) — the stop is recorded as a trip segment boundary, so idle/stop time never pollutes driving scores. You can split or merge trips manually in the Logbook; the original boundaries are kept in the record history.
+
+
+Manual override: a Record control in the parked view starts/stops a trip explicitly for edge cases (e.g. adapter left unplugged for the first miles — that trip is marked partial and excluded from trend lines, included in the trip list).
+
+
+
+
+11.2 What one trip record contains
+
+
+
+PartContents
+
+
+
+HeaderID; start/end time; duration; distance; mode segments (mode, start, end, distance each); app & scoring-config versions; partial / low-confidence flags; merged-stop list
+
+
+SummaryMode score(s) + grade band; rev-match score; MPG (estimated) + fuel used (estimated, with fuel-level delta cross-check); warm idle time; coast distance; harsh counts; time-in-band figures; top speed & peak G labelled context only
+
+
+EventsEvery §7 event: type, timestamp, odometer, duration, raw measurements, per-skill grades, verdict, confidence, and the full-rate capture window for scored events
+
+
+Trace10 Hz: speed, RPM, gear, throttle, brake, lat/long G. 1 Hz: coolant, intake, load, MAF, fuel, battery. (GPS track appended only if enabled)
+
+
+Car snapshotStart/end DTCs, fuel, battery, coolant; any DTC change during the trip
+
+
+AnnotationsYour optional note on the trip (one line, added when parked); manual split/merge history; fuel-fill links (§12.2)
+
+
+
+
+Storage budget (estimate, to be validated in Phase 1): a 1-hour trip at the rates above is roughly 2–5 MB including event windows — about 0.5–1.2 GB for 200 driving hours. Raw full-rate data outside event windows is never stored. Retention defaults are in §13.
+
+
+
+12. Reports & Analytics — the Off-Dashboard Screen
+
+
+12.1 Where it lives
+
+
+
+A separate area — Logbook — opened from the app’s home/parked view (the view shown before a trip arms). It is not window 07 of the cluster, not in the tab bar, not swipeable-to from 04 Drive School.
+
+
+Moving lockout: above 5 mph the Logbook shows only a single line — “Reports are for when you’re parked.” — and the cluster. No charts, no lists, nothing to read in motion (§13).
+
+
+Three levels: Trips (list, newest first, each row: date, distance, duration, mode chip, score, MPG) → Trip detail → Reports (generated on demand across any set of trips).
+
+
+
+12.2 Trip detail — the single-trip report
+
+
+
+Header verdict: mode, score, grade band, and one sentence the analytics writes from the data — the trip’s single most notable fact, good or bad (“Cleanest rev-matching yet on 3→2; fuel use was the weak spot”).
+
+
+Score breakdown: each §8.2 skill with its score, event count, and the events that pulled it most in either direction — every number tappable down to the actual event and its capture window graph (RPM/speed/brake traces for that shift).
+
+
+Profiles: full-trip speed/RPM/gear chart with event markers; tap a marker, see the event. Map in place of the chart only if GPS was on for that trip.
+
+
+Waste / work-on list: the 3 highest-value improvements for that trip, in that mode’s terms, each quantified (“…worth roughly 4 score points” / “…roughly 0.2 L on this trip” — estimates labelled as estimates).
+
+
+Re-score control: the §2.4 mode switcher for this trip.
+
+
+Fuel fill logging (optional): if you add a fill (date, odometer-by-app, litres/gallons, cost), trips between fills get a pump-calculated MPG beside the MAF estimate, and the estimate’s error is tracked and shown — the app states how much to trust its own MPG.
+
+
+
+
+12.3 On-demand reports — generated when you ask, from stored trips
+
+
+Reports are assembled on the phone from the trip store at the moment you request one — nothing is pre-computed into a feed, and nothing arrives unasked. Pick a report type, a period (or custom range), and a mode (reports are always single-mode, §8.3); generation target is under ~3 seconds for a year of trips.
+
+
+
+ReportWhat it answers & contains
+
+
+
+Period report (week / month / custom)Trips, distance, time; mode score trend across the period’s trips; skill-by-skill movement vs. the previous equal period; MPG trend; harsh-event rate per 10 miles; best trip and roughest trip, each with its reason. The default report, and the only one offered as a scheduled summary (§16, decision D).
+
+
+Skill reportOne skill in depth. For rev-matching: score over time, split by gear pair, by entry-RPM band, and by braking load (the §5 conditional view); error distribution (short vs. over, and by how much); the three most common error patterns, stated as patterns, with example events linked. Equivalent depth for shift points (Eco/City) and smoothness (City).
+
+
+Economy report (Eco-led, any mode)MPG by trip with estimate-vs-pump error; fuel used & cost if fills are logged; coast share and warm-idle trends; the recurring waste patterns ranked by estimated fuel impact across the period — e.g. “late upshifts on the weekday morning trips are your largest single fuel cost.”
+
+
+Trip-pattern reportWhen and how the car is used: trips by time of day and length, short-trip share (under 3 miles — hard on engines and MPG, shown factually), mode-switch patterns, stop-heavy vs. flowing trip mix. With GPS off this uses time/distance only; with GPS on it can name recurring routes.
+
+
+Car reportThe car, not the driver: coolant warm-up behaviour over time, battery voltage trend at start (a weakening battery shows here weeks early), fuel-trim drift, DTC history with first-seen dates. Explicitly not a diagnostic tool — it shows trends and says “worth a mechanic’s look” only for DTC changes and out-of-range battery starts.
+
+
+Progress reportThe long view, per mode: calibration-period baseline vs. now for each skill, with the honest caveats — sample sizes shown, low-data skills excluded, no claim made on fewer than 10 scored trips in the mode.
+
+
+
+
+
+Every figure is traceable: any number in any report can be tapped through to the trips, and from there the events, that produced it. An aggregate that cannot be drilled into does not ship.
+
+
+Export: any report exports as a self-contained HTML or PDF file via the iOS share sheet (same document style as this scope), and trip data exports as CSV (summary) or JSON (full record) — your data leaves whenever you say so, in formats that do not need this app to read.
+
+
+Language rule: reports describe trips and behaviours, never judge the driver (“the Tuesday trips idle 3× longer than your others”, not “you idle too much”), and never use the word “fail” about a drive.
+
+
+
+
+12.4 Analytics rules (apply to every report)
+
+
+
+Single-mode only; segments keep their own mode (§2.3).
+
+
+Minimum samples enforced before any trend, average or “best/worst” is stated (§8.3).
+
+
+Estimates labelled as estimates (MPG, fuel cost of a behaviour, score value of a fix).
+
+
+Partial and low-confidence trips (§14) are listed but excluded from trends, and the exclusion is stated on the report.
+
+
+No pace rankings, no top-speed or peak-G leaderboards, in any report, in any mode (§5).
+
+
+
+
+13. Privacy, Safety & Data Control
+
+
+
+On-device by default: trip data lives in the app’s local store on your phone. This scope includes no account, no cloud sync and no server. If sync is ever wanted later, it is a separate decision with its own scope (§16, decision E) — nothing in Phases 1–3 depends on it.
+
+
+Location is opt-in, off by default, with a separate, plainer second opt-in for storing a route map vs. just distance-derived context. Trips recorded with GPS off are never retroactively locatable.
+
+
+Your controls, in Settings: pause recording entirely (the cluster still works as gauges); delete a single trip; delete all trips; export everything; set retention.
+
+
+Retention defaults (proposal): full trip records (trace + events) kept 12 months, then automatically reduced to summaries + events (trace dropped) unless you pin the trip; summaries kept indefinitely. Raw event capture windows are kept as long as their trip’s full record. (§16, decision F.)
+
+
+Driving safety: the Logbook lockout above 5 mph (§12.1); Drive School itself requires no reading beyond its dial and one tip line, same as today’s Coach; no report, summary or “trip complete” notification is ever pushed while a new trip is running.
+
+
+Post-trip notification (optional, off by default): a single silent-badge or one-line notification — “Trip logged · City 84 · 28.6 MPG” — delivered only after the trip-end rule fires. No streaks, no badges, no “you haven’t driven this week” nudges, in any mode, ever. Drive School is a logbook, not a game.
+
+
+
+
+14. Edge Cases & Data Quality
+
+
+
+CaseHandling
+
+
+
+Clutch switch (0x050) not present on this ND1 VerifyFallback: detect clutch-in from the RPM/speed ratio breaking (RPM deviates from ratio-predicted value while speed is steady). Blip grading still works — peak RPM and settle are observable — but events are marked medium confidence and Phase 0 (§15) must confirm which path this car takes before anything else is built on it.
+
+
+Brake pressure (0x078) absentFallback: longitudinal G + brake-light proxy from deceleration. Heel-and-toe and braking-zone consistency degrade to G-based grades, marked low-confidence; Eco/City braking scores are barely affected.
+
+
+BLE disconnect mid-tripGap is recorded in the trace as a gap (never interpolated or invented). Reconnect within 2 minutes resumes the same trip; longer closes it and a new trip may start — the pair is offered as a one-tap merge in the Logbook.
+
+
+App killed / phone reboot mid-tripAppend-only writing means the trip survives to the last flushed second. On relaunch the trip is closed as partial at the last sample.
+
+
+Wheelspin, clutch slip, missed ratioGear inference carries a confidence flag; samples where the ratio matches no gear are gear-blank in the trace (same rule as clutch-in blanking) and shift events spanning them are not graded.
+
+
+Someone else drives the carA trip can be marked Not me in the Logbook — excluded from all scores, trends and baselines, kept in the trip list and Car report. There is no driver identification or profiling; the mark is manual and that is deliberate.
+
+
+Towing, dyno, track useSpeed/G traces that cannot be normal road driving (sustained zero-speed high RPM, G profiles inconsistent with motion) are flagged for one-tap exclusion rather than scored into nonsense.
+
+
+Clock / timezone changes, travelEvents store monotonic elapsed time alongside wall-clock; reports group by local date at trip start. Travel never splits or merges trips by itself.
+
+
+Very short trips (<0.5 mi or <3 min)Logged and listed (short-trip share is a real Economy/Car-report metric) but excluded from mode-score trends — three minutes of driving is not a gradeable sample (§8.3).
+
+
+
+
+
+15. Build Phases & Acceptance Criteria
+
+
+
+PhaseScopeDone when
+
+
+
+Phase 0 — Verify the carOn-car session confirming 0x050 clutch and 0x078 brake on this 2016 ND1, gear-inference accuracy against observed shifts, and real sample rates from the OBDLink CXA short written verdict per signal: present / fallback needed. Every later phase depends on this; nothing is graded on an unverified signal
+
+
+Phase 1 — Rename + recorderCoach → Drive School (copy only); recorder service, trip lifecycle, trip store, trace + existing downshift events; Logbook trip list + basic trip detail (summary + profiles). No new modes yet — everything scores as today’s rev-match plus recorded contextA real drive produces a stored trip that survives app restart; trip detail figures hand-check against the drive; storage per trip measured against the §11.2 estimate
+
+
+Phase 2 — ModesMode selector; Eco / City / Performance profiles (weights, bands, tips); remaining §7 detectors; segment scoring and mid-trip switching; footer emphasisThe same recorded trip re-scores differently — and explainably — under each mode; the existing 78-second simulated drive replays through the pipeline and produces the expected events and scores in all three modes
+
+
+Phase 3 — ReportsOn-demand report generator (§12.3), drill-through to events, export (HTML/PDF/CSV/JSON), fuel-fill logging, re-score viewEvery figure in a generated report drills to its source events; a month of Phase 1–2 trips generates each report type in under ~3 s
+
+
+Phase 4 — TuneCalibration pass on bands/thresholds from accumulated real trips; baseline period completes; optional post-trip notification if approvedTuning changes recorded in the config history (§8.4); before/after score impact on the same stored trips is shown to you before any new band goes live
+
+
+
+
+Testing throughout: the mockup’s 78-second simulated drive is the regression fixture — it already contains matched, short and over blips with known deltas (+20 / −25 / −35 / −165 / +235 rpm class events), so the full pipeline can be tested on a bench with expected outputs, before any on-car testing. Detector changes must keep the fixture’s expected grades, or the change is called out explicitly.
+
+
+
+16. Decisions Needed From You
+
+
+
+#DecisionOptions & recommendation
+
+
+
+ADefault mode on first runA1 General City (recommended — broadest, most forgiving) · A2 Eco · A3 Performance
+
+
+BScoring weights (§8.2)B1 As tabled (recommended starting point) · B2 Rev-match heavier everywhere — Drive School stays closer to today’s Coach · B3 You set the numbers per mode
+
+
+CGPS / locationC1 Off entirely — no location code in v1 (simplest, most private) · C2 Opt-in, off by default (as scoped) · C3 On by default with in-app toggle (not recommended)
+
+
+DScheduled summaryD1 None — reports only when you ask (as scoped; recommended) · D2 Optional weekly period report, generated on-device for you to open
+
+
+ECloud sync / backupE1 Not in this scope — local only, export is the backup (recommended) · E2 Scope iCloud backup of trip summaries as a later phase
+
+
+FRetentionF1 12 months full, summaries forever (as scoped) · F2 Keep everything indefinitely · F3 6 months full, summaries forever
+
+
+GPost-trip notificationG1 Off, never offered · G2 Off by default, available in Settings (as scoped)
+
+
+
+
+Nothing in Phase 0 or the Phase 1 rename waits on these — they gate Phase 2 (A, B), the recorder’s GPS module (C), and Phase 3–4 details (D–G).
+
+
+
+  In one paragraph
+  
+Drive School is today’s Coach screen with a memory and a purpose you choose. You pick Eco, City or Performance; the screen you already like scores and coaches against that target, live. Underneath, the app quietly keeps every trip — signals, events, grades and context — on the phone. When you’re parked and curious, the Logbook turns that history into trip reports, skill reports and trend analytics on demand, every figure traceable to the drive that produced it. Nothing new appears on the dashboard, nothing is scored on pace, and nothing leaves the phone unless you export it.
+
+
+
+
+
+
+
+09 · Original supplied Luce references
+
+All four reference figures and captions from the original handoff are preserved for provenance and material inspiration. They do not override the selected satin aluminium console, the smaller RPM labels, the earlier G-force design, or the softened reflection behavior.
+Luce main cluster — three dials, three different instrumentsCenter speed dial with an orange needle and a green fuel arc at its base; a dual-scale dial on the left; a G-force crosshair dial on the right. Glossy domed glass with a diagonal light streak across every dial. No two dials share a template.
+Luce center console power dials — full orange facesTwo power dials with full orange faces, black numerals, and a red needle. Color fills the whole face, so the gauge type is known before a single number is read.
+Luce driver dial interface — six dials, six designsG-force crosshair, battery temperature arc with a Power Potential band, a vehicle-status dial, a trip-stats dial (distance, max / average speed, energy, time), a systems dial, and a four-quadrant tire-pressure dial. Every function gets its own layout.
+Luce center console multigraph stopwatch dial — full yellow faceA stopwatch dial with a full yellow face, black numerals, a red hand, and two black sub-dials. This is the reference for the Drive School score dial in the mockup: a full yellow face that looks like nothing else on the dashboard.Dynamics concept and backpanel referenceApproved circular-instrument layout concept. The implemented screenshots supersede the concept’s lower housings: intake pressure, mixture/O2 and EST OIL now belong directly to the backpanel.User-supplied Luce backpanel reference. The thin outlined out-of-gauge mode indicators inform the EST OIL badge; no Luce battery/power features or additional telemetry are copied.Compass, placement and rotary referencesLuce compass reference: ivory compass card, red direction indicator and black center.User’s annotated Driving placement: small dials in the upper gaps, speed and G-force lowered.User’s rotary-selector reference. Current implementation uses ECO/CITY/PERF only, with tap and horizontal-swipe controls.Latest Luce compass reference · revision 10 authorityLatest user-supplied compass and curved-reflection reference. Also checked against the full-size HMI Gallery compass image. Supersedes the earlier simplified compass styling.Current Trip Summary visual referenceUser-supplied Luce trip display. Current mockup adapts its hierarchy, rules and green/yellow accents to distance, max/average speed and MPG.Deferred compass · archived gauge, not in current mockupDeferred compass · archived inspection — Same SVG, needle and glass rendering enlarged to inspect the construction. Shelved reference only; replaced by Trip Summary in the current mockup.
+Revision 30 source. Isolated light-theme CSS, settings controller, color-inventory builder / JSON / HTML, verification and light screenshots are embedded with the current self-contained demo. The original dark renderer and CSS are retained.Revision 29 source. The red ND1 transparent PNG, embedding build step, current demo, illustration contract and screenshots are included. Rebuilding the preview embeds the source PNG into the standalone HTML.Revision 27 source. Selected B controls, middle-right vertical page dots, five editable user-supplied SVG pictograms, catalog, current screenshots and 69 tests are embedded. Historical alternatives do not override the accepted design.Revision 26 current source and screenshots. Source, builders, tests, latest five-page captures, red/yellow power states and a separately labeled button proposal are embedded. All original scope/archive bytes are retained.Revision 25 source. All current source, builders, 67 automated checks, new behavior specification and six browser screenshots are embedded with refreshed hashes. Original functional scope and archive remain byte-for-byte intact.Revision 24 verification. Engine supporting text renders at approximately 12.71 px or larger and fits within its SVG bounds. Active load bars are yellow on a dark track. The Trip Summary MPG caption and value are centered in normal and enlarged rendering, with the original diameter and all four fields retained. All 52 tests pass; current source and previews are embedded with updated hashes and extraction manifest. Original functional scope and archive remain unchanged.Revision 23 · touchscreen swipe repair. Fixed the gauge-to-dashboard pointer-capture handoff: a child gauge losing implicit touch capture no longer cancels the horizontal page swipe. Genuine dashboard capture loss still cancels safely. Six event-wiring regressions reproduce this sequence; three failed before the repair and all six now pass. All 52 prototype tests pass. Mouse browser review still traverses all five windows with matching dots, and taps still enlarge. Actual iPhone finger testing remains a physical-device check. Inside this document, enable Use interactive demo before swiping; the standalone demo needs no activation.Final package validation. The final phone-only source, both standalone preview builders, current docs and all tests are embedded below with a complete extraction manifest. Browser drags crossed all five windows while the light pose remained fixed (−34°, x58.750%, y20.750%, opacity0.4500); dots tracked each window. The current source passes 46 regression tests. The original scope and archive are retained byte-for-byte. The extractor verifies every payload before writing. Real iPhone motion permission and on-car validation remain outstanding.
+10 · Sources, verification and extraction
+
+Current source structure: the downloadable demo HTML is completely standalone. For editing, save the inner dashboard as dist/dashboard.html and builder as scripts/build-preview.py, then run the builder to regenerate dist/index.html. Save the comparison builder as scripts/build-transition-review.py alongside it to also regenerate the standalone dist/transitions.html preview. Tests read the inner dashboard. The viewer enforces the fixed phone review format.
+Download inner dashboard sourceDownload phone preview builder
+The complete original handoff is embedded byte-for-byte, including its earlier demo, references and scope. It is archive-only. The latest demo source is separately embedded and downloadable. A · Balloon lift is selected and is the default in the hosted, embedded and downloadable demos. The comparison is retained separately with B as an alternate. Current browser review verified the root URL selects A without pausing the drive, and automatic return restores the source with no hidden gauge left behind. Trip, RPM and metric detail screenshots were refreshed for A. Browser recording verified automatic returns for both options, restored source gauges, no orphaned hidden source, no duplicate SVG IDs after rapid option switching, and unblurred transparent preview overlays. No separate native iOS repository or CAN decoding database was supplied with that handoff; its references to companion documents do not mean additional files are included here.
+
+Verified: reference-image color sampling, JavaScript syntax, forty-six passing regression tests (eight reflection, five Dynamics, six auxiliary/mode, six trip/detail, five motion-option and six navigation and ten shift-ring tests; heading utility tests are deferred compass coverage), and refreshed Driving, clutch/neutral, unavailable-auxiliary and focused-view screenshots in browser review. Other-window screenshots are refreshed for the persistent dots and shifted footer text. The review viewport is locked to 874 × 402, including inside a 402 × 874 portrait viewer (uniformly scaled to 402 × 184.90). Desktop and landscape phone viewers retain the same internal dimensions; persistent tabs remain hidden. Four mini-to-main bezel clearances measured 23.992–24.004 px (within 0.02 px rounding); both mini tops were 11.789 px above the RPM top; main bezel bottoms matched at 309.266 px. All five bezels had matching widths/heights, and normal/focused geometry matched exactly. The larger main-to-main opening accommodates each mini dial. Trip Summary now occupies the previous compass position. The outer 2 px outline on each rim leaves approximately 20 px visible material between adjacent mini/main outlines. Retained rotated Session screenshots verify uninterrupted reflection coverage, limits and night fading. New browser review checked automatic detail return, keyboard activation/Escape, live RPM updates (5620→5790 during inspection), unique cloned SVG IDs, drag suppression, metric conversion and zero active compass gauges. Revision 16 also verified Engine widths, heights and positions were unchanged before navigation revision 18; all first-window gauges match the Engine diameters with proportional mini growth. Revision 18 supersedes the first-window-only dots; they now appear on every window. Revision 17 browser review verified the 86.06 px rendered mini diameters (86.068125 px declared), four 23.992–24.004 px clearances, zero X/close buttons, no pointer-return outline after timeout, neutral-white keyboard focus, and Enter/Escape detail controls. Ten Driving screenshots are refreshed. Revision 18 verified all five dot states, left/right console drags, one-page-per-gesture navigation, vertical rejection, fifth-to-first wrap, knob gestures staying in Drive School, and immediate gauge taps after swiping. Thirteen other-window captures are refreshed. Revision 19 browser review measured three 248 × 248 px Dynamics bezels, symmetric 11.887 px gaps and aligned side bottoms at y332. Oil is upper-right and O2 is bottom-center above the fourth dot. Independent missing signals, missing oil, metric conversion and enlarged steering/yaw were checked. Four Dynamics screenshots, approved layout notes and the accepted generated proposal reference are embedded; browser screenshots represent the implemented UI. Revision 20 browser review verified 18 bars, ECO/CITY/PERF samples, changing pulse opacity 0.400–0.998 over a 750 ms animation, yellow blade during the ring cue, green clutch blade/dash with ring suppression, confirmed neutral suppression, and all 18 live bars in the enlarged tach clone. Fifteen Driving/ring captures are refreshed or added. The ring source, tests, behavior and accepted comparison reference are embedded. Revision 21 verified mode-independent fractional fill, three exact 500 RPM bands, green and red states, the 250 RPM grace, clutch suppression, live cloned dash fill, normal autoplay and the now-animated review sweep. Actual browser recording contains 34 yellow, 8 green and 44 red captured frames, encoded with their original capture timing; it is embedded/downloadable. Fifteen Driving/ring screenshots and current source/spec/tests are updated. Revision 21 supersedes prior ring saturation, blue leaders, variable windows and no-red behavior. Remaining: actual iPhone/Safari physical-device validation, real motion permission/sensor testing and on-car Phase 0 verification.
+
+A build chat can parse <script id="embedded-files" type="application/json">, base64-decode each entry and verify its SHA-256. The demo, original archive, current behavior notes, exact scope HTML, reflection tests, Dynamics/auxiliary/trip-detail tests and addenda, deferred compass renderer/spec, palette JSON and all the complete current screenshot set, two transition-option screenshots, phone-motion controls and the archived compass reference are included. Nothing depends on links to a previous chat.
+
+import json, base64, hashlib
+from html.parser import HTMLParser
+# Read the JSON text in script#embedded-files.
+# For each entry: data = base64.b64decode(entry["base64"])
+# Verify: hashlib.sha256(data).hexdigest() == entry["sha256"]
+# Save data with entry["filename"].

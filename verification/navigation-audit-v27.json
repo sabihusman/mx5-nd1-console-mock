@@ -1,0 +1,222 @@
+[
+  {
+    "active": 1,
+    "buttons": [
+      {
+        "destination": "school",
+        "label": "Previous window: Drive School",
+        "rect": {
+          "bottom": 394,
+          "height": 56,
+          "left": 8,
+          "right": 88,
+          "top": 338,
+          "width": 80,
+          "x": 8,
+          "y": 338
+        }
+      },
+      {
+        "destination": "engine",
+        "label": "Next window: Engine",
+        "rect": {
+          "bottom": 394,
+          "height": 56,
+          "left": 786,
+          "right": 866,
+          "top": 338,
+          "width": 80,
+          "x": 786,
+          "y": 338
+        }
+      }
+    ],
+    "dots": {
+      "bottom": 229.5,
+      "height": 57,
+      "left": 853,
+      "right": 858,
+      "top": 172.5,
+      "width": 5,
+      "x": 853,
+      "y": 172.5
+    },
+    "page": "drive"
+  },
+  {
+    "active": 2,
+    "buttons": [
+      {
+        "destination": "drive",
+        "label": "Previous window: Driving",
+        "rect": {
+          "bottom": 394,
+          "height": 56,
+          "left": 8,
+          "right": 88,
+          "top": 338,
+          "width": 80,
+          "x": 8,
+          "y": 338
+        }
+      },
+      {
+        "destination": "session",
+        "label": "Next window: Session",
+        "rect": {
+          "bottom": 394,
+          "height": 56,
+          "left": 786,
+          "right": 866,
+          "top": 338,
+          "width": 80,
+          "x": 786,
+          "y": 338
+        }
+      }
+    ],
+    "dots": {
+      "bottom": 229.5,
+      "height": 57,
+      "left": 853,
+      "right": 858,
+      "top": 172.5,
+      "width": 5,
+      "x": 853,
+      "y": 172.5
+    },
+    "page": "engine"
+  },
+  {
+    "active": 3,
+    "buttons": [
+      {
+        "destination": "engine",
+        "label": "Previous window: Engine",
+        "rect": {
+          "bottom": 394,
+          "height": 56,
+          "left": 8,
+          "right": 88,
+          "top": 338,
+          "width": 80,
+          "x": 8,
+          "y": 338
+        }
+      },
+      {
+        "destination": "dynamics",
+        "label": "Next window: Dynamics",
+        "rect": {
+          "bottom": 394,
+          "height": 56,
+          "left": 786,
+          "right": 866,
+          "top": 338,
+          "width": 80,
+          "x": 786,
+          "y": 338
+        }
+      }
+    ],
+    "dots": {
+      "bottom": 229.5,
+      "height": 57,
+      "left": 853,
+      "right": 858,
+      "top": 172.5,
+      "width": 5,
+      "x": 853,
+      "y": 172.5
+    },
+    "page": "session"
+  },
+  {
+    "active": 4,
+    "buttons": [
+      {
+        "destination": "session",
+        "label": "Previous window: Session",
+        "rect": {
+          "bottom": 394,
+          "height": 56,
+          "left": 8,
+          "right": 88,
+          "top": 338,
+          "width": 80,
+          "x": 8,
+          "y": 338
+        }
+      },
+      {
+        "destination": "school",
+        "label": "Next window: Drive School",
+        "rect": {
+          "bottom": 394,
+          "height": 56,
+          "left": 786,
+          "right": 866,
+          "top": 338,
+          "width": 80,
+          "x": 786,
+          "y": 338
+        }
+      }
+    ],
+    "dots": {
+      "bottom": 229.5,
+      "height": 57,
+      "left": 853,
+      "right": 858,
+      "top": 172.5,
+      "width": 5,
+      "x": 853,
+      "y": 172.5
+    },
+    "page": "dynamics"
+  },
+  {
+    "active": 5,
+    "buttons": [
+      {
+        "destination": "dynamics",
+        "label": "Previous window: Dynamics",
+        "rect": {
+          "bottom": 394,
+          "height": 56,
+          "left": 8,
+          "right": 88,
+          "top": 338,
+          "width": 80,
+          "x": 8,
+          "y": 338
+        }
+      },
+      {
+        "destination": "drive",
+        "label": "Next window: Driving",
+        "rect": {
+          "bottom": 394,
+          "height": 56,
+          "left": 786,
+          "right": 866,
+          "top": 338,
+          "width": 80,
+          "x": 786,
+          "y": 338
+        }
+      }
+    ],
+    "dots": {
+      "bottom": 229.5,
+      "height": 57,
+      "left": 853,
+      "right": 858,
+      "top": 172.5,
+      "width": 5,
+      "x": 853,
+      "y": 172.5
+    },
+    "page": "school"
+  }
+]
