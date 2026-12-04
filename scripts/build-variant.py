@@ -196,7 +196,7 @@ function updateSunLight(now){
  const phi=Math.atan2(sx,Math.max(up,.12))/rad,day=ReflectionMotion.smooth(-5,7,SUN.el);
  applyLight(-66+phi+SUN.tiltX*16,clamp(Math.sin(phi*rad)*.6+SUN.tiltX*.15,-.7,.7),clamp(.35-Math.sin(el)*.85+SUN.tiltY*.15,-.6,.45));
  reflectionMotion.setPower(intensity*day*(.5+.5*facing)*(SUN.el<10?.85:1)*1.25);
- // Review compass: car points up, sun dot sits at its relative bearing, nearer the centre when higher.
+ // Sun compass: car points up, sun dot sits at its relative bearing, nearer the centre when higher.
  const r=19*(1-Math.max(SUN.el,0)/90);
  $('sun-dot').setAttribute('cx',(r*Math.sin(rel*rad)).toFixed(2));$('sun-dot').setAttribute('cy',(-r*Math.cos(rel*rad)).toFixed(2));$('sun-dot').setAttribute('opacity',SUN.el<-5?.15:1);
  $('sun-north').setAttribute('transform',`rotate(${(-SUN.heading).toFixed(1)})`);
@@ -235,7 +235,7 @@ $('warning-sample').value=warnSample;''')
 out = patch(out,
     '<div class="warn-banner" id="warn-banner"',
     '<div class="sun-compass" id="sun-compass" aria-hidden="true"><svg viewBox="-25 -25 50 50"><circle r="21" class="sc-ring"/><circle r="10.5" class="sc-mid"/>'
-    '<g id="sun-north"><path d="M0 -24.5v6" class="sc-n"/><text y="-12.5" class="sc-nt">N</text></g><path d="M0 -7L4.6 6.5L0 3.8L-4.6 6.5Z" class="sc-car"/>'
+    '<g id="sun-north"><path d="M24.5 0h-4M0 24.5v-4M-24.5 0h4" class="sc-t"/><path d="M0 -24.5v6" class="sc-n"/><text y="-12.5" class="sc-nt">N</text></g><path d="M0 -7L4.6 6.5L0 3.8L-4.6 6.5Z" class="sc-car"/>'
     '<circle id="sun-dot" r="3.6" class="sc-sun"/></svg></div>\n<div class="warn-banner" id="warn-banner"')
 
 # ---------------------------------------------------------------- CSS overrides
@@ -279,11 +279,11 @@ body.has-warning:after{content:"";position:fixed;inset:0;z-index:20;pointer-even
 /* 5 · sun-driven reflections */
 .glass-sweep{transform:rotate(calc(var(--light-angle) + 34deg + var(--dial-shift,0)*7deg))}
 .lens:before{background:radial-gradient(ellipse 75% 65% at calc(var(--light-x) - var(--dial-shift,0)*9%) var(--light-y),rgba(var(--light-color),.2),rgba(var(--light-color),.06) 48%,transparent 78%)}
-.sun-compass{position:fixed;left:calc(var(--preview-safe-left,59px) + 3px);top:7px;width:46px;height:46px;z-index:8;pointer-events:none}
-.sun-compass[hidden],body[data-page="dynamics"] .sun-compass{display:none}
+.sun-compass{position:fixed;left:calc(var(--preview-safe-left,59px) + 5px);top:6px;width:76px;height:76px;z-index:8;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
+.sun-compass[hidden],body:not([data-page="drive"]) .sun-compass{display:none}
 .sun-compass svg{display:block;width:100%;height:100%;overflow:visible}
-.sc-ring{fill:#15191acc;stroke:#6d7774;stroke-width:1}.sc-mid{fill:none;stroke:#6d777455;stroke-width:.6;stroke-dasharray:1.5 2.5}
-.sc-n{stroke:#cacaca;stroke-width:1.4}.sc-nt{font:600 6.5px system-ui,sans-serif;fill:#cacaca;text-anchor:middle}
+.sc-ring{fill:#101415;stroke:#7b8583;stroke-width:1.1}.sc-t{stroke:#8d9794;stroke-width:1;fill:none}.sc-mid{fill:none;stroke:#6d777455;stroke-width:.6;stroke-dasharray:1.5 2.5}
+.sc-n{stroke:#cacaca;stroke-width:1.4}.sc-nt{font:600 6px system-ui,sans-serif;fill:#cacaca;text-anchor:middle}
 .sc-car{fill:#cacaca}.sc-sun{fill:#fee678;stroke:#fc9f51;stroke-width:1.1}
 .sun-review{flex-wrap:wrap;gap:6px 16px}.sun-review input{margin-right:5px}
 /* readable-variant:end */

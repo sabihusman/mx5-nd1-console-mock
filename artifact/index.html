@@ -7,24 +7,44 @@
 <title>MX-5 ND1 Console · Mock Dashboard</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#151819;color:#c8cdca;font:12px system-ui,sans-serif}
-body{display:flex;flex-direction:column;align-items:center;justify-content:center}
-.format-note{flex:none;padding:14px 16px 0;text-align:center;letter-spacing:1.1px;color:#aeb7b5;font-size:11px}
-.rotate-note{display:none;margin-top:6px;letter-spacing:0;color:#84918e}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#151819;color:#d3d7d4;font:13px system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center}
+.toolbar{flex:none;width:100%;padding:12px 12px 4px;display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center}
+.toolbar span{font-size:11px;letter-spacing:1px;color:#95a198}
+button{border:1px solid #626d68;border-radius:20px;min-height:36px;padding:0 16px;background:#252e2a;color:#d3d7d4;font:13px system-ui,sans-serif;cursor:pointer}
+button[aria-pressed="true"]{background:#fee678;color:#131713;border-color:#fee678}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #phone{position:relative;width:874px;height:402px;flex:none;transform:scale(var(--scale,1));transform-origin:center;background:#252829;box-shadow:0 0 0 2px #444c4e,0 20px 70px #0007;border-radius:24px}
-iframe{display:block;width:874px;height:402px;border:0;border-radius:inherit}
-@media(max-height:500px){#phone{border-radius:0;box-shadow:none}.format-note{display:none}}
-@media(orientation:portrait){.rotate-note{display:block}}
+iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius:inherit}
+iframe[hidden]{display:none}
+.hint{flex:none;margin:0 10px 10px;font-size:11px;color:#95a198;text-align:center}
+@media(max-height:500px){.toolbar{padding:4px 8px 2px}button{min-height:30px;padding:0 12px;font-size:12px}.hint{display:none}#phone{border-radius:0;box-shadow:none}}
 </style>
 </head>
 <body>
-<div class="format-note">MX-5 ND1 · SATIN ALUMINIUM CONSOLE · MOCK · SYNTHETIC TELEMETRY · 874 × 402<div class="rotate-note">Rotate your phone for a larger preview.</div></div>
-<div id="stage"><div id="phone"><iframe id="dashboard-frame" src="dashboard.html" title="MX-5 landscape dashboard" allow="accelerometer; gyroscope; fullscreen"></iframe></div></div>
+<div class="toolbar" role="group" aria-label="Design">
+  <span>MX-5 ND1 CONSOLE · MOCK · SYNTHETIC TELEMETRY</span>
+  <button data-design="variant" aria-pressed="true">Readable variant</button>
+  <button data-design="current" aria-pressed="false">Current design</button>
+</div>
+<div id="stage"><div id="phone">
+  <iframe id="frame-variant" src="variant-readable.html" title="Readable variant dashboard" allow="accelerometer; gyroscope; geolocation; fullscreen"></iframe>
+  <iframe id="frame-current" src="dashboard.html" title="Current accepted dashboard" allow="accelerometer; gyroscope; fullscreen" hidden></iframe>
+</div></div>
+<p class="hint" id="hint"></p>
 <script>
+const frames={variant:document.getElementById('frame-variant'),current:document.getElementById('frame-current')};
+const hints={variant:'Readable variant · proposal · sun-driven reflections on a simulated route · warning samples are in the settings drawer',current:'Current accepted design · unchanged'};
+function show(design){
+  for(const key in frames)frames[key].hidden=key!==design;
+  for(const b of document.querySelectorAll('[data-design]'))b.setAttribute('aria-pressed',b.dataset.design===design);
+  document.getElementById('hint').textContent=hints[design];
+}
+document.querySelector('.toolbar').addEventListener('click',e=>{const b=e.target.closest('[data-design]');if(b)show(b.dataset.design)});
 const stage=document.getElementById('stage');
 function fit(){const r=stage.getBoundingClientRect();document.documentElement.style.setProperty('--scale',Math.min(1,(r.width-8)/874,(r.height-8)/402));}
-new ResizeObserver(fit).observe(stage);addEventListener('resize',fit);fit();
+new ResizeObserver(fit).observe(stage);addEventListener('resize',fit);fit();show('variant');
 </script>
 </body>
 </html>
