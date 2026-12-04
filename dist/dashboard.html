@@ -393,6 +393,14 @@ body.has-warning:after{content:"";position:fixed;inset:0;z-index:20;pointer-even
 .strip-item #strip-clutch[data-clutch="pressed"]{color:#60b788}
 html[data-theme="light"] .strip-item #strip-clutch[data-clutch="released"]{color:#9b6416}
 html[data-theme="light"] .strip-item #strip-clutch[data-clutch="pressed"]{color:#286044}
+/* shift window: tach scale, RPM caption and RPM number turn green with the ring. Needle, gear and red zone keep their colours. */
+:is(.instrument,.detail-face) .lens>svg :is(text,line){transition:fill .15s linear,stroke .15s linear}
+:is(.instrument,.detail-face).shift-cue .lens>svg text[style*="fill:#fee678"]:not([id$="tach-gear"]){fill:#60b788!important}
+:is(.instrument,.detail-face).shift-cue .lens>svg line[stroke="#fee678"]{stroke:#60b788}
+:is(.instrument,.detail-face).shift-cue .lens>svg text[id$="tach-number"]{fill:#60b788!important}
+html[data-theme="light"] :is(.instrument,.detail-face).shift-cue:not(.score):not(.power-dial) .lens>svg text:is([style*="fill:#fee678"],[id$="tach-number"]):not([id$="tach-gear"]){fill:#1f7a4d!important}
+html[data-theme="light"] :is(.instrument,.detail-face).shift-cue .lens>svg line[stroke="#fee678"]{stroke:#1f7a4d}
+@media(prefers-reduced-motion:reduce){:is(.instrument,.detail-face) .lens>svg :is(text,line){transition:none}}
 /* readable-revision-31:end */
 
 </style>
@@ -603,7 +611,8 @@ function updateShiftRing(){
  const state=shiftRingState(r.rpm,mode,{gear:r.gear,clutch:r.clutch,pending:mockGearLabel()==='—',neutral:r.neutralConfirmed,speed:r.speed,throttle:r.thr,brake:r.brake});
  ringCueActive=state.cue;for(const el of rings){el.classList.toggle('is-shift',state.cue);el.classList.toggle('is-late',state.late);el.dataset.status=state.status;el.dataset.mode=mode;el.dataset.lit=state.count;el.dataset.progress=state.progress.toFixed(4);el.dataset.color=state.color;}
  for(let i=0;i<18;i++){setAttr('shift-ring-seg-'+i,'stroke',i>=15?'#e7584f':state.cue?C.clutch:state.late?'#c08a3e':C.yellow);setAttr('shift-ring-seg-'+i,'stroke-dasharray',Math.max(0,Math.min(1,state.progress-i)).toFixed(4)+' 1')}
- for(const el of rings){const gauge=el.closest('.instrument');if(gauge)gauge.setAttribute('aria-label',gauge.getAttribute('aria-label')+`; ${mode.toUpperCase()} shift ring: ${state.status.replaceAll('-',' ')}`)}
+ for(const el of rings){const gauge=el.closest('.instrument');if(gauge)gauge.classList.toggle('shift-cue',state.cue);if(gauge)gauge.setAttribute('aria-label',gauge.getAttribute('aria-label')+`; ${mode.toUpperCase()} shift ring: ${state.status.replaceAll('-',' ')}`)}
+ if(gaugeDetailSource?.dataset.gauge==='engine speed')$('gauge-detail-face').classList.toggle('shift-cue',state.cue);
  setText('shift-ring-mode-label',mode.toUpperCase());
 }
 function ringSampleReadings(base){
