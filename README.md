@@ -4,12 +4,12 @@ Interactive UI mock of the satin aluminium console for a 2016 MX-5 ND1, with syn
 
 Live site: https://sabihusman.github.io/mx5-nd1-console-mock/
 
-Current vs proposed variant: https://sabihusman.github.io/mx5-nd1-console-mock/compare.html
+Current vs previous design: https://sabihusman.github.io/mx5-nd1-console-mock/compare.html
 
 ## Layout
 
 - `dist/dashboard.html` is the editable dashboard. `dist/index.html` is the fixed 874 x 402 phone preview built from it.
-- `dist/variant-readable.html` is a proposed "Readable" design variant, generated from the accepted dashboard by `scripts/build-variant.py`. `dist/compare.html` flips between the two. The accepted design is not modified.
+- `dist/dashboard-rev30.html` is the previous accepted design (handoff revision 30), frozen for reference. `dist/compare.html` flips between it and the current design. See `docs/readable-revision-31.md` for what changed.
 - `assets/` holds the light theme, navigation icons and the car artwork that the build inlines.
 - `tests/` holds the prototype regression tests. `docs/` and `screenshots/` hold the behavior specs and reference captures.
 - `artifact/index.html` is the shell used by the claude.ai artifact copy.
@@ -18,7 +18,6 @@ Current vs proposed variant: https://sabihusman.github.io/mx5-nd1-console-mock/c
 
 ```
 python scripts/build-preview.py
-python scripts/build-variant.py
 node --test tests/*.test.cjs
 node scripts/serve.cjs
 ```

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#252829"><meta name="design-revision" content="optional-light-theme-v30">
+<meta name="theme-color" content="#252829"><meta name="design-revision" content="readable-sun-reflections-v31">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="An interactive, Luce-inspired instrument study for the Mazda MX-5 ND1. Individual instruments, layered glass and responsive light.">
@@ -342,6 +342,54 @@ html[data-theme="light"] .review-drawer .tab[aria-selected="true"]:after{backgro
 html[data-theme="light"] .toast{background:#f5edcff5;border-color:#9b6416;color:#242b26}
 html[data-theme="light"] button:focus-visible,html[data-theme="light"] select:focus-visible{outline-color:#805411}
 /* optional-light-theme:end */
+/* readable-revision-31:start */
+/* 1 · readability */
+.instrument.mini-dial .trip-detail{display:none}
+.instrument:not(.mini-dial) .trip-compact,.detail-face .trip-compact{display:none}
+.strip-item span{font-size:11px;color:#a9b1aa;letter-spacing:1.1px}
+.strip-item strong{font-size:17px;color:#e6eadf}
+.strip-item strong small{font-size:11px;color:#a9b1aa}
+.readout-strip{gap:26px}
+html[data-theme="light"] .strip-item span,html[data-theme="light"] .strip-item strong small{color:#454d47}
+/* 2 · glass midway between the accepted design (.72) and the first variant (.34), easing down slightly while moving */
+.glass-sweep{opacity:calc(var(--light-opacity)*.53);transition:opacity 1.2s ease}
+.lens:before{opacity:.75;transition:opacity 1.2s ease}
+.mini-rev .glass-sweep{opacity:calc(var(--light-opacity)*.24)}
+.mini-trip .glass-sweep{opacity:calc(var(--light-opacity)*.38)}
+body.is-moving .glass-sweep{opacity:calc(var(--light-opacity)*.42)}
+body.is-moving .lens:before{opacity:.6}
+body.is-moving .mini-rev .glass-sweep{opacity:calc(var(--light-opacity)*.18)}
+body.is-moving .mini-trip .glass-sweep{opacity:calc(var(--light-opacity)*.28)}
+html[data-theme="light"] .glass-sweep{opacity:calc(var(--light-opacity)*.17)}
+/* 3 · red is reserved for the redline bars */
+.shift-ring .ring-track.redline{stroke:#b7282485}
+.shift-ring.is-late .ring-bars{filter:none}
+/* 4 · warnings */
+.warn-banner{position:fixed;left:50%;bottom:calc(var(--preview-safe-bottom,21px) + 1px);transform:translateX(-50%);z-index:10;display:flex;align-items:baseline;gap:14px;padding:6px 18px 7px;border-radius:8px;background:#b72824;color:#fff;font:600 15px system-ui,sans-serif;letter-spacing:1.3px;box-shadow:0 4px 18px #0009;pointer-events:none;white-space:nowrap}
+.warn-banner[hidden]{display:none}
+.warn-banner span{font-size:20px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
+body.has-warning .readout-strip{visibility:hidden}
+body[data-page="dynamics"] .warn-banner{left:108px;transform:none;padding:5px 13px 6px;gap:10px;font-size:13px}
+body[data-page="dynamics"] .warn-banner span{font-size:18px}
+body[data-warning="coolant"] [data-gauge="coolant temperature"] text[id$="coolant-status"]{fill:#ff8d84!important}
+body.has-warning:after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;box-shadow:inset 0 0 0 3px #e7584f,inset 0 0 38px #e7584f59;animation:warn-edge 1.1s ease-in-out 3}
+@keyframes warn-edge{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){body.has-warning:after{animation:none}}
+.mini-trip.warn .lens{background:#b72824!important}
+.mini-trip.warn .lens>svg text{fill:#fff!important}
+.alert .bezel{box-shadow:0 0 0 3px #e7584f,0 0 22px #e7584f66,0 15px 30px #0008}
+/* 5 · sun-driven reflections */
+.glass-sweep{transform:rotate(calc(var(--light-angle) + 34deg + var(--dial-shift,0)*7deg))}
+.lens:before{background:radial-gradient(ellipse 75% 65% at calc(var(--light-x) - var(--dial-shift,0)*9%) var(--light-y),rgba(var(--light-color),.2),rgba(var(--light-color),.06) 48%,transparent 78%)}
+.sun-compass{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));width:64.4px;height:64.4px;z-index:8;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
+.sun-compass[hidden],body:not([data-page="drive"]) .sun-compass{display:none}
+.sun-compass svg{display:block;width:100%;height:100%;overflow:visible}
+.sc-ring{fill:#101415;stroke:#7b8583;stroke-width:1.1}.sc-t{stroke:#8d9794;stroke-width:1;fill:none}.sc-mid{fill:none;stroke:#6d777455;stroke-width:.6;stroke-dasharray:1.5 2.5}
+.sc-n{stroke:#e7584f;stroke-width:2.4;stroke-linecap:round}.sc-nt{font:700 7.6px system-ui,sans-serif;fill:#e7584f;text-anchor:middle}
+.sc-car{fill:#cacaca}.sc-sun{fill:#fee678;stroke:#fc9f51;stroke-width:1.1}
+.sun-review{flex-wrap:wrap;gap:6px 16px}.sun-review input{margin-right:5px}
+/* readable-revision-31:end */
+
 </style>
 </head>
 <body>
@@ -370,7 +418,7 @@ html[data-theme="light"] button:focus-visible,html[data-theme="light"] select:fo
       <div class="right-controls"><button class="metal-button accent" id="blip">↘ <span>Blip downshift</span></button><div class="lighting-presets" role="group" aria-label="Lighting presets"><button class="light-preset active" data-light="day" title="Daylight" aria-label="Daylight" aria-pressed="true"></button><button class="light-preset" data-light="golden" title="Golden hour" aria-label="Golden hour" aria-pressed="false"></button><button class="light-preset" data-light="night" title="Night" aria-label="Night" aria-pressed="false"></button></div><button class="text-button" id="studio-toggle" aria-expanded="false" aria-controls="studio"></button></div>
     </div>
     <div class="dynamics-review"><label for="dynamics-availability">Dynamics sample <select id="dynamics-availability"><option value="all">All readings available</option><option value="oil-missing">Oil estimate unavailable</option><option value="missing">All new signals unavailable</option></select></label><button class="text-button" id="dynamics-corner">Show braking &amp; turn</button></div>
-    <div class="dynamics-review"><label for="mini-availability">Driving mini dials <select id="mini-availability" aria-label="Driving mini dial availability"><option value="all">Both available</option><option value="trip">Trip summary unavailable</option><option value="score">Rev match unavailable</option><option value="both">Both unavailable</option></select></label></div><div class="dynamics-review"><label for="shift-ring-sample">Shift ring sample <select id="shift-ring-sample"><option value="live">Live drive</option><option value="rising">Animated RPM sweep</option><option value="shift">In 500 RPM shift window</option><option value="past">Past window · red</option><option value="clutch">Clutch pressed</option></select></label><span>Preference: <output id="shift-ring-mode-label">CITY</output> · change in Drive School</span></div><section class="studio" id="studio" aria-label="Lighting and simulation controls">
+    <div class="dynamics-review"><label for="mini-availability">Driving mini dials <select id="mini-availability" aria-label="Driving mini dial availability"><option value="all">Both available</option><option value="trip">Trip summary unavailable</option><option value="score">Rev match unavailable</option><option value="both">Both unavailable</option></select></label></div><div class="dynamics-review sun-review"><label><input type="checkbox" id="sun-mode" checked> Sun-driven reflections</label><label><input type="checkbox" id="sun-live"> Live time</label><label><input type="checkbox" id="sun-compass-toggle" checked> Sun compass</label><button class="text-button" id="sun-locate">Use my location</button><span><output id="sun-readout"></output></span></div><div class="dynamics-review"><label for="warning-sample">Warning sample <select id="warning-sample"><option value="none">No warning</option><option value="coolant">Coolant high</option><option value="voltage">Low voltage</option></select></label></div><div class="dynamics-review"><label for="shift-ring-sample">Shift ring sample <select id="shift-ring-sample"><option value="live">Live drive</option><option value="rising">Animated RPM sweep</option><option value="shift">In 500 RPM shift window</option><option value="past">Past window · amber</option><option value="clutch">Clutch pressed</option></select></label><span>Preference: <output id="shift-ring-mode-label">CITY</output> · change in Drive School</span></div><section class="studio" id="studio" aria-label="Lighting and simulation controls">
       <div class="studio-grid">
         <div><label class="setting-label" for="light-time">Light source <output id="light-time-out">14:00 · Daylight</output></label><input id="light-time" type="range" min="0" max="24" step=".25" value="14"><p class="studio-note">Move the light from dawn to dusk. Reflections recede after sunset; the instruments stay readable.</p></div>
         <div><label class="setting-label" for="light-direction">Static preview angle <output id="light-direction-out">−34°</output></label><input id="light-direction" type="range" min="-140" max="140" value="-34"><div class="setting-row"><button class="metal-button" id="motion">Use phone motion</button><button class="metal-button" id="recenter-light">Recenter</button></div></div>
@@ -383,6 +431,8 @@ html[data-theme="light"] button:focus-visible,html[data-theme="light"] select:fo
 </div>
 <button class="layout-done" id="layout-done" hidden>Done arranging</button><div class="layout-message" id="layout-message" role="status" hidden></div>
 <button class="icon-button exit-focus" id="exit-focus" aria-label="Exit focused instrument view"></button>
+<div class="sun-compass" id="sun-compass" aria-hidden="true"><svg viewBox="-25 -25 50 50"><circle r="21" class="sc-ring"/><circle r="10.5" class="sc-mid"/><g id="sun-north"><path d="M24.5 0h-4M0 24.5v-4M-24.5 0h4" class="sc-t"/><path d="M0 -24.5v6.5" class="sc-n"/><text y="-11.2" class="sc-nt">N</text></g><path d="M0 -7L4.6 6.5L0 3.8L-4.6 6.5Z" class="sc-car"/><circle id="sun-dot" r="3.6" class="sc-sun"/></svg></div>
+<div class="warn-banner" id="warn-banner" role="alert" hidden><b id="warn-label"></b><span id="warn-value"></span></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="gauge-detail" class="gauge-detail" aria-labelledby="gauge-detail-title"><div class="detail-shell"><h2 id="gauge-detail-title">Gauge detail</h2><div id="gauge-detail-face" class="detail-face" role="button" tabindex="0" aria-label="Enlarged live gauge; tap to close"></div><p>Tap dial to close · returns in <span id="gauge-detail-seconds">5</span>s</p></div></dialog>
 <script>
@@ -408,6 +458,7 @@ let page='drive',unit='mph',running=true,t=12,elapsed=0,last=0,lastPaint=0,dist=
 let readings={speed:46,rpm:3600,gear:3,cool:91,intake:25,load:42,thr:31,gx:.1,gy:.12,g:.16,batt:14.2,mpg:31.2,brake:0,fuel:68,clutch:false};
 const pages=['drive','engine','session','dynamics','school'];
 let dynamicsAvailability='all',miniAvailability='all',ringPreview='live',ringCueActive=false,ringCueMode='',ringPreviewStarted=0;
+let warnSample=new URLSearchParams(location.search).get('warn');if(!['coolant','voltage'].includes(warnSample))warnSample='none';
 const requestedPage=(new URLSearchParams(location.search).get('page')||window.frameElement?.dataset.page);if(pages.includes(requestedPage)){page=requestedPage;if(page==='dynamics')t=35.5;}
 const profile=[[0,0],[3.5,0],[6.5,22],[9.5,35],[13.5,58],[18.5,82],[24,104],[29,108],[34,76],[37,46],[42,54],[46,78],[51,96],[56,96],[61,64],[66,28],[70,0],[78,0]];
 const gearTop=[0,37,63,87,121,145,168];
@@ -507,13 +558,17 @@ function gaugeTapAllowed(dx,dy,cancelled=false){return !cancelled&&Number.isFini
 function tripSummaryDial(){
  // Symmetric three-row face: center distance, paired speeds, then centered economy.
  const face=text(150,41,'THIS TRIP',14,C.muted,'letter-spacing="1.6"')+text(150,88,'18.4',54,C.ink,'id="mini-trip-distance"')+text(150,109,'mi',17,C.muted,'id="mini-trip-unit"')+`<path d="M44 121H256M44 209H256" fill="none" stroke="#666d66" stroke-width=".9"/>`+text(89,143,'MAX SPEED',14,C.green)+text(211,143,'AVG SPEED',14,C.green)+text(89,180,'72',40,C.ink,'id="mini-trip-max"')+text(211,180,'38',40,C.ink,'id="mini-trip-average"')+text(150,199,'mph',12,C.muted,'id="mini-trip-speed-unit"')+text(150,230,'AVG MPG',15,C.yellow)+text(150,270,'31.2',38,C.ink,'id="mini-trip-mpg"');
- return gauge('Trip summary',face,'mini-dial mini-trip');
+ const compact=`<g class="trip-compact">`+text(150,88,'TRIP',36,C.muted,'id="mini-trip-cap" letter-spacing="1.5"')+text(150,196,'18.4',104,C.ink,'id="mini-trip-big"')+text(150,246,'mi',36,C.muted,'id="mini-trip-big-unit"')+`</g>`;
+ return gauge('Trip summary',`<g class="trip-detail">${face}</g>`+compact,'mini-dial mini-trip');
 }
 function revMatchDial(){return gauge('Rev match score',text(150,91,'REV MATCH',36,C.dark,'letter-spacing=".3"')+text(150,211,'95',105,C.dark,'id="driving-rev-score"'),'mini-dial mini-rev colored')}
 function updateDrivingAux(){
  if(page!=='drive')return;
  const values=tripSummaryValues(dist,tripMaxSpeed,38,readings.mpg,unit,miniAvailability!=='trip'&&miniAvailability!=='both'),score=miniAvailability==='score'||miniAvailability==='both'?null:revMatchScore(logs);
  for(const [id,value] of [['distance',values.distance],['unit',values.distanceUnit],['max',values.max],['average',values.average],['speed-unit',values.speedUnit],['mpg',values.mpg]])setText('mini-trip-'+id,value);
+ const tripWarning=activeWarning(readings),bigDistance=values.distance!=='—'&&parseFloat(values.distance)>=100?String(Math.round(parseFloat(values.distance))):values.distance;
+ setText('mini-trip-big',tripWarning?tripWarning.value:bigDistance);setText('mini-trip-big-unit',tripWarning?tripWarning.unit:values.distanceUnit);setText('mini-trip-cap',tripWarning?tripWarning.short:'TRIP');
+ document.querySelectorAll('.instrument[data-gauge="trip summary"]').forEach(el=>el.classList.toggle('warn',!!tripWarning));
  setText('driving-rev-score',score===null?'—':score);
  document.querySelectorAll('[data-gauge="trip summary"]').forEach(el=>el.setAttribute('aria-label','Trip summary: '+values.distance+' '+values.distanceUnit+', max '+values.max+' '+values.speedUnit+', average '+values.average+' '+values.speedUnit+', '+values.mpg+' US MPG'));
  document.querySelectorAll('[data-gauge="rev match score"]').forEach(el=>el.setAttribute('aria-label','Rev match score: '+(score===null?'unavailable':score+' out of 100; pure rev-match average')));
@@ -534,14 +589,14 @@ function shiftSampleRpm(preference,sample,seconds=0){
  return sample==='past'?b[1]+400:Math.round((b[0]+b[1])/2);
 }
 /* shift-ring:end */
-function shiftRing(){let tracks='',bars='';for(let i=0;i<18;i++){const start=-80+i*160/18,end=start+6.9,d=arc(158,start,end);tracks+=`<path class="ring-track" d="${d}"/>`;bars+=`<path id="shift-ring-seg-${i}" class="ring-bar" d="${d}" pathLength="1" stroke-dasharray="0 1" stroke="${C.yellow}"/>`}return `<svg id="rpm-shift-ring" class="shift-ring" viewBox="0 0 300 300" aria-hidden="true">${tracks}<g class="ring-bars">${bars}</g></svg>`}
+function shiftRing(){let tracks='',bars='';for(let i=0;i<18;i++){const start=-80+i*160/18,end=start+6.9,d=arc(158,start,end);tracks+=`<path class="ring-track${i>=15?' redline':''}" d="${d}"/>`;bars+=`<path id="shift-ring-seg-${i}" class="ring-bar" d="${d}" pathLength="1" stroke-dasharray="0 1" stroke="${C.yellow}"/>`}return `<svg id="rpm-shift-ring" class="shift-ring" viewBox="0 0 300 300" aria-hidden="true">${tracks}<g class="ring-bars">${bars}</g></svg>`}
 function updateShiftRing(){
  setText('shift-ring-mode-label',mode.toUpperCase());
  const rings=signalElements('rpm-shift-ring');if(!rings.length)return;const r=readings;
  if(ringCueMode!==mode){ringCueActive=false;ringCueMode=mode}
  const state=shiftRingState(r.rpm,mode,{gear:r.gear,clutch:r.clutch,pending:mockGearLabel()==='—',neutral:r.neutralConfirmed,speed:r.speed,throttle:r.thr,brake:r.brake});
  ringCueActive=state.cue;for(const el of rings){el.classList.toggle('is-shift',state.cue);el.classList.toggle('is-late',state.late);el.dataset.status=state.status;el.dataset.mode=mode;el.dataset.lit=state.count;el.dataset.progress=state.progress.toFixed(4);el.dataset.color=state.color;}
- for(let i=0;i<18;i++){setAttr('shift-ring-seg-'+i,'stroke',state.cue?C.clutch:state.late?'#e7584f':C.yellow);setAttr('shift-ring-seg-'+i,'stroke-dasharray',Math.max(0,Math.min(1,state.progress-i)).toFixed(4)+' 1')}
+ for(let i=0;i<18;i++){setAttr('shift-ring-seg-'+i,'stroke',i>=15?'#e7584f':state.cue?C.clutch:state.late?'#c08a3e':C.yellow);setAttr('shift-ring-seg-'+i,'stroke-dasharray',Math.max(0,Math.min(1,state.progress-i)).toFixed(4)+' 1')}
  for(const el of rings){const gauge=el.closest('.instrument');if(gauge)gauge.setAttribute('aria-label',gauge.getAttribute('aria-label')+`; ${mode.toUpperCase()} shift ring: ${state.status.replaceAll('-',' ')}`)}
  setText('shift-ring-mode-label',mode.toUpperCase());
 }
@@ -552,11 +607,11 @@ function ringSampleReadings(base){
 }
 function clearRingPreview(){ringPreview='live';$('shift-ring-sample').value='live';ringCueActive=false;if(!running)$('pause-badge').textContent='PAUSED'}
 
-function tach(){return gauge('Engine speed',path(137,-136,136,'#202723',1)+path(134,98,136,C.red,4)+scale({max:8,major:1,accent:{from:6.5,color:C.red},color:C.yellow,font:21})+text(150,85,'RPM',10,C.yellow,'letter-spacing="2.4"')+text(150,100,'× 1000',7,C.muted,'letter-spacing="1.5"')+`<path id="tach-target" d="M146 24L154 24L150 34Z" fill="#e5dcb5" opacity="0"/>`+needle('tach-hand',C.yellow,116,2.4,1)+`<rect x="125" y="191" width="50" height="46" rx="3" fill="#121711" stroke="#8d8e65" stroke-width=".8"/>`+text(150,228,'3',39,C.yellow,'id="tach-gear"')+text(150,255,'GEAR',7,C.muted,'id="tach-gear-caption" letter-spacing="1.4"')+text(150,186,'3,600',39,C.ink,'id="tach-number"'),'center-instrument','02 / engine speed',shiftRing())}
-function speed(){let max=unit==='mph'?160:260,st=unit==='mph'?20:40;let s=scale({max,step:unit==='mph'?2:5,major:st,start:-132,end:132,r:132,labelR:111,font:19,color:C.ink});s+=`<circle cx="150" cy="171" r="67" fill="none" stroke="#424940" stroke-width=".6"/>`+text(150,203,'46',52,C.ink,'id="speed-number" style="font-weight:300"')+text(150,222,unit,10,C.muted,'letter-spacing="1"')+path(119,215,145,'#25372b',7)+`<path id="speed-fuel" d="${arc(119,215,167.4)}" fill="none" stroke="${C.green}" stroke-width="7"/>`;
-for(let a=145;a<=215;a+=1.6)s+=line(a,115,123,'#050807',.8);s+=line(215,111,128,C.red,2)+line(145,111,128,C.ink,2)+text(62,261,'E',8,C.muted)+text(238,261,'F',8,C.muted)+text(150,238,'68% · FUEL',8,C.green,'letter-spacing="1" id="fuel-label"')+text(150,258,'018426',9,C.muted,'letter-spacing="2" id="odometer"')+needle('speed-hand',C.orange,124,3.3,12);return gauge('Road speed',s,'flank','01 / road speed')}
-function gforce(compact=false){let s='';for(let v=-1;v<=1.001;v+=.1){let p=150+v*91,big=Math.abs(v*2-Math.round(v*2))<.001;s+=`<line x1="${p}" y1="${150-(big?6:3)}" x2="${p}" y2="${150+(big?6:3)}" stroke="${big?C.yellow:'#626262'}" stroke-width="${big?1.2:.7}"/><line x1="${150-(big?6:3)}" y1="${p}" x2="${150+(big?6:3)}" y2="${p}" stroke="${big?C.yellow:'#626262'}" stroke-width="${big?1.2:.7}"/>`;if(big&&Math.abs(v)>.1){s+=text(p,170,Math.abs(v).toFixed(1).replace('0.','.'),10,C.yellow)+text(168,p+3,Math.abs(v).toFixed(1).replace('0.','.'),10,C.muted)}}
- s+=`<path d="M58 58V242H242V58Z" stroke="#3d3d3d" stroke-width=".6" fill="none" stroke-dasharray="1 5"/><path d="M104 58V242M196 58V242M58 104H242M58 196H242" stroke="#353535" stroke-width=".5" stroke-dasharray="2 5"/><path id="g-trail" fill="none" stroke="${C.orange}" stroke-opacity=".28" stroke-width="1.5"/><line id="g-vector" x1="150" y1="150" x2="160" y2="140" stroke="${C.orange}" stroke-width="1"/><circle id="g-dot-halo" cx="160" cy="140" r="11" fill="${C.orange}" opacity=".1"/><circle id="g-dot" cx="160" cy="140" r="4.5" fill="${C.orange}" stroke="#f9dfbb" stroke-width="1"/>`+text(92,83,'G',compact?24:11,C.muted)+text(92,97,'FORCE',compact?18:8,C.muted,'letter-spacing="1"')+text(150,272,'.16 G',compact?48:23,C.ink,'id="g-number"');return gauge('G force',s,'flank','03 / chassis motion')}
+function tach(){return gauge('Engine speed',path(137,-136,136,'#202723',1)+path(134,98,136,C.red,4)+scale({max:8,major:1,accent:{from:6.5,color:C.red},color:C.yellow,font:21})+text(150,84,'RPM',13,C.yellow,'letter-spacing="2.4"')+text(150,100,'× 1000',10,C.muted,'letter-spacing="1.5"')+`<path id="tach-target" d="M146 24L154 24L150 34Z" fill="#e5dcb5" opacity="0"/>`+needle('tach-hand',C.yellow,116,2.4,1)+`<rect x="125" y="191" width="50" height="46" rx="3" fill="#121711" stroke="#8d8e65" stroke-width=".8"/>`+text(150,228,'3',39,C.yellow,'id="tach-gear"')+text(150,257,'GEAR',11,C.muted,'id="tach-gear-caption" letter-spacing="1.4"')+text(150,186,'3,600',39,C.ink,'id="tach-number"'),'center-instrument','02 / engine speed',shiftRing())}
+function speed(){let max=unit==='mph'?160:260,st=unit==='mph'?20:40;let s=scale({max,step:unit==='mph'?2:5,major:st,start:-132,end:132,r:132,labelR:111,font:19,color:C.ink});s+=`<circle cx="150" cy="171" r="67" fill="none" stroke="#424940" stroke-width=".6"/>`+text(150,206,'46',64,C.ink,'id="speed-number" style="font-weight:300"')+text(150,227,unit,15,C.muted,'letter-spacing="1"')+path(119,215,145,'#25372b',7)+`<path id="speed-fuel" d="${arc(119,215,167.4)}" fill="none" stroke="${C.green}" stroke-width="7"/>`;
+for(let a=145;a<=215;a+=1.6)s+=line(a,115,123,'#050807',.8);s+=line(215,111,128,C.red,2)+line(145,111,128,C.ink,2)+text(60,263,'E',13,C.muted)+text(240,263,'F',13,C.muted)+text(150,251,'68% · FUEL',15,C.green,'letter-spacing=".6" id="fuel-label"')+text(150,258,'018426',9,C.muted,'display="none" id="odometer"')+needle('speed-hand',C.orange,124,3.3,12);return gauge('Road speed',s,'flank','01 / road speed')}
+function gforce(compact=false){let s='';for(let v=-1;v<=1.001;v+=.1){let p=150+v*91,big=Math.abs(v*2-Math.round(v*2))<.001;s+=`<line x1="${p}" y1="${150-(big?6:3)}" x2="${p}" y2="${150+(big?6:3)}" stroke="${big?C.yellow:'#626262'}" stroke-width="${big?1.2:.7}"/><line x1="${150-(big?6:3)}" y1="${p}" x2="${150+(big?6:3)}" y2="${p}" stroke="${big?C.yellow:'#626262'}" stroke-width="${big?1.2:.7}"/>`;if(big&&Math.abs(v)>.1){s+=text(p,170,Math.abs(v).toFixed(1).replace('0.','.'),13,C.yellow)+text(168,p+3,Math.abs(v).toFixed(1).replace('0.','.'),13,C.muted)}}
+ s+=`<path d="M58 58V242H242V58Z" stroke="#3d3d3d" stroke-width=".6" fill="none" stroke-dasharray="1 5"/><path d="M104 58V242M196 58V242M58 104H242M58 196H242" stroke="#353535" stroke-width=".5" stroke-dasharray="2 5"/><path id="g-trail" fill="none" stroke="${C.orange}" stroke-opacity=".28" stroke-width="1.5"/><line id="g-vector" x1="150" y1="150" x2="160" y2="140" stroke="${C.orange}" stroke-width="1"/><circle id="g-dot-halo" cx="160" cy="140" r="11" fill="${C.orange}" opacity=".1"/><circle id="g-dot" cx="160" cy="140" r="4.5" fill="${C.orange}" stroke="#f9dfbb" stroke-width="1"/>`+text(92,81,'G',compact?24:15,C.muted)+text(92,97,'FORCE',compact?18:12,C.muted,'letter-spacing="1"')+text(150,272,'.16 G',compact?48:31,C.ink,'id="g-number"');return gauge('G force',s,'flank','03 / chassis motion')}
 function coolant(){let s=text(150,91,'COOLANT',20,C.ink,'letter-spacing="1.4"')+path(105,-122,122,'#273a40',12)+path(105,-122,-80,C.blue,12)+path(105,86,122,C.red,12)+`<path id="coolant-arc" d="${arc(105,-80,20)}" fill="none" stroke="${C.ink}" stroke-width="12"/>`;
 for(let v=40;v<=120;v+=10){let a=-122+(v-40)/80*244;s+=line(a,116,124,v>=110?C.red:'#95acb3',v%20?1:2);let p=polar(87,a);if(!(v%20))s+=text(p.x,p.y+6,v,19,v>=110?C.red:C.ink)}
 s+=`<circle id="coolant-dot" cx="150" cy="45" r="6" fill="#d8eef0" stroke="#0b1c21" stroke-width="2"/>`+text(150,155,'91',49,C.ink,'id="coolant-number"')+text(150,183,'°C',19,C.ink)+text(150,220,'NORMAL',19,C.clutch,'letter-spacing=".8" id="coolant-status"')+text(150,252,'IGNITION 12°',19,C.ink,'id="ignition"');return gauge('Coolant temperature',s,'flank','01 / coolant · rim marker')}
@@ -566,15 +621,15 @@ s+=`<rect x="82" y="235" width="136" height="26" rx="5" fill="#161b1c" stroke="#
 for(let i=0;i<10;i++)s+=`<rect x="${91+i*12}" y="241" width="9" height="14" rx="1.2" fill="${C.yellow}" opacity=".14" id="load-cell-${i}"/>`;s+=needle('load-hand',C.red,116,3,15)+text(150,280,'MAF 18.2 g/s',14,C.dark,'id="maf"');return gauge('Engine load',s,'colored center-instrument','02 / engine load · amber face')}
 function intake(){let s=text(150,52,'INTAKE AIR',20,C.teal,'letter-spacing="1.2"')+`<rect x="127" y="86" width="46" height="139" rx="23" fill="#172a25" stroke="#3d6758" stroke-width=".8"/><rect x="142" y="100" width="16" height="109" rx="8" fill="#07110d"/><rect id="intake-column" x="142" y="162" width="16" height="47" rx="6" fill="${C.teal}"/><circle cx="150" cy="210" r="16" fill="${C.teal}"/><path id="intake-marker" d="M176 160L185 154V166Z" fill="${C.teal}"/>`;
 for(let v=0;v<=60;v+=10){let y=208-v/60*108;s+=`<line x1="101" x2="${v%20?109:113}" y1="${y}" y2="${y}" stroke="#7b9b88" stroke-width="1"/>`;if(!(v%20))s+=text(83,y+6,v,19,C.teal)}s+=text(221,166,'25',36,C.teal,'id="intake-number"')+text(220,191,'°C',19,C.ink)+text(150,262,'AIR / FUEL 14.7',19,C.ink,'id="afr"');return gauge('Intake air temperature',s,'flank','03 / intake · thermometer')}
-function fuelGauge(){let s=text(150,56,'FUEL',10,C.green,'letter-spacing="2"')+path(112,-131,131,'#223529',15)+`<path id="fuel-arc" d="${arc(112,-131,47)}" fill="none" stroke="${C.green}" stroke-width="15"/>`+path(112,-131,-115,C.red,15);
-for(let a=-131;a<=131;a+=3)s+=line(a,103,120,'#060b08',1);s+=text(59,234,'E',13,C.muted)+text(241,234,'F',13,C.muted)+text(150,151,'68',48,C.green,'id="fuel-number"')+text(150,173,'PERCENT',8,C.muted,'letter-spacing="1.5"')+text(150,215,'~210 mi',16,C.ink,'id="fuel-range"')+text(150,237,'EST. RANGE',7,C.muted,'letter-spacing="1.5"');return gauge('Fuel reserve',s,'flank','01 / fuel · segmented reserve')}
-function trip(){let s=text(150,41,'THIS SESSION',10,C.muted,'letter-spacing="2"');
+function fuelGauge(){let s=text(150,58,'FUEL',14,C.green,'letter-spacing="2"')+path(112,-131,131,'#223529',15)+`<path id="fuel-arc" d="${arc(112,-131,47)}" fill="none" stroke="${C.green}" stroke-width="15"/>`+path(112,-131,-115,C.red,15);
+for(let a=-131;a<=131;a+=3)s+=line(a,103,120,'#060b08',1);s+=text(59,234,'E',13,C.muted)+text(241,234,'F',13,C.muted)+text(150,151,'68',48,C.green,'id="fuel-number"')+text(150,175,'PERCENT',12,C.muted,'letter-spacing="1.5"')+text(150,214,'~210 mi',19,C.ink,'id="fuel-range"')+text(150,236,'EST. RANGE',11,C.muted,'letter-spacing="1.5"');return gauge('Fuel reserve',s,'flank','01 / fuel · segmented reserve')}
+function trip(){let s=text(150,43,'THIS SESSION',13,C.muted,'letter-spacing="2"');
 s+=`<rect x="50" y="63" width="200" height="60" rx="3" fill="#0b100b" stroke="#6b7861" stroke-width=".7"/>`;
-for(let i=0;i<5;i++)s+=`<rect x="${55+i*38}" y="67" width="35" height="52" rx="1" fill="#22291f"/><line x1="${56+i*38}" x2="${88+i*38}" y1="93" y2="93" stroke="#000" opacity=".6"/>`;s+=text(150,108,'018.4',40,C.ink,'id="trip-distance" letter-spacing="9"')+text(150,142,'MILES',8,C.muted,'letter-spacing="2" id="trip-unit"')+`<path d="M55 157H245M150 157V234M55 234H245" stroke="#48523e" stroke-width=".6"/>`+text(98,178,'AVG. SPEED',7,C.green,'letter-spacing="1"')+text(98,209,'38',26,C.ink,'id="trip-avg"')+text(204,178,'AVG. MPG',7,C.green,'letter-spacing="1"')+text(204,209,'31.2',26,C.ink,'id="trip-mpg"')+text(150,265,'00:28:42',20,C.ink,'id="trip-duration"');return gauge('Session trip computer',s,'center-instrument','02 / session · rolling odometer')}
-function battery(){let s=text(150,50,'ELECTRICAL',10,C.ink,'letter-spacing="2"')+`<rect x="77" y="88" width="52" height="135" rx="5" fill="#0f1822" stroke="#45627b" stroke-width="1"/><rect x="95" y="81" width="16" height="7" rx="2" fill="#45627b"/>`;
-for(let i=0;i<9;i++)s+=`<rect id="battery-cell-${i}" x="84" y="${204-i*13}" width="38" height="9" rx="1" fill="${C.ink}" opacity=".2"/>`;s+=text(204,153,'14.2',34,C.ink,'id="battery-number"')+text(204,173,'VOLTS',8,C.muted,'letter-spacing="1.2"')+text(150,252,'CHARGING',9,C.green,'letter-spacing="2"')+text(150,270,'12 V SYSTEM',7,C.muted,'letter-spacing="1"');return gauge('Battery voltage',s,'flank','03 / voltage · stacked cells')}
-function scoreDial(){let s=scale({max:100,step:1,major:10,start:-144,end:144,r:133,labelR:113,font:16,color:C.dark})+text(150,72,'DRIVE SCHOOL',10,C.dark,'letter-spacing="1.5"')+text(150,93,'CITY',8,C.dark,'id="score-mode" letter-spacing="2"')+text(150,146,'93',39,C.dark,'id="score-number"')+text(150,177,'MODE SCORE',7,C.dark,'letter-spacing="1.6"');
-s+=`<circle cx="104" cy="214" r="24" fill="#23261c"/><circle cx="196" cy="214" r="24" fill="#23261c"/>`+text(104,208,'REV MATCH',5,'#c8c5a4','letter-spacing=".4"')+text(104,228,'95',18,C.yellow,'id="rev-score"')+text(196,208,'SHIFTS',5,'#c8c5a4','letter-spacing=".5"')+text(196,228,'8',18,C.yellow,'id="shift-number"')+`<g id="score-hand" class="needle"><path d="M148 150L150 25L152 150Z" fill="${C.red}"/><circle cx="150" cy="150" r="4" fill="${C.red}"/></g>`;return gauge('Drive School score',s,'colored score','Precision, never pace')}
+for(let i=0;i<5;i++)s+=`<rect x="${55+i*38}" y="67" width="35" height="52" rx="1" fill="#22291f"/><line x1="${56+i*38}" x2="${88+i*38}" y1="93" y2="93" stroke="#000" opacity=".6"/>`;s+=text(150,108,'018.4',40,C.ink,'id="trip-distance" letter-spacing="9"')+text(150,144,'MILES',12,C.muted,'letter-spacing="2" id="trip-unit"')+`<path d="M55 157H245M150 157V234M55 234H245" stroke="#48523e" stroke-width=".6"/>`+text(98,180,'AVG. SPEED',11,C.green,'letter-spacing="1"')+text(98,209,'38',26,C.ink,'id="trip-avg"')+text(204,180,'AVG. MPG',11,C.green,'letter-spacing="1"')+text(204,209,'31.2',26,C.ink,'id="trip-mpg"')+text(150,265,'00:28:42',20,C.ink,'id="trip-duration"');return gauge('Session trip computer',s,'center-instrument','02 / session · rolling odometer')}
+function battery(){let s=text(150,52,'ELECTRICAL',13,C.ink,'letter-spacing="2"')+`<rect x="77" y="88" width="52" height="135" rx="5" fill="#0f1822" stroke="#45627b" stroke-width="1"/><rect x="95" y="81" width="16" height="7" rx="2" fill="#45627b"/>`;
+for(let i=0;i<9;i++)s+=`<rect id="battery-cell-${i}" x="84" y="${204-i*13}" width="38" height="9" rx="1" fill="${C.ink}" opacity=".2"/>`;s+=text(204,153,'14.2',34,C.ink,'id="battery-number"')+text(204,175,'VOLTS',12,C.muted,'letter-spacing="1.2"')+text(150,252,'CHARGING',12,C.green,'id="battery-status" letter-spacing="2"')+text(150,271,'12 V SYSTEM',10,C.muted,'letter-spacing="1"');return gauge('Battery voltage',s,'flank','03 / voltage · stacked cells')}
+function scoreDial(){let s=scale({max:100,step:1,major:10,start:-144,end:144,r:133,labelR:113,font:16,color:C.dark})+text(150,72,'DRIVE SCHOOL',13,C.dark,'letter-spacing="1.5"')+text(150,94,'CITY',11,C.dark,'id="score-mode" letter-spacing="2"')+text(150,146,'93',42,C.dark,'id="score-number"')+text(150,178,'MODE SCORE',10,C.dark,'letter-spacing="1.6"');
+s+=`<circle cx="106" cy="213" r="27" fill="#23261c"/><circle cx="194" cy="213" r="27" fill="#23261c"/>`+text(106,204,'REV MATCH',7.5,'#e4e1c4','letter-spacing=".2"')+text(106,229,'95',22,C.yellow,'id="rev-score"')+text(194,204,'SHIFTS',7.5,'#e4e1c4','letter-spacing=".5"')+text(194,229,'8',22,C.yellow,'id="shift-number"')+`<g id="score-hand" class="needle"><path d="M148 150L150 25L152 150Z" fill="${C.red}"/><circle cx="150" cy="150" r="4" fill="${C.red}"/></g>`;return gauge('Drive School score',s,'colored score','Precision, never pace')}
 function brakeDial(){
   let s=path(111,-128,128,C.dim,11);
   for(let i=0;i<=50;i++)s+=line(-128+i*256/50,104,118,'#070a0b',1.5);
@@ -752,10 +807,10 @@ document.body.dataset.page=page;updateWindowNavigation();$('instruments').innerH
 document.querySelectorAll('[data-page]').forEach(b=>{let yes=b.dataset.page===page;b.setAttribute('aria-selected',yes);b.tabIndex=yes?0:-1});
 const common=`<div class="strip-item"><span>SPEED</span><strong id="strip-speed">46 <small>${unit}</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>RPM</span><strong id="strip-rpm">3,600</strong></div>`;
 let strip=page==='dynamics'?'':page==='drive'?`<div class="strip-item"><span>COOLANT</span><strong id="strip-cool">91<small> °C</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>INTAKE</span><strong id="strip-intake">25<small> °C</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>THROTTLE</span><strong id="strip-throttle">31<small> %</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span id="strip-clutch"><i class="clutch-led"></i>CLUTCH RELEASED</span></div>`:page==='engine'?common+`<i class="strip-divider"></i><div class="strip-item"><span>GEAR</span><strong id="strip-gear">3</strong></div><i class="strip-divider"></i><div class="strip-item"><span>DEMO</span><strong><small>OBD VALUES</small></strong></div>`:page==='session'?common+`<i class="strip-divider"></i><div class="strip-item"><span>PEAK</span><strong id="strip-peak">.52 <small>G</small></strong></div>`:`<div class="strip-item"><span>SMOOTHNESS</span><strong>94<small> / 100</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>COASTING</span><strong>18<small> %</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>SESSION</span><strong id="strip-mpg">31.2<small> MPG</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span id="strip-clutch"><i class="clutch-led"></i>CLUTCH RELEASED</span></div>`;
-$('readout-strip').innerHTML=strip;$('window-dots').innerHTML=pages.map(p=>`<span${p===page?' aria-current="page"':''}></span>`).join('');$('window-dots').setAttribute('aria-label',`Window ${pages.indexOf(page)+1} of ${pages.length}: ${['Driving','Engine','Session','Dynamics','Drive School'][pages.indexOf(page)]}`);if(page==='school')renderLogs();updateGauges();}
+$('readout-strip').innerHTML=strip;$('window-dots').innerHTML=pages.map(p=>`<span${p===page?' aria-current="page"':''}></span>`).join('');$('window-dots').setAttribute('aria-label',`Window ${pages.indexOf(page)+1} of ${pages.length}: ${['Driving','Engine','Session','Dynamics','Drive School'][pages.indexOf(page)]}`);if(page==='school')renderLogs();updateGauges();positionGlass();}
 function setText(id,v){for(const el of signalElements(id))el.textContent=v}function setAttr(id,k,v){for(const el of signalElements(id))el.setAttribute(k,v)}function angle(id,a){setAttr(id,'transform',`rotate(${a} 150 150)`)}
 let gHistory=[];
-function updateGauges(){if(ringPreview==='rising')readings=ringSampleReadings(readings);const r=readings,sv=Math.round(r.speed*(unit==='mph'?1:1.609344)),spmax=unit==='mph'?160:260;
+function updateGauges(){if(ringPreview==='rising')readings=ringSampleReadings(readings);if(warnSample==='coolant')readings.cool=112+Math.sin(t*.4);if(warnSample==='voltage')readings.batt=11.6+Math.sin(t*.5)*.05;const r=readings,sv=Math.round(r.speed*(unit==='mph'?1:1.609344)),spmax=unit==='mph'?160:260;
 setText('speed-number',sv);angle('speed-hand',-132+sv/spmax*264);const gearLabel=mockGearLabel();setText('tach-gear',gearLabel);setAttr('tach-gear','style','fill:'+(r.clutch?C.clutch:C.yellow));setText('tach-gear-caption',r.clutch?'SHIFTING':gearLabel==='—'?'CALCULATING':'GEAR');setText('tach-number',Math.round(r.rpm/10)*10);angle('tach-hand',-136+r.rpm/8000*272);setAttr('tach-hand-blade','fill',r.clutch?C.clutch:C.yellow);setText('fuel-label',Math.round(r.fuel)+'% · FUEL');setText('odometer',String(Math.floor(18426+dist-18.4)).padStart(6,'0'));setAttr('speed-fuel','d',arc(119,215,215-r.fuel/100*70));
 if($('tach-target')){setAttr('tach-target','opacity',manual?.6:0);angle('tach-target',-136+(manual?manual.target:0)/8000*272)}
 let x=150+r.gx*91,y=150-r.gy*91;setAttr('g-dot','cx',x);setAttr('g-dot','cy',y);setAttr('g-dot-halo','cx',x);setAttr('g-dot-halo','cy',y);setAttr('g-vector','x2',x);setAttr('g-vector','y2',y);setAttr('g-trail','d',gHistory.map((p,i)=>(i?'L':'M')+(150+p[0]*91)+','+(150-p[1]*91)).join(' '));setText('g-number',r.g.toFixed(2)+' G');
@@ -765,7 +820,20 @@ setText('fuel-number',Math.round(r.fuel));setAttr('fuel-arc','d',arc(112,-131,-1
 setText('strip-speed',sv+' '+unit);setText('strip-rpm',(Math.round(r.rpm/10)*10).toLocaleString('en-US'));setText('strip-cool',Math.round(r.cool)+' °C');setText('strip-intake',Math.round(r.intake)+' °C');setText('strip-throttle',Math.round(r.thr)+' %');setText('strip-gear',gearLabel);setText('strip-peak',peak.toFixed(2)+' G');setText('strip-mpg',r.mpg.toFixed(1)+' MPG');if($('strip-clutch'))$('strip-clutch').innerHTML=`<i class="clutch-led" style="background:${r.clutch?C.clutch:'#7a8277'}"></i>CLUTCH ${r.clutch?'PRESSED':'RELEASED'}`;
 if(page==='school'){let score=modeScore();setText('score-number',score);angle('score-hand',-144+score/100*288);setText('score-mode',modeEvents<3?'CALIBRATING':{eco:'ECO',city:'CITY',perf:'PERFORMANCE'}[mode]);setText('rev-score',revMatchScore(logs)??'—');setText('shift-number',8+blips)}
 document.querySelectorAll('[data-gauge]').forEach(el=>{const n=el.dataset.gauge;el.setAttribute('aria-label',n+': '+({'engine speed':Math.round(r.rpm)+' RPM, gear '+gearLabel,'road speed':sv+' '+unit,'g force':r.g.toFixed(2)+' G','coolant temperature':Math.round(r.cool)+' degrees Celsius','engine load':Math.round(r.load)+' percent','intake air temperature':Math.round(r.intake)+' degrees Celsius','fuel reserve':Math.round(r.fuel)+' percent','battery voltage':r.batt.toFixed(1)+' volts','session trip computer':dist.toFixed(1)+' miles','drive school score':modeScore()+' out of 100','throttle input':Math.round(r.thr)+' percent'}[n]||''))});
-updateDynamics();updateDrivingAux();updateShiftRing();updatePowerGauge();syncGaugeDetail();
+updateWarning();document.body.classList.toggle('is-moving',r.speed>3);updateDynamics();updateDrivingAux();updateShiftRing();updatePowerGauge();syncGaugeDetail();
+}
+// Variant: one attention state for readings that need action. Thresholds are placeholders.
+function activeWarning(r){
+ if(Number.isFinite(r.cool)&&r.cool>108)return {key:'coolant',label:'COOLANT HIGH',short:'COOLANT',value:String(Math.round(r.cool)),unit:'°C',gauge:'coolant temperature'};
+ if(Number.isFinite(r.batt)&&r.batt<12.2)return {key:'voltage',label:'LOW VOLTAGE',short:'VOLTS',value:r.batt.toFixed(1),unit:'V',gauge:'battery voltage'};
+ return null;
+}
+function updateWarning(){
+ const w=activeWarning(readings);document.body.classList.toggle('has-warning',!!w);
+ if(w)document.body.dataset.warning=w.key;else delete document.body.dataset.warning;
+ $('warn-banner').hidden=!w;if(w){$('warn-label').textContent=w.label;$('warn-value').textContent=w.value+' '+w.unit}
+ document.querySelectorAll('.instrument[data-gauge]').forEach(el=>el.classList.toggle('alert',!!w&&el.dataset.gauge===w.gauge));
+ setText('battery-status',readings.batt<12.2?'LOW VOLTAGE':'CHARGING');setAttr('battery-status','style','fill:'+(readings.batt<12.2?'#e7584f':C.green));
 }
 function timeFormat(s,full=false){s=Math.floor(s);return (full?String(Math.floor(s/3600)).padStart(2,'0')+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function profileAt(t){for(let i=1;i<profile.length;i++)if(t<=profile[i][0]){let [a,x]=profile[i-1],[b,y]=profile[i],f=(t-a)/(b-a);f=f*f*(3-2*f);return x+(y-x)*f}return 0}
@@ -1025,7 +1093,7 @@ function orientation(e){
   if(!orientationBaseline||orientationBaseline.screen!==screenDeg){orientationBaseline={x:tiltX,y:tiltY,screen:screenDeg};}
   const px=clamp(ReflectionMotion.delta(tiltX,orientationBaseline.x)/32,-2.5,2.5);
   const py=clamp(ReflectionMotion.delta(tiltY,orientationBaseline.y)/38,-2.5,2.5);
-  applyLight(-34+px*53+py*12,px,py);
+  if(SUN.on){SUN.tiltX=px;SUN.tiltY=py}else applyLight(-34+px*53+py*12,px,py);
 }
 $('recenter-light').onclick=()=>{
   orientationBaseline=null;lightDir=-34;$('light-direction').value=-34;
@@ -1034,7 +1102,73 @@ $('recenter-light').onclick=()=>{
   toast(motionOn?'Reflections centered at the current phone angle.':'Reflections centered.');
 };
 $('reset').onclick=()=>{clearRingPreview();miniAvailability='all';$('mini-availability').value='all';dynamicsAvailability='all';$('dynamics-availability').value='all';t=12;elapsed=0;dist=18.4;tripMaxSpeed=72;peak=.52;blips=0;manual=null;profileGear=null;autoShift=null;manualOutcome=null;gearPendingUntil=0;wasClutch=false;modeEvents=3;gHistory=[];$('blip').disabled=false;$('blip').querySelector('span').textContent='Blip downshift';logs=[{stamp:'12:42',from:4,to:3,target:3810,actual:3790,delta:-20,score:100},{stamp:'11:56',from:3,to:2,target:4220,actual:4055,delta:-165,score:86},{stamp:'10:31',from:4,to:3,target:3560,actual:3595,delta:35,score:99}];setPreset('day');intensity=.45;$('reflection').value=45;lightDir=-34;orientationBaseline=null;applyLight(-34,.25,-.25);lightSettings();compute();render();toast('Demo reset. Instruments ready.');};
-function frame(now){if(!last)last=now;let dt=Math.min((now-last)/1000,.06);last=now;if(running&&!document.hidden){t=(t+dt)%78;elapsed+=dt;dist+=readings.speed*dt/3600;compute()}paintLight(dt);if(now-lastPaint>45){gHistory.push([readings.gx,readings.gy]);if(gHistory.length>45)gHistory.shift();updateGauges();$('progress').value=t;setText('progress-time',timeFormat(t));lastPaint=now}requestAnimationFrame(frame)}
+/* sun-reflection:start (variant) */
+const SUN={on:new URLSearchParams(location.search).get('sun')!=='off',live:false,lat:40,lon:-95,located:false,compass:true,tiltX:0,tiltY:0,az:180,el:45,heading:0,rel:0,last:-1e9};
+// Solar azimuth (degrees clockwise from north) and elevation from UTC time and position. Low-precision almanac formula.
+function sunPosition(date,lat,lon){
+ const rad=Math.PI/180,d=date.getTime()/86400000-10957.5;
+ const L=(280.46+.9856474*d)%360,g=((357.528+.9856003*d)%360)*rad;
+ const lambda=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*rad,eps=(23.439-.0000004*d)*rad;
+ const ra=Math.atan2(Math.cos(eps)*Math.sin(lambda),Math.cos(lambda)),dec=Math.asin(Math.sin(eps)*Math.sin(lambda));
+ const gmst=(18.697374558+24.06570982441908*d)%24,ha=(gmst*15+lon)*rad-ra,phi=lat*rad;
+ const el=Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(ha));
+ const az=Math.atan2(-Math.sin(ha),Math.tan(dec)*Math.cos(phi)-Math.sin(phi)*Math.cos(ha));
+ return {az:(az/rad+360)%360,el:el/rad};
+}
+// Mock heading: the 78-second demo drive is treated as one loop of a circuit, so the car
+// faces every direction once. Heading advances with distance and holds while stopped.
+const routeDistance=(()=>{const a=[0];for(let i=1;i<=780;i++)a.push(a[i-1]+profileAt(i/10)*.1);return a})();
+function routeHeading(time){
+ const i=clamp(time*10,0,780),lo=Math.floor(i),hi=Math.min(780,lo+1),travelled=routeDistance[lo]+(routeDistance[hi]-routeDistance[lo])*(i-lo);
+ return ((70+360*travelled/routeDistance[780]+14*Math.sin(time*.39)*Math.min(1,profileAt(time)/35))%360+360)%360;
+}
+function sunDate(){
+ if(SUN.live)return new Date();
+ const now=new Date();return new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())+(lightHour-SUN.lon/15)*3600000);
+}
+function paintSunReadout(){
+ const rel=SUN.rel,side=Math.abs(rel)<35?'ahead':Math.abs(rel)>145?'behind':rel>0?'to the right':'to the left',place=SUN.located?'your location':'default 40°N 95°W';
+ setText('sun-readout',SUN.el<-5?`Sun below horizon · reflections off · ${place}`:`Sun az ${Math.round(SUN.az)}° el ${Math.round(SUN.el)}° · heading ${Math.round(SUN.heading)}° · sun ${side} · ${place}`);
+}
+function updateSunLight(now){
+ if(!SUN.on)return;
+ if(now-SUN.last>400){
+  SUN.last=now;const p=sunPosition(sunDate(),SUN.lat,SUN.lon);SUN.az=p.az;SUN.el=p.el;
+  root.style.setProperty('--light-color',SUN.el<-2?'190,212,255':SUN.el<12?'255,189,113':'255,245,224');paintSunReadout();
+ }
+ SUN.heading=routeHeading(t);
+ const rad=Math.PI/180,rel=ReflectionMotion.delta(SUN.az,SUN.heading),el=Math.max(SUN.el,0)*rad,tilt=20*rad;SUN.rel=rel;
+ // Car frame: x right, y forward, z up. The screen faces the driver, leaning back by `tilt`.
+ const sx=Math.sin(rel*rad)*Math.cos(el),sy=Math.cos(rel*rad)*Math.cos(el),sz=Math.sin(el);
+ const up=sy*Math.sin(tilt)+sz*Math.cos(tilt),facing=clamp(-sy*Math.cos(tilt)+sz*Math.sin(tilt),0,1);
+ const phi=Math.atan2(sx,Math.max(up,.12))/rad,day=ReflectionMotion.smooth(-5,7,SUN.el);
+ applyLight(-66+phi+SUN.tiltX*16,clamp(Math.sin(phi*rad)*.6+SUN.tiltX*.15,-.7,.7),clamp(.35-Math.sin(el)*.85+SUN.tiltY*.15,-.6,.45));
+ reflectionMotion.setPower(intensity*day*(.5+.5*facing)*(SUN.el<10?.85:1)*1.25);
+ // Sun compass: car points up, sun dot sits at its relative bearing, nearer the centre when higher.
+ const r=19*(1-Math.max(SUN.el,0)/90);
+ $('sun-dot').setAttribute('cx',(r*Math.sin(rel*rad)).toFixed(2));$('sun-dot').setAttribute('cy',(-r*Math.cos(rel*rad)).toFixed(2));$('sun-dot').setAttribute('opacity',SUN.el<-5?.15:1);
+ $('sun-north').setAttribute('transform',`rotate(${(-SUN.heading).toFixed(1)})`);
+}
+function setSunMode(on){
+ SUN.on=on;$('sun-mode').checked=on;reflectionMotion.rest=on?-66:-34;reflectionMotion.turnLimit=on?110:70;$('sun-compass').hidden=!(on&&SUN.compass);SUN.last=-1e9;
+ if(!on){applyLight(lightDir,.4,-.3);lightSettings();setText('sun-readout','Off · phone tilt and static preview only')}
+}
+// One light source: each dial's highlight leans slightly by its position across the console.
+function positionGlass(){const w=innerWidth||874;document.querySelectorAll('#instruments .instrument').forEach(el=>{const r=el.getBoundingClientRect();el.style.setProperty('--dial-shift',clamp(((r.left+r.width/2)/w-.5)*2,-1,1).toFixed(3))})}
+/* sun-reflection:end */
+function frame(now){if(!last)last=now;let dt=Math.min((now-last)/1000,.06);last=now;if(running&&!document.hidden){t=(t+dt)%78;elapsed+=dt;dist+=readings.speed*dt/3600;compute()}updateSunLight(now);paintLight(dt);if(now-lastPaint>45){gHistory.push([readings.gx,readings.gy]);if(gHistory.length>45)gHistory.shift();updateGauges();$('progress').value=t;setText('progress-time',timeFormat(t));lastPaint=now}requestAnimationFrame(frame)}
+$('sun-mode').onchange=e=>setSunMode(e.target.checked);
+$('sun-live').onchange=e=>{SUN.live=e.target.checked;SUN.last=-1e9};
+$('sun-compass-toggle').onchange=e=>{SUN.compass=e.target.checked;$('sun-compass').hidden=!(SUN.on&&SUN.compass)};
+$('light-direction').addEventListener('input',()=>setSunMode(false));
+const sunManualTime=()=>{SUN.live=false;$('sun-live').checked=false;SUN.last=-1e9};
+$('light-time').addEventListener('input',sunManualTime);document.querySelectorAll('[data-light]').forEach(b=>b.addEventListener('click',sunManualTime));
+$('sun-locate').onclick=()=>{
+ if(!navigator.geolocation){toast('Location is unavailable in this browser.');return}
+ navigator.geolocation.getCurrentPosition(p=>{SUN.lat=p.coords.latitude;SUN.lon=p.coords.longitude;SUN.located=true;SUN.last=-1e9;$('sun-locate').textContent='Using your location';toast('Sun position now uses your location. It stays in this page.')},()=>toast('Location was not shared. Using the default location.'),{maximumAge:600000,timeout:10000});
+};
+setSunMode(SUN.on);
+$('warning-sample').value=warnSample;$('warning-sample').onchange=e=>{warnSample=e.target.value;compute();updateGauges()};
 if(window.frameElement?.dataset.transitionPreview==='true'){running=false;t=14;}compute();render();syncPlay();lightSettings();requestAnimationFrame(frame);
 })();
 </script>
