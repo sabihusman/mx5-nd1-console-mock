@@ -9,7 +9,8 @@ applies a fixed list of source patches plus a CSS override block and writes:
 Variant changes (proposal, not accepted design):
   1. Larger text: one-number Trip mini dial, bigger speed/tach/G/School labels,
      bigger footer readouts.
-  2. Quieter glass: lower reflection opacity, fading further while moving.
+  2. Glass: reflection opacity midway between the accepted design and the
+     first variant, easing down slightly while moving.
   3. Shift ring: red only on the last three (redline) bars; "past the shift
      window" becomes dim amber.
   4. Warnings: coolant-high and low-voltage states with a banner, console edge
@@ -156,14 +157,16 @@ css = '''
 .strip-item strong small{font-size:11px;color:#a9b1aa}
 .readout-strip{gap:26px}
 html[data-theme="light"] .strip-item span,html[data-theme="light"] .strip-item strong small{color:#454d47}
-/* 2 · quieter glass, fading further while the car is moving */
-.glass-sweep{opacity:calc(var(--light-opacity)*.34);transition:opacity 1.2s ease}
-.lens:before{opacity:.5;transition:opacity 1.2s ease}
-.mini-rev .glass-sweep,.mini-trip .glass-sweep{opacity:calc(var(--light-opacity)*.12)}
-body.is-moving .glass-sweep{opacity:calc(var(--light-opacity)*.12)}
-body.is-moving .lens:before{opacity:.2}
-body.is-moving .mini-dial .glass-sweep{opacity:calc(var(--light-opacity)*.05)}
-html[data-theme="light"] .glass-sweep{opacity:calc(var(--light-opacity)*.12)}
+/* 2 · glass midway between the accepted design (.72) and the first variant (.34), easing down slightly while moving */
+.glass-sweep{opacity:calc(var(--light-opacity)*.53);transition:opacity 1.2s ease}
+.lens:before{opacity:.75;transition:opacity 1.2s ease}
+.mini-rev .glass-sweep{opacity:calc(var(--light-opacity)*.24)}
+.mini-trip .glass-sweep{opacity:calc(var(--light-opacity)*.38)}
+body.is-moving .glass-sweep{opacity:calc(var(--light-opacity)*.42)}
+body.is-moving .lens:before{opacity:.6}
+body.is-moving .mini-rev .glass-sweep{opacity:calc(var(--light-opacity)*.18)}
+body.is-moving .mini-trip .glass-sweep{opacity:calc(var(--light-opacity)*.28)}
+html[data-theme="light"] .glass-sweep{opacity:calc(var(--light-opacity)*.17)}
 /* 3 · red is reserved for the redline bars */
 .shift-ring .ring-track.redline{stroke:#b7282485}
 .shift-ring.is-late .ring-bars{filter:none}
