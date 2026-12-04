@@ -63,6 +63,14 @@ the navigation buttons. The car points up; the ring rotates to show north (red N
 the sun dot sits at its bearing relative to the car, nearer the centre when higher. It is
 shown only on Driving. This is not the deferred Luce-style compass gauge.
 
+## 7. Peak G on the G-force dial
+
+- A hollow orange tell-tale ring stays on the grid where the dot reached its highest
+  combined G this trip, showing direction as well as size.
+- "PEAK" over the value sits in the upper-right quadrant, mirroring the "G FORCE" label.
+- The peak resets with the trip. The mock starts from a seeded 0.52 G peak.
+- Not yet built: per-direction peaks in the enlarged view, and a missing-data state.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.
