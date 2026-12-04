@@ -235,7 +235,7 @@ $('warning-sample').value=warnSample;''')
 out = patch(out,
     '<div class="warn-banner" id="warn-banner"',
     '<div class="sun-compass" id="sun-compass" aria-hidden="true"><svg viewBox="-25 -25 50 50"><circle r="21" class="sc-ring"/><circle r="10.5" class="sc-mid"/>'
-    '<g id="sun-north"><path d="M24.5 0h-4M0 24.5v-4M-24.5 0h4" class="sc-t"/><path d="M0 -24.5v6" class="sc-n"/><text y="-12.5" class="sc-nt">N</text></g><path d="M0 -7L4.6 6.5L0 3.8L-4.6 6.5Z" class="sc-car"/>'
+    '<g id="sun-north"><path d="M24.5 0h-4M0 24.5v-4M-24.5 0h4" class="sc-t"/><path d="M0 -24.5v6.5" class="sc-n"/><text y="-11.2" class="sc-nt">N</text></g><path d="M0 -7L4.6 6.5L0 3.8L-4.6 6.5Z" class="sc-car"/>'
     '<circle id="sun-dot" r="3.6" class="sc-sun"/></svg></div>\n<div class="warn-banner" id="warn-banner"')
 
 # ---------------------------------------------------------------- CSS overrides
@@ -283,7 +283,7 @@ body.has-warning:after{content:"";position:fixed;inset:0;z-index:20;pointer-even
 .sun-compass[hidden],body:not([data-page="drive"]) .sun-compass{display:none}
 .sun-compass svg{display:block;width:100%;height:100%;overflow:visible}
 .sc-ring{fill:#101415;stroke:#7b8583;stroke-width:1.1}.sc-t{stroke:#8d9794;stroke-width:1;fill:none}.sc-mid{fill:none;stroke:#6d777455;stroke-width:.6;stroke-dasharray:1.5 2.5}
-.sc-n{stroke:#cacaca;stroke-width:1.4}.sc-nt{font:600 6px system-ui,sans-serif;fill:#cacaca;text-anchor:middle}
+.sc-n{stroke:#e7584f;stroke-width:2.4;stroke-linecap:round}.sc-nt{font:700 7.6px system-ui,sans-serif;fill:#e7584f;text-anchor:middle}
 .sc-car{fill:#cacaca}.sc-sun{fill:#fee678;stroke:#fc9f51;stroke-width:1.1}
 .sun-review{flex-wrap:wrap;gap:6px 16px}.sun-review input{margin-right:5px}
 /* readable-variant:end */
