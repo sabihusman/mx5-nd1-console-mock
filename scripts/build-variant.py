@@ -279,7 +279,7 @@ body.has-warning:after{content:"";position:fixed;inset:0;z-index:20;pointer-even
 /* 5 · sun-driven reflections */
 .glass-sweep{transform:rotate(calc(var(--light-angle) + 34deg + var(--dial-shift,0)*7deg))}
 .lens:before{background:radial-gradient(ellipse 75% 65% at calc(var(--light-x) - var(--dial-shift,0)*9%) var(--light-y),rgba(var(--light-color),.2),rgba(var(--light-color),.06) 48%,transparent 78%)}
-.sun-compass{position:fixed;left:calc(var(--preview-safe-left,59px) + 5px);top:6px;width:76px;height:76px;z-index:8;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
+.sun-compass{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));width:76px;height:76px;z-index:8;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
 .sun-compass[hidden],body:not([data-page="drive"]) .sun-compass{display:none}
 .sun-compass svg{display:block;width:100%;height:100%;overflow:visible}
 .sc-ring{fill:#101415;stroke:#7b8583;stroke-width:1.1}.sc-t{stroke:#8d9794;stroke-width:1;fill:none}.sc-mid{fill:none;stroke:#6d777455;stroke-width:.6;stroke-dasharray:1.5 2.5}
