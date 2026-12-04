@@ -13,6 +13,8 @@ Variant changes (proposal, not accepted design):
      first variant, easing down slightly while moving.
   3. Shift ring: red only on the last three (redline) bars; "past the shift
      window" becomes dim amber.
+  5. Sun-driven reflections: highlight direction and strength follow the
+     real sun position relative to a simulated car heading.
   4. Warnings: coolant-high and low-voltage states with a banner, console edge
      tint, mini-dial takeover and a highlighted source dial.
 """
@@ -146,6 +148,96 @@ out = patch(out,
     '<div class="toast" id="toast"',
     '<div class="warn-banner" id="warn-banner" role="alert" hidden><b id="warn-label"></b><span id="warn-value"></span></div>\n<div class="toast" id="toast"')
 
+# ---------------------------------------------------------------- 5. sun-driven reflections
+# Reflections follow the real sun position (date, time, location) relative to
+# the car's heading. In this mock the heading comes from a scripted loop route;
+# the production app would use GPS course and compass heading.
+out = patch(out,
+    "function frame(now){",
+    r'''/* sun-reflection:start (variant) */
+const SUN={on:new URLSearchParams(location.search).get('sun')!=='off',live:false,lat:40,lon:-95,located:false,compass:true,tiltX:0,tiltY:0,az:180,el:45,heading:0,rel:0,last:-1e9};
+// Solar azimuth (degrees clockwise from north) and elevation from UTC time and position. Low-precision almanac formula.
+function sunPosition(date,lat,lon){
+ const rad=Math.PI/180,d=date.getTime()/86400000-10957.5;
+ const L=(280.46+.9856474*d)%360,g=((357.528+.9856003*d)%360)*rad;
+ const lambda=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*rad,eps=(23.439-.0000004*d)*rad;
+ const ra=Math.atan2(Math.cos(eps)*Math.sin(lambda),Math.cos(lambda)),dec=Math.asin(Math.sin(eps)*Math.sin(lambda));
+ const gmst=(18.697374558+24.06570982441908*d)%24,ha=(gmst*15+lon)*rad-ra,phi=lat*rad;
+ const el=Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(ha));
+ const az=Math.atan2(-Math.sin(ha),Math.tan(dec)*Math.cos(phi)-Math.sin(phi)*Math.cos(ha));
+ return {az:(az/rad+360)%360,el:el/rad};
+}
+// Mock heading: the 78-second demo drive is treated as one loop of a circuit, so the car
+// faces every direction once. Heading advances with distance and holds while stopped.
+const routeDistance=(()=>{const a=[0];for(let i=1;i<=780;i++)a.push(a[i-1]+profileAt(i/10)*.1);return a})();
+function routeHeading(time){
+ const i=clamp(time*10,0,780),lo=Math.floor(i),hi=Math.min(780,lo+1),travelled=routeDistance[lo]+(routeDistance[hi]-routeDistance[lo])*(i-lo);
+ return ((70+360*travelled/routeDistance[780]+14*Math.sin(time*.39)*Math.min(1,profileAt(time)/35))%360+360)%360;
+}
+function sunDate(){
+ if(SUN.live)return new Date();
+ const now=new Date();return new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())+(lightHour-SUN.lon/15)*3600000);
+}
+function paintSunReadout(){
+ const rel=SUN.rel,side=Math.abs(rel)<35?'ahead':Math.abs(rel)>145?'behind':rel>0?'to the right':'to the left',place=SUN.located?'your location':'default 40°N 95°W';
+ setText('sun-readout',SUN.el<-5?`Sun below horizon · reflections off · ${place}`:`Sun az ${Math.round(SUN.az)}° el ${Math.round(SUN.el)}° · heading ${Math.round(SUN.heading)}° · sun ${side} · ${place}`);
+}
+function updateSunLight(now){
+ if(!SUN.on)return;
+ if(now-SUN.last>400){
+  SUN.last=now;const p=sunPosition(sunDate(),SUN.lat,SUN.lon);SUN.az=p.az;SUN.el=p.el;
+  root.style.setProperty('--light-color',SUN.el<-2?'190,212,255':SUN.el<12?'255,189,113':'255,245,224');paintSunReadout();
+ }
+ SUN.heading=routeHeading(t);
+ const rad=Math.PI/180,rel=ReflectionMotion.delta(SUN.az,SUN.heading),el=Math.max(SUN.el,0)*rad,tilt=20*rad;SUN.rel=rel;
+ // Car frame: x right, y forward, z up. The screen faces the driver, leaning back by `tilt`.
+ const sx=Math.sin(rel*rad)*Math.cos(el),sy=Math.cos(rel*rad)*Math.cos(el),sz=Math.sin(el);
+ const up=sy*Math.sin(tilt)+sz*Math.cos(tilt),facing=clamp(-sy*Math.cos(tilt)+sz*Math.sin(tilt),0,1);
+ const phi=Math.atan2(sx,Math.max(up,.12))/rad,day=ReflectionMotion.smooth(-5,7,SUN.el);
+ applyLight(-66+phi+SUN.tiltX*16,clamp(Math.sin(phi*rad)*.6+SUN.tiltX*.15,-.7,.7),clamp(.35-Math.sin(el)*.85+SUN.tiltY*.15,-.6,.45));
+ reflectionMotion.setPower(intensity*day*(.5+.5*facing)*(SUN.el<10?.85:1)*1.25);
+ // Review compass: car points up, sun dot sits at its relative bearing, nearer the centre when higher.
+ const r=19*(1-Math.max(SUN.el,0)/90);
+ $('sun-dot').setAttribute('cx',(r*Math.sin(rel*rad)).toFixed(2));$('sun-dot').setAttribute('cy',(-r*Math.cos(rel*rad)).toFixed(2));$('sun-dot').setAttribute('opacity',SUN.el<-5?.15:1);
+ $('sun-north').setAttribute('transform',`rotate(${(-SUN.heading).toFixed(1)})`);
+}
+function setSunMode(on){
+ SUN.on=on;$('sun-mode').checked=on;reflectionMotion.rest=on?-66:-34;reflectionMotion.turnLimit=on?110:70;$('sun-compass').hidden=!(on&&SUN.compass);SUN.last=-1e9;
+ if(!on){applyLight(lightDir,.4,-.3);lightSettings();setText('sun-readout','Off · phone tilt and static preview only')}
+}
+// One light source: each dial's highlight leans slightly by its position across the console.
+function positionGlass(){const w=innerWidth||874;document.querySelectorAll('#instruments .instrument').forEach(el=>{const r=el.getBoundingClientRect();el.style.setProperty('--dial-shift',clamp(((r.left+r.width/2)/w-.5)*2,-1,1).toFixed(3))})}
+/* sun-reflection:end */
+function frame(now){''')
+out = patch(out, "paintLight(dt);if(now-lastPaint>45)", "updateSunLight(now);paintLight(dt);if(now-lastPaint>45)")
+out = patch(out, "if(page==='school')renderLogs();updateGauges();}", "if(page==='school')renderLogs();updateGauges();positionGlass();}")
+out = patch(out, "  applyLight(-34+px*53+py*12,px,py);\n}", "  if(SUN.on){SUN.tiltX=px;SUN.tiltY=py}else applyLight(-34+px*53+py*12,px,py);\n}")
+out = patch(out,
+    '<div class="dynamics-review"><label for="warning-sample">',
+    '<div class="dynamics-review sun-review"><label><input type="checkbox" id="sun-mode" checked> Sun-driven reflections</label>'
+    '<label><input type="checkbox" id="sun-live"> Live time</label><label><input type="checkbox" id="sun-compass-toggle" checked> Sun compass</label>'
+    '<button class="text-button" id="sun-locate">Use my location</button><span><output id="sun-readout"></output></span></div>'
+    '<div class="dynamics-review"><label for="warning-sample">')
+out = patch(out,
+    "$('warning-sample').value=warnSample;",
+    r'''$('sun-mode').onchange=e=>setSunMode(e.target.checked);
+$('sun-live').onchange=e=>{SUN.live=e.target.checked;SUN.last=-1e9};
+$('sun-compass-toggle').onchange=e=>{SUN.compass=e.target.checked;$('sun-compass').hidden=!(SUN.on&&SUN.compass)};
+$('light-direction').addEventListener('input',()=>setSunMode(false));
+const sunManualTime=()=>{SUN.live=false;$('sun-live').checked=false;SUN.last=-1e9};
+$('light-time').addEventListener('input',sunManualTime);document.querySelectorAll('[data-light]').forEach(b=>b.addEventListener('click',sunManualTime));
+$('sun-locate').onclick=()=>{
+ if(!navigator.geolocation){toast('Location is unavailable in this browser.');return}
+ navigator.geolocation.getCurrentPosition(p=>{SUN.lat=p.coords.latitude;SUN.lon=p.coords.longitude;SUN.located=true;SUN.last=-1e9;$('sun-locate').textContent='Using your location';toast('Sun position now uses your location. It stays in this page.')},()=>toast('Location was not shared. Using the default location.'),{maximumAge:600000,timeout:10000});
+};
+setSunMode(SUN.on);
+$('warning-sample').value=warnSample;''')
+out = patch(out,
+    '<div class="warn-banner" id="warn-banner"',
+    '<div class="sun-compass" id="sun-compass" aria-hidden="true"><svg viewBox="-25 -25 50 50"><circle r="21" class="sc-ring"/><circle r="10.5" class="sc-mid"/>'
+    '<g id="sun-north"><path d="M0 -24.5v6" class="sc-n"/><text y="-12.5" class="sc-nt">N</text></g><path d="M0 -7L4.6 6.5L0 3.8L-4.6 6.5Z" class="sc-car"/>'
+    '<circle id="sun-dot" r="3.6" class="sc-sun"/></svg></div>\n<div class="warn-banner" id="warn-banner"')
+
 # ---------------------------------------------------------------- CSS overrides
 css = '''
 /* readable-variant:start */
@@ -184,6 +276,16 @@ body.has-warning:after{content:"";position:fixed;inset:0;z-index:20;pointer-even
 .mini-trip.warn .lens{background:#b72824!important}
 .mini-trip.warn .lens>svg text{fill:#fff!important}
 .alert .bezel{box-shadow:0 0 0 3px #e7584f,0 0 22px #e7584f66,0 15px 30px #0008}
+/* 5 · sun-driven reflections */
+.glass-sweep{transform:rotate(calc(var(--light-angle) + 34deg + var(--dial-shift,0)*7deg))}
+.lens:before{background:radial-gradient(ellipse 75% 65% at calc(var(--light-x) - var(--dial-shift,0)*9%) var(--light-y),rgba(var(--light-color),.2),rgba(var(--light-color),.06) 48%,transparent 78%)}
+.sun-compass{position:fixed;left:calc(var(--preview-safe-left,59px) + 3px);top:7px;width:46px;height:46px;z-index:8;pointer-events:none}
+.sun-compass[hidden],body[data-page="dynamics"] .sun-compass{display:none}
+.sun-compass svg{display:block;width:100%;height:100%;overflow:visible}
+.sc-ring{fill:#15191acc;stroke:#6d7774;stroke-width:1}.sc-mid{fill:none;stroke:#6d777455;stroke-width:.6;stroke-dasharray:1.5 2.5}
+.sc-n{stroke:#cacaca;stroke-width:1.4}.sc-nt{font:600 6.5px system-ui,sans-serif;fill:#cacaca;text-anchor:middle}
+.sc-car{fill:#cacaca}.sc-sun{fill:#fee678;stroke:#fc9f51;stroke-width:1.1}
+.sun-review{flex-wrap:wrap;gap:6px 16px}.sun-review input{margin-right:5px}
 /* readable-variant:end */
 '''
 out = patch(out, '/* optional-light-theme:end */', '/* optional-light-theme:end */' + css)
@@ -209,7 +311,7 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
  <div class="group" role="group" aria-label="Window"><span>WINDOW</span><button data-page="drive" aria-pressed="true">Driving</button><button data-page="engine" aria-pressed="false">Engine</button><button data-page="session" aria-pressed="false">Session</button><button data-page="dynamics" aria-pressed="false">Dynamics</button><button data-page="school" aria-pressed="false">School</button></div>
  <div class="group" role="group" aria-label="Warning sample"><span>WARNING</span><button data-warn="none" aria-pressed="true">None</button><button data-warn="coolant" aria-pressed="false">Coolant</button><button data-warn="voltage" aria-pressed="false">Voltage</button></div>
 </div>
-<div class="workspace" id="workspace"><div id="phone"><iframe id="frame-current" title="Current accepted dashboard" allow="accelerometer; gyroscope" hidden></iframe><iframe id="frame-variant" title="Readable variant dashboard" allow="accelerometer; gyroscope"></iframe></div></div>
+<div class="workspace" id="workspace"><div id="phone"><iframe id="frame-current" title="Current accepted dashboard" allow="accelerometer; gyroscope" hidden></iframe><iframe id="frame-variant" title="Readable variant dashboard" allow="accelerometer; gyroscope; geolocation"></iframe></div></div>
 <p class="hint" id="hint"></p>
 <script>
 const state={design:'variant',page:'drive',warn:'none'};

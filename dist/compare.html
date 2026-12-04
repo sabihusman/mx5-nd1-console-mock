@@ -15,7 +15,7 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
  <div class="group" role="group" aria-label="Window"><span>WINDOW</span><button data-page="drive" aria-pressed="true">Driving</button><button data-page="engine" aria-pressed="false">Engine</button><button data-page="session" aria-pressed="false">Session</button><button data-page="dynamics" aria-pressed="false">Dynamics</button><button data-page="school" aria-pressed="false">School</button></div>
  <div class="group" role="group" aria-label="Warning sample"><span>WARNING</span><button data-warn="none" aria-pressed="true">None</button><button data-warn="coolant" aria-pressed="false">Coolant</button><button data-warn="voltage" aria-pressed="false">Voltage</button></div>
 </div>
-<div class="workspace" id="workspace"><div id="phone"><iframe id="frame-current" title="Current accepted dashboard" allow="accelerometer; gyroscope" hidden></iframe><iframe id="frame-variant" title="Readable variant dashboard" allow="accelerometer; gyroscope"></iframe></div></div>
+<div class="workspace" id="workspace"><div id="phone"><iframe id="frame-current" title="Current accepted dashboard" allow="accelerometer; gyroscope" hidden></iframe><iframe id="frame-variant" title="Readable variant dashboard" allow="accelerometer; gyroscope; geolocation"></iframe></div></div>
 <p class="hint" id="hint"></p>
 <script>
 const state={design:'variant',page:'drive',warn:'none'};

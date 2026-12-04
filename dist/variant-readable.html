@@ -378,6 +378,16 @@ body.has-warning:after{content:"";position:fixed;inset:0;z-index:20;pointer-even
 .mini-trip.warn .lens{background:#b72824!important}
 .mini-trip.warn .lens>svg text{fill:#fff!important}
 .alert .bezel{box-shadow:0 0 0 3px #e7584f,0 0 22px #e7584f66,0 15px 30px #0008}
+/* 5 · sun-driven reflections */
+.glass-sweep{transform:rotate(calc(var(--light-angle) + 34deg + var(--dial-shift,0)*7deg))}
+.lens:before{background:radial-gradient(ellipse 75% 65% at calc(var(--light-x) - var(--dial-shift,0)*9%) var(--light-y),rgba(var(--light-color),.2),rgba(var(--light-color),.06) 48%,transparent 78%)}
+.sun-compass{position:fixed;left:calc(var(--preview-safe-left,59px) + 3px);top:7px;width:46px;height:46px;z-index:8;pointer-events:none}
+.sun-compass[hidden],body[data-page="dynamics"] .sun-compass{display:none}
+.sun-compass svg{display:block;width:100%;height:100%;overflow:visible}
+.sc-ring{fill:#15191acc;stroke:#6d7774;stroke-width:1}.sc-mid{fill:none;stroke:#6d777455;stroke-width:.6;stroke-dasharray:1.5 2.5}
+.sc-n{stroke:#cacaca;stroke-width:1.4}.sc-nt{font:600 6.5px system-ui,sans-serif;fill:#cacaca;text-anchor:middle}
+.sc-car{fill:#cacaca}.sc-sun{fill:#fee678;stroke:#fc9f51;stroke-width:1.1}
+.sun-review{flex-wrap:wrap;gap:6px 16px}.sun-review input{margin-right:5px}
 /* readable-variant:end */
 
 </style>
@@ -408,7 +418,7 @@ body.has-warning:after{content:"";position:fixed;inset:0;z-index:20;pointer-even
       <div class="right-controls"><button class="metal-button accent" id="blip">↘ <span>Blip downshift</span></button><div class="lighting-presets" role="group" aria-label="Lighting presets"><button class="light-preset active" data-light="day" title="Daylight" aria-label="Daylight" aria-pressed="true"></button><button class="light-preset" data-light="golden" title="Golden hour" aria-label="Golden hour" aria-pressed="false"></button><button class="light-preset" data-light="night" title="Night" aria-label="Night" aria-pressed="false"></button></div><button class="text-button" id="studio-toggle" aria-expanded="false" aria-controls="studio"></button></div>
     </div>
     <div class="dynamics-review"><label for="dynamics-availability">Dynamics sample <select id="dynamics-availability"><option value="all">All readings available</option><option value="oil-missing">Oil estimate unavailable</option><option value="missing">All new signals unavailable</option></select></label><button class="text-button" id="dynamics-corner">Show braking &amp; turn</button></div>
-    <div class="dynamics-review"><label for="mini-availability">Driving mini dials <select id="mini-availability" aria-label="Driving mini dial availability"><option value="all">Both available</option><option value="trip">Trip summary unavailable</option><option value="score">Rev match unavailable</option><option value="both">Both unavailable</option></select></label></div><div class="dynamics-review"><label for="warning-sample">Warning sample <select id="warning-sample"><option value="none">No warning</option><option value="coolant">Coolant high</option><option value="voltage">Low voltage</option></select></label></div><div class="dynamics-review"><label for="shift-ring-sample">Shift ring sample <select id="shift-ring-sample"><option value="live">Live drive</option><option value="rising">Animated RPM sweep</option><option value="shift">In 500 RPM shift window</option><option value="past">Past window · amber</option><option value="clutch">Clutch pressed</option></select></label><span>Preference: <output id="shift-ring-mode-label">CITY</output> · change in Drive School</span></div><section class="studio" id="studio" aria-label="Lighting and simulation controls">
+    <div class="dynamics-review"><label for="mini-availability">Driving mini dials <select id="mini-availability" aria-label="Driving mini dial availability"><option value="all">Both available</option><option value="trip">Trip summary unavailable</option><option value="score">Rev match unavailable</option><option value="both">Both unavailable</option></select></label></div><div class="dynamics-review sun-review"><label><input type="checkbox" id="sun-mode" checked> Sun-driven reflections</label><label><input type="checkbox" id="sun-live"> Live time</label><label><input type="checkbox" id="sun-compass-toggle" checked> Sun compass</label><button class="text-button" id="sun-locate">Use my location</button><span><output id="sun-readout"></output></span></div><div class="dynamics-review"><label for="warning-sample">Warning sample <select id="warning-sample"><option value="none">No warning</option><option value="coolant">Coolant high</option><option value="voltage">Low voltage</option></select></label></div><div class="dynamics-review"><label for="shift-ring-sample">Shift ring sample <select id="shift-ring-sample"><option value="live">Live drive</option><option value="rising">Animated RPM sweep</option><option value="shift">In 500 RPM shift window</option><option value="past">Past window · amber</option><option value="clutch">Clutch pressed</option></select></label><span>Preference: <output id="shift-ring-mode-label">CITY</output> · change in Drive School</span></div><section class="studio" id="studio" aria-label="Lighting and simulation controls">
       <div class="studio-grid">
         <div><label class="setting-label" for="light-time">Light source <output id="light-time-out">14:00 · Daylight</output></label><input id="light-time" type="range" min="0" max="24" step=".25" value="14"><p class="studio-note">Move the light from dawn to dusk. Reflections recede after sunset; the instruments stay readable.</p></div>
         <div><label class="setting-label" for="light-direction">Static preview angle <output id="light-direction-out">−34°</output></label><input id="light-direction" type="range" min="-140" max="140" value="-34"><div class="setting-row"><button class="metal-button" id="motion">Use phone motion</button><button class="metal-button" id="recenter-light">Recenter</button></div></div>
@@ -421,6 +431,7 @@ body.has-warning:after{content:"";position:fixed;inset:0;z-index:20;pointer-even
 </div>
 <button class="layout-done" id="layout-done" hidden>Done arranging</button><div class="layout-message" id="layout-message" role="status" hidden></div>
 <button class="icon-button exit-focus" id="exit-focus" aria-label="Exit focused instrument view"></button>
+<div class="sun-compass" id="sun-compass" aria-hidden="true"><svg viewBox="-25 -25 50 50"><circle r="21" class="sc-ring"/><circle r="10.5" class="sc-mid"/><g id="sun-north"><path d="M0 -24.5v6" class="sc-n"/><text y="-12.5" class="sc-nt">N</text></g><path d="M0 -7L4.6 6.5L0 3.8L-4.6 6.5Z" class="sc-car"/><circle id="sun-dot" r="3.6" class="sc-sun"/></svg></div>
 <div class="warn-banner" id="warn-banner" role="alert" hidden><b id="warn-label"></b><span id="warn-value"></span></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="gauge-detail" class="gauge-detail" aria-labelledby="gauge-detail-title"><div class="detail-shell"><h2 id="gauge-detail-title">Gauge detail</h2><div id="gauge-detail-face" class="detail-face" role="button" tabindex="0" aria-label="Enlarged live gauge; tap to close"></div><p>Tap dial to close · returns in <span id="gauge-detail-seconds">5</span>s</p></div></dialog>
@@ -796,7 +807,7 @@ document.body.dataset.page=page;updateWindowNavigation();$('instruments').innerH
 document.querySelectorAll('[data-page]').forEach(b=>{let yes=b.dataset.page===page;b.setAttribute('aria-selected',yes);b.tabIndex=yes?0:-1});
 const common=`<div class="strip-item"><span>SPEED</span><strong id="strip-speed">46 <small>${unit}</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>RPM</span><strong id="strip-rpm">3,600</strong></div>`;
 let strip=page==='dynamics'?'':page==='drive'?`<div class="strip-item"><span>COOLANT</span><strong id="strip-cool">91<small> °C</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>INTAKE</span><strong id="strip-intake">25<small> °C</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>THROTTLE</span><strong id="strip-throttle">31<small> %</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span id="strip-clutch"><i class="clutch-led"></i>CLUTCH RELEASED</span></div>`:page==='engine'?common+`<i class="strip-divider"></i><div class="strip-item"><span>GEAR</span><strong id="strip-gear">3</strong></div><i class="strip-divider"></i><div class="strip-item"><span>DEMO</span><strong><small>OBD VALUES</small></strong></div>`:page==='session'?common+`<i class="strip-divider"></i><div class="strip-item"><span>PEAK</span><strong id="strip-peak">.52 <small>G</small></strong></div>`:`<div class="strip-item"><span>SMOOTHNESS</span><strong>94<small> / 100</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>COASTING</span><strong>18<small> %</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>SESSION</span><strong id="strip-mpg">31.2<small> MPG</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span id="strip-clutch"><i class="clutch-led"></i>CLUTCH RELEASED</span></div>`;
-$('readout-strip').innerHTML=strip;$('window-dots').innerHTML=pages.map(p=>`<span${p===page?' aria-current="page"':''}></span>`).join('');$('window-dots').setAttribute('aria-label',`Window ${pages.indexOf(page)+1} of ${pages.length}: ${['Driving','Engine','Session','Dynamics','Drive School'][pages.indexOf(page)]}`);if(page==='school')renderLogs();updateGauges();}
+$('readout-strip').innerHTML=strip;$('window-dots').innerHTML=pages.map(p=>`<span${p===page?' aria-current="page"':''}></span>`).join('');$('window-dots').setAttribute('aria-label',`Window ${pages.indexOf(page)+1} of ${pages.length}: ${['Driving','Engine','Session','Dynamics','Drive School'][pages.indexOf(page)]}`);if(page==='school')renderLogs();updateGauges();positionGlass();}
 function setText(id,v){for(const el of signalElements(id))el.textContent=v}function setAttr(id,k,v){for(const el of signalElements(id))el.setAttribute(k,v)}function angle(id,a){setAttr(id,'transform',`rotate(${a} 150 150)`)}
 let gHistory=[];
 function updateGauges(){if(ringPreview==='rising')readings=ringSampleReadings(readings);if(warnSample==='coolant')readings.cool=112+Math.sin(t*.4);if(warnSample==='voltage')readings.batt=11.6+Math.sin(t*.5)*.05;const r=readings,sv=Math.round(r.speed*(unit==='mph'?1:1.609344)),spmax=unit==='mph'?160:260;
@@ -1082,7 +1093,7 @@ function orientation(e){
   if(!orientationBaseline||orientationBaseline.screen!==screenDeg){orientationBaseline={x:tiltX,y:tiltY,screen:screenDeg};}
   const px=clamp(ReflectionMotion.delta(tiltX,orientationBaseline.x)/32,-2.5,2.5);
   const py=clamp(ReflectionMotion.delta(tiltY,orientationBaseline.y)/38,-2.5,2.5);
-  applyLight(-34+px*53+py*12,px,py);
+  if(SUN.on){SUN.tiltX=px;SUN.tiltY=py}else applyLight(-34+px*53+py*12,px,py);
 }
 $('recenter-light').onclick=()=>{
   orientationBaseline=null;lightDir=-34;$('light-direction').value=-34;
@@ -1091,7 +1102,72 @@ $('recenter-light').onclick=()=>{
   toast(motionOn?'Reflections centered at the current phone angle.':'Reflections centered.');
 };
 $('reset').onclick=()=>{clearRingPreview();miniAvailability='all';$('mini-availability').value='all';dynamicsAvailability='all';$('dynamics-availability').value='all';t=12;elapsed=0;dist=18.4;tripMaxSpeed=72;peak=.52;blips=0;manual=null;profileGear=null;autoShift=null;manualOutcome=null;gearPendingUntil=0;wasClutch=false;modeEvents=3;gHistory=[];$('blip').disabled=false;$('blip').querySelector('span').textContent='Blip downshift';logs=[{stamp:'12:42',from:4,to:3,target:3810,actual:3790,delta:-20,score:100},{stamp:'11:56',from:3,to:2,target:4220,actual:4055,delta:-165,score:86},{stamp:'10:31',from:4,to:3,target:3560,actual:3595,delta:35,score:99}];setPreset('day');intensity=.45;$('reflection').value=45;lightDir=-34;orientationBaseline=null;applyLight(-34,.25,-.25);lightSettings();compute();render();toast('Demo reset. Instruments ready.');};
-function frame(now){if(!last)last=now;let dt=Math.min((now-last)/1000,.06);last=now;if(running&&!document.hidden){t=(t+dt)%78;elapsed+=dt;dist+=readings.speed*dt/3600;compute()}paintLight(dt);if(now-lastPaint>45){gHistory.push([readings.gx,readings.gy]);if(gHistory.length>45)gHistory.shift();updateGauges();$('progress').value=t;setText('progress-time',timeFormat(t));lastPaint=now}requestAnimationFrame(frame)}
+/* sun-reflection:start (variant) */
+const SUN={on:new URLSearchParams(location.search).get('sun')!=='off',live:false,lat:40,lon:-95,located:false,compass:true,tiltX:0,tiltY:0,az:180,el:45,heading:0,rel:0,last:-1e9};
+// Solar azimuth (degrees clockwise from north) and elevation from UTC time and position. Low-precision almanac formula.
+function sunPosition(date,lat,lon){
+ const rad=Math.PI/180,d=date.getTime()/86400000-10957.5;
+ const L=(280.46+.9856474*d)%360,g=((357.528+.9856003*d)%360)*rad;
+ const lambda=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*rad,eps=(23.439-.0000004*d)*rad;
+ const ra=Math.atan2(Math.cos(eps)*Math.sin(lambda),Math.cos(lambda)),dec=Math.asin(Math.sin(eps)*Math.sin(lambda));
+ const gmst=(18.697374558+24.06570982441908*d)%24,ha=(gmst*15+lon)*rad-ra,phi=lat*rad;
+ const el=Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(ha));
+ const az=Math.atan2(-Math.sin(ha),Math.tan(dec)*Math.cos(phi)-Math.sin(phi)*Math.cos(ha));
+ return {az:(az/rad+360)%360,el:el/rad};
+}
+// Mock heading: the 78-second demo drive is treated as one loop of a circuit, so the car
+// faces every direction once. Heading advances with distance and holds while stopped.
+const routeDistance=(()=>{const a=[0];for(let i=1;i<=780;i++)a.push(a[i-1]+profileAt(i/10)*.1);return a})();
+function routeHeading(time){
+ const i=clamp(time*10,0,780),lo=Math.floor(i),hi=Math.min(780,lo+1),travelled=routeDistance[lo]+(routeDistance[hi]-routeDistance[lo])*(i-lo);
+ return ((70+360*travelled/routeDistance[780]+14*Math.sin(time*.39)*Math.min(1,profileAt(time)/35))%360+360)%360;
+}
+function sunDate(){
+ if(SUN.live)return new Date();
+ const now=new Date();return new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())+(lightHour-SUN.lon/15)*3600000);
+}
+function paintSunReadout(){
+ const rel=SUN.rel,side=Math.abs(rel)<35?'ahead':Math.abs(rel)>145?'behind':rel>0?'to the right':'to the left',place=SUN.located?'your location':'default 40°N 95°W';
+ setText('sun-readout',SUN.el<-5?`Sun below horizon · reflections off · ${place}`:`Sun az ${Math.round(SUN.az)}° el ${Math.round(SUN.el)}° · heading ${Math.round(SUN.heading)}° · sun ${side} · ${place}`);
+}
+function updateSunLight(now){
+ if(!SUN.on)return;
+ if(now-SUN.last>400){
+  SUN.last=now;const p=sunPosition(sunDate(),SUN.lat,SUN.lon);SUN.az=p.az;SUN.el=p.el;
+  root.style.setProperty('--light-color',SUN.el<-2?'190,212,255':SUN.el<12?'255,189,113':'255,245,224');paintSunReadout();
+ }
+ SUN.heading=routeHeading(t);
+ const rad=Math.PI/180,rel=ReflectionMotion.delta(SUN.az,SUN.heading),el=Math.max(SUN.el,0)*rad,tilt=20*rad;SUN.rel=rel;
+ // Car frame: x right, y forward, z up. The screen faces the driver, leaning back by `tilt`.
+ const sx=Math.sin(rel*rad)*Math.cos(el),sy=Math.cos(rel*rad)*Math.cos(el),sz=Math.sin(el);
+ const up=sy*Math.sin(tilt)+sz*Math.cos(tilt),facing=clamp(-sy*Math.cos(tilt)+sz*Math.sin(tilt),0,1);
+ const phi=Math.atan2(sx,Math.max(up,.12))/rad,day=ReflectionMotion.smooth(-5,7,SUN.el);
+ applyLight(-66+phi+SUN.tiltX*16,clamp(Math.sin(phi*rad)*.6+SUN.tiltX*.15,-.7,.7),clamp(.35-Math.sin(el)*.85+SUN.tiltY*.15,-.6,.45));
+ reflectionMotion.setPower(intensity*day*(.5+.5*facing)*(SUN.el<10?.85:1)*1.25);
+ // Review compass: car points up, sun dot sits at its relative bearing, nearer the centre when higher.
+ const r=19*(1-Math.max(SUN.el,0)/90);
+ $('sun-dot').setAttribute('cx',(r*Math.sin(rel*rad)).toFixed(2));$('sun-dot').setAttribute('cy',(-r*Math.cos(rel*rad)).toFixed(2));$('sun-dot').setAttribute('opacity',SUN.el<-5?.15:1);
+ $('sun-north').setAttribute('transform',`rotate(${(-SUN.heading).toFixed(1)})`);
+}
+function setSunMode(on){
+ SUN.on=on;$('sun-mode').checked=on;reflectionMotion.rest=on?-66:-34;reflectionMotion.turnLimit=on?110:70;$('sun-compass').hidden=!(on&&SUN.compass);SUN.last=-1e9;
+ if(!on){applyLight(lightDir,.4,-.3);lightSettings();setText('sun-readout','Off · phone tilt and static preview only')}
+}
+// One light source: each dial's highlight leans slightly by its position across the console.
+function positionGlass(){const w=innerWidth||874;document.querySelectorAll('#instruments .instrument').forEach(el=>{const r=el.getBoundingClientRect();el.style.setProperty('--dial-shift',clamp(((r.left+r.width/2)/w-.5)*2,-1,1).toFixed(3))})}
+/* sun-reflection:end */
+function frame(now){if(!last)last=now;let dt=Math.min((now-last)/1000,.06);last=now;if(running&&!document.hidden){t=(t+dt)%78;elapsed+=dt;dist+=readings.speed*dt/3600;compute()}updateSunLight(now);paintLight(dt);if(now-lastPaint>45){gHistory.push([readings.gx,readings.gy]);if(gHistory.length>45)gHistory.shift();updateGauges();$('progress').value=t;setText('progress-time',timeFormat(t));lastPaint=now}requestAnimationFrame(frame)}
+$('sun-mode').onchange=e=>setSunMode(e.target.checked);
+$('sun-live').onchange=e=>{SUN.live=e.target.checked;SUN.last=-1e9};
+$('sun-compass-toggle').onchange=e=>{SUN.compass=e.target.checked;$('sun-compass').hidden=!(SUN.on&&SUN.compass)};
+$('light-direction').addEventListener('input',()=>setSunMode(false));
+const sunManualTime=()=>{SUN.live=false;$('sun-live').checked=false;SUN.last=-1e9};
+$('light-time').addEventListener('input',sunManualTime);document.querySelectorAll('[data-light]').forEach(b=>b.addEventListener('click',sunManualTime));
+$('sun-locate').onclick=()=>{
+ if(!navigator.geolocation){toast('Location is unavailable in this browser.');return}
+ navigator.geolocation.getCurrentPosition(p=>{SUN.lat=p.coords.latitude;SUN.lon=p.coords.longitude;SUN.located=true;SUN.last=-1e9;$('sun-locate').textContent='Using your location';toast('Sun position now uses your location. It stays in this page.')},()=>toast('Location was not shared. Using the default location.'),{maximumAge:600000,timeout:10000});
+};
+setSunMode(SUN.on);
 $('warning-sample').value=warnSample;$('warning-sample').onchange=e=>{warnSample=e.target.value;compute();updateGauges()};
 if(window.frameElement?.dataset.transitionPreview==='true'){running=false;t=14;}compute();render();syncPlay();lightSettings();requestAnimationFrame(frame);
 })();
