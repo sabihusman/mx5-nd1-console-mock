@@ -6,8 +6,8 @@ const html=fs.readFileSync(new URL('../dist/dashboard.html','file://'+__filename
 const code=html.split('/* shift-ring:start */')[1].split('/* shift-ring:end */')[0];
 const {shiftCueBand:band,shiftRingState:state,shiftSampleRpm:sample}=vm.runInNewContext(code+';({shiftCueBand,shiftRingState,shiftSampleRpm})');
 const eligible={gear:3,clutch:false,pending:false,neutral:false,speed:40,throttle:35,brake:0};
-test('each mode has an exact 500 RPM window with scoped initial tuning',()=>{
- for(const [mode,expected] of [['eco',[2000,2500]],['city',[2750,3250]],['perf',[5800,6300]]]){const b=Array.from(band(mode));assert.deepEqual(b,expected);assert.equal(b[1]-b[0],500)}assert.equal(band('unknown'),null);
+test('each mode has an exact 500 RPM window derived from ND1 gearing and Mazda shift speeds',()=>{
+ for(const [mode,expected] of [['eco',[2000,2500]],['city',[2450,2950]],['perf',[6300,6800]]]){const b=Array.from(band(mode));assert.deepEqual(b,expected);assert.equal(b[1]-b[0],500)}assert.equal(band('unknown'),null);
 });
 test('green is confined to the full 500 RPM window including its endpoints',()=>{
  for(const mode of ['eco','city','perf']){const [lo,hi]=band(mode);for(const rpm of [lo,(lo+hi)/2,hi])assert.equal(state(rpm,mode,eligible).color,'green');assert.equal(state(lo-1,mode,eligible).color,'yellow');assert.equal(state(hi+1,mode,eligible).color,'yellow')}

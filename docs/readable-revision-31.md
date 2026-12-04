@@ -76,6 +76,40 @@ shown only on Driving. This is not the deferred Luce-style compass gauge.
 - The peak resets with the trip. The mock starts from a seeded 0.52 G peak.
 - Not yet built: per-direction peaks in the enlarged view, and a missing-data state.
 
+## 8. Shift windows based on the ND1's gearing
+
+Mazda does not publish "optimal shift windows" by driving style. These windows are
+derived, and still need on-car calibration.
+
+| Mode | Window | Basis |
+|---|---|---|
+| ECO | 2,000-2,500 RPM (unchanged) | Mazda's "cruising" upshift speeds |
+| CITY | 2,450-2,950 RPM (was 2,750-3,250) | Mazda's "normal acceleration" upshift speeds |
+| PERF | 6,300-6,800 RPM (was 5,800-6,300) | Power peak, redline and gear spacing |
+
+Inputs:
+
+- Gear ratios 5.087 / 2.991 / 2.035 / 1.594 / 1.286 / 1.000, final drive 2.866.
+- Club tyre 205/45R17, rolling circumference taken as 1.88-1.94 m.
+- Mazda owner's manual, "Recommendations for Shifting" (manual transmission). Normal
+  acceleration: 14, 24, 33, 38, 48 mph. Cruising: 7, 19, 26, 34, 41 mph. These figures
+  were read from the 2018 MX-5 manual; the 2016 page could not be found online, so
+  confirm them against the printed 2016 manual. The gearbox ratios are the same.
+- Engine: 155 hp at 6,000 RPM, 148 lb-ft at 4,600 RPM, redline about 6,800 RPM.
+
+Results:
+
+- Normal acceleration speeds convert to about 2,400-2,940 RPM across the five upshifts.
+- Cruising speeds convert to about 2,090-2,330 RPM for 2nd through 5th. The 1st-to-2nd
+  cruising point (about 1,400-1,460 RPM) falls below the ECO window.
+- An upshift at 6,800 RPM lands at about 4,000, 4,630, 5,330, 5,490 and 5,290 RPM. In
+  1st and 2nd that is well below the power peak, so the best acceleration comes from
+  shifting at the redline. In 3rd to 5th the landing RPM is nearer the peak, so the
+  optimum is probably a little below redline. No measured ND1 dyno curve was used, so
+  the PERF window is an estimate.
+- The PERF window ends at the redline, so the amber "past window" state cannot occur in
+  PERF. The red redline bars cover that case.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.

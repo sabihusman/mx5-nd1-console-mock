@@ -592,7 +592,8 @@ function updateDrivingAux(){
 }
 
 /* shift-ring:start */
-function shiftCueBand(preference){return {eco:[2000,2500],city:[2750,3250],perf:[5800,6300]}[preference]||null}
+// Windows derived from Mazda's published MX-5 shift speeds and the ND1 six-speed gearing; see docs/readable-revision-31.md section 8.
+function shiftCueBand(preference){return {eco:[2000,2500],city:[2450,2950],perf:[6300,6800]}[preference]||null}
 function shiftRingState(rpm,preference,conditions={}){
  const band=shiftCueBand(preference),valid=typeof rpm==='number'&&Number.isFinite(rpm)&&rpm>=0&&rpm<=9000;
  if(!band||!valid)return {count:0,progress:0,cue:false,late:false,color:'unavailable',status:'unavailable'};
