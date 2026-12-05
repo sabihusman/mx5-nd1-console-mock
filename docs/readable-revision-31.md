@@ -117,6 +117,23 @@ Results:
 - The PERF window ends at the redline, so the amber "past window" state cannot occur in
   PERF. The red redline bars cover that case.
 
+## 9. Revision 32 · Materials
+
+Accepted 5 December 2026. `dist/dashboard.html` now carries these changes on top of
+everything above; revision 31 is frozen as `dist/dashboard-rev31.html` and must not be
+edited.
+
+- Faceplate: visible horizontal brushed grain, a satin sheen across the top and a vignette
+  toward the edges. Light theme has the same treatment in lighter values.
+- Every dial has a contact shadow, so it sits in the faceplate. Warning and drag-target
+  rings replace the shadow while they show.
+- The footer divider is an engraved groove: a dark line with a faint highlight under it.
+- Sun compass: built like the corner buttons (graphite rim, recessed face, orange lower
+  accent). Its separate outline ring is gone, and the ticks, N and sun dot sit slightly
+  further in.
+- The compass shows on all five windows (section 6 said Driving only). On Dynamics the
+  "04 · DYNAMICS" heading text is hidden to make room.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.
