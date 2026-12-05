@@ -1,0 +1,383 @@
+<div class="scope-inline">
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Scope Document — Not Yet Built</div>
+    <h1>Drive School</h1>
+    <p style="margin:8px 0 0;color:#8e8c85;font-size:14px">Coach, renamed and mode-aware — plus the behind-the-scenes trip logger, reports &amp; analytics</p>
+  </div>
+  <div class="meta">2016 Mazda MX-5 ND1 Club · 6MT<br>iOS · OBDLink CX (BLE)<br>Companion to the telemetry handoff spec</div>
+</header>
+
+<div class="callout">
+  <div class="callout-title">Status &amp; how to read this document</div>
+  <p><b>This is a scope, not a build.</b> Nothing here is implemented yet. It scopes two things you asked for: <b>(1)</b> the existing Coach dashboard screen, renamed <b>Drive School</b>, kept visually as it is, but driven by a target mode you pick — Eco, General City, or Performance; and <b>(2)</b> a behind-the-scenes layer that quietly records every trip and generates reports and analytics on demand. That second layer is <b>not</b> a seventh dashboard screen — it lives outside the driving cluster and is only opened when parked.</p>
+  <p>Items marked <span class="badge ok">Existing</span> are already in the fixed v2 mockup / handoff spec and are carried over unchanged. Items marked <span class="badge new">New</span> are proposed in this scope. Items marked <span class="badge warn">Verify</span> depend on hardware behaviour the handoff already flags as unconfirmed on the ND1.</p>
+</div>
+
+<h2>Contents</h2>
+<ol class="toc">
+  <li>What changes, what does not</li>
+  <li>The mode system</li>
+  <li>Mode 1 — Eco Driving</li>
+  <li>Mode 2 — General City Driving</li>
+  <li>Mode 3 — Performance Driving</li>
+  <li>The Drive School screen, element by element</li>
+  <li>Event detection — generalising the rev-match grader</li>
+  <li>Scoring engine</li>
+  <li>Behind the scenes — data pipeline</li>
+  <li>Data collected — signal catalogue</li>
+  <li>Trip lifecycle &amp; trip record</li>
+  <li>Data model &amp; storage budget</li>
+  <li>Reports &amp; analytics (the off-dashboard screen)</li>
+  <li>Privacy, safety &amp; data control</li>
+  <li>Edge cases &amp; data quality</li>
+  <li>Build phases &amp; acceptance criteria</li>
+  <li>Decisions needed from you</li>
+</ol>
+
+<h2>1. What Changes, What Does Not</h2>
+<table>
+<thead><tr><th style="width:34%">Item</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td><b>Name</b> <span class="badge new">New</span></td><td>Tab and screen <code>04 · Coach</code> becomes <code>04 · Drive School</code> everywhere: tab label, screen headings, tip byline (“Coach” → “Drive School”), log heading, and report branding. Internal IDs can stay <code>w4*</code>; only user-visible copy changes.</td></tr>
+<tr><td><b>Dashboard layout</b> <span class="badge ok">Existing</span></td><td>Unchanged. Same left circular score dial, same live CAN banner (clutch 0x050 · brake 0x078 · target / blip), same 5-row event log, same tip line, same four footer stats. One addition only: a three-way mode selector (see §2). No new gauges, no new dashboard screen.</td></tr>
+<tr><td><b>What the score means</b> <span class="badge new">New</span></td><td>Today the dial is a pure rev-match score. Under Drive School the dial shows a <b>mode score</b>: the same dial, needle and 0–100 scale, but the number is a weighted blend of the events the selected mode cares about. The pure rev-match score is preserved as its own stat and in every report — it is never thrown away, and in Performance mode it remains the largest single component.</td></tr>
+<tr><td><b>Recording</b> <span class="badge new">New</span></td><td>Recording runs in <b>every</b> mode and on <b>every</b> screen, not just while Drive School is visible. The other five screens already compute everything needed; the recorder simply stops discarding it at the end of the session. Mode affects only how a trip is <i>scored and coached</i>, never what is <i>recorded</i> — so a trip can be re-scored under a different mode later (see §2.4).</td></tr>
+<tr><td><b>Reports</b> <span class="badge new">New</span></td><td>A separate, non-dashboard area of the app — working name <b>Logbook</b> — reached from the app’s parked/home view, never from the driving cluster’s tab bar. Trip list, trip detail, on-demand reports, trends. Locked while the car is moving (§13).</td></tr>
+<tr><td><b>Hardware &amp; signals</b> <span class="badge ok">Existing</span></td><td>Same OBDLink CX over BLE, same two-tier CAN/OBD split, same exclusions: <b>no oil temperature</b> (no sensor on the 2016 car — intake temp + engine load stand in) and <b>no direct TPMS pressures</b> (indirect ABS system). Drive School adds no new hardware. One optional software addition — phone GPS — is flagged wherever it appears and is off unless you turn it on (§10, §16).</td></tr>
+</tbody>
+</table>
+
+<h2>2. The Mode System</h2>
+<h3>2.1 The selector — the one new control on the dashboard</h3>
+<ul>
+<li><b>Placement:</b> a three-segment pill — <code>ECO</code> · <code>CITY</code> · <code>PERF</code> — in the Drive School log column, directly under the CAN banner and above the log heading. It mirrors the existing clutch pill styling, so it reads as part of the instrument, not a settings menu. On the other five screens the mode is not shown and cannot be changed; Drive School is its home.</li>
+<li><b>One tap, immediate effect:</b> tapping a segment switches the target mode at once — scoring weights, tip selection, footer-stat emphasis and log highlighting change from the next detected event. A one-line confirmation replaces the tip for 3 seconds, e.g. <i>“Drive School — now targeting Eco. Shift early, coast long.”</i></li>
+<li><b>Set before you move:</b> the selector is fully usable while parked. While the car is moving above 5 mph it still works (it is a single tap, same interaction class as the existing Blip button), but the app never asks about mode mid-drive — no prompts, no dialogs, ever.</li>
+<li><b>Persistence:</b> the chosen mode is remembered across trips and restarts. It is a standing target — “this is how I’m driving at the moment” — not a per-trip form to fill in.</li>
+<li><b>Default:</b> <b>General City</b> on first run, because it scores the widest set of everyday behaviours and punishes nothing the other two modes reward. (Your call — §16, decision A.)</li>
+</ul>
+
+<h3>2.2 What a mode actually is</h3>
+<p>A mode is a <b>scoring and coaching profile</b>, nothing more. Concretely, each mode defines five things:</p>
+<ol>
+<li><b>Weights</b> — how much each scored skill counts toward the dial (§8.2). This is the core of the whole feature.</li>
+<li><b>Targets &amp; bands</b> — the numeric ranges scored as “good” for that mode: shift-up RPM, throttle ceiling, idle tolerance, braking gentleness, and so on (§§3–5).</li>
+<li><b>Event emphasis</b> — which detected events get written to the visible 5-row log and which are recorded silently. Eco surfaces coasting and idle events; Performance surfaces blips and braking zones; all events are always recorded either way.</li>
+<li><b>Tip library</b> — the coaching sentences the tip line draws from, in that mode’s voice and priorities.</li>
+<li><b>Footer emphasis</b> — which of the existing footer stats is treated as headline (Eco: Session MPG; City: Harsh Brake / Accel; Performance: Time &gt;4.5k RPM). The four stats themselves do not change.</li>
+</ol>
+<p>A mode is <b>not</b> a driving style the car adopts, not a map or route feature, and not a difficulty level. It never changes what the gauges show on screens 01A–03.</p>
+
+<h3>2.3 Switching modes mid-trip</h3>
+<ul>
+<li>The trip is <b>segmented</b> at the switch: the recorder stamps a mode-change marker with time, odometer and location-off/GPS state, and closes the current segment.</li>
+<li>Each segment is scored under its own mode. The trip’s headline score is the <b>distance-weighted average</b> of its segment scores, and the trip report shows the segments separately — a 20-minute Eco run to the highway and a Performance segment after it never blur into one meaningless number.</li>
+<li>The live dial, after a switch, shows the current segment’s score once at least 3 scored events exist in the new segment; until then it holds the previous segment’s number with the sub-label <code>CALIBRATING</code> (see §8.3, low-sample rule).</li>
+<li>Mode switches are themselves logged and countable in reports (“you switched to Performance in 4 of the last 10 trips, always after the same on-ramp” is the kind of pattern the analytics can surface — §12.3).</li>
+</ul>
+
+<h3>2.4 Re-scoring a trip under another mode</h3>
+<p>Because recording is mode-independent and every scored event keeps its raw measurements (§11), any past trip can be <b>re-scored</b> in the Logbook: open the trip, pick a mode, see the score and event grades that mode would have given. Re-scoring is a view, never an overwrite — the original mode and score stay on the trip record. This answers the natural question — <i>“that felt like a good drive; how would Eco have graded it?”</i> — without needing to drive it twice.</p>
+
+<h2>3. Mode 1 — Eco Driving</h2>
+<p><b>Goal in one line:</b> use the least fuel for the trip — early shifts, long coasts, minimal idling, nothing wasted.</p>
+<table>
+<thead><tr><th style="width:30%">Target</th><th>Band scored as good (initial values, §8.4 calibration applies)</th></tr></thead>
+<tbody>
+<tr><td><b>Upshift points</b></td><td>Shift up at <b>2,000–2,500 rpm</b> in normal running. Each upshift above 3,000 rpm (outside a flagged merge/grade event, §7) loses points in proportion to the overshoot; upshifts above 4,500 rpm score at the floor for that event.</td></tr>
+<tr><td><b>Cruising gear</b></td><td>Be in the highest gear that keeps RPM ≥ ~1,400 without lugging (load &gt;85% at low RPM counts as lugging and is scored down — Eco is not “wrong-gear” driving).</td></tr>
+<tr><td><b>Throttle use</b></td><td>Peak throttle per acceleration event ≤ <b>50%</b>; smooth pedal application (low throttle-rate-of-change). Full-throttle events are counted and reported, not hidden.</td></tr>
+<tr><td><b>Coasting</b></td><td>Rewarded: in-gear coast (throttle 0%, clutch engaged, decelerating gently) and anticipation — lifting off early for a stop instead of braking late. Coast distance and coast share of trip are headline Eco metrics.</td></tr>
+<tr><td><b>Braking</b></td><td>Gentle, early, single-application braking. Harsh braking (longitudinal G beyond the §7 threshold) is the biggest single Eco deduction after high-RPM running.</td></tr>
+<tr><td><b>Idling</b></td><td>Idle episodes over <b>60 seconds</b> with coolant at full temperature are flagged; idle share of trip time is scored against a 5% target. Cold-start warm-up idle (coolant &lt;70 °C) is excluded — that idle is the car’s, not the driver’s.</td></tr>
+<tr><td><b>Speed discipline</b></td><td>Steady cruise scores better than saw-tooth speed at the same average. No absolute speed target is scored — Eco grades smoothness and waste, not slowness.</td></tr>
+<tr><td><b>Rev-matching</b></td><td>Still recorded, still shown in the log when it happens, but a small weight (§8.2) — a perfect blip does not rescue an otherwise wasteful trip, and a sloppy one barely dents a frugal one.</td></tr>
+</tbody>
+</table>
+<p><b>Headline Eco outputs:</b> trip MPG (MAF-derived, as today), estimated fuel used, coast share %, idle share %, “time in the 2,000–2,500 shift window” %, and a per-trip <b>waste list</b> — the 3 costliest events with plain-language reasons (“held 3rd to 4,800 rpm on a flat street — ~1 gear too low for ~20 s”).</p>
+<p><b>Tip voice — economical, never nagging.</b> Examples: <i>“You coasted 18% of that trip — your best yet.”</i> · <i>“Three upshifts went past 3,500 rpm on flat ground. Earlier by a gear is free fuel.”</i> · <i>“2 min 40 s idling warm today. Once you’re rolling, the engine warms faster under light load.”</i> One tip per event class per trip section; the same criticism never repeats back-to-back.</p>
+
+<h2>4. Mode 2 — General City Driving</h2>
+<p><b>Goal in one line:</b> smooth, calm, unhurried everyday driving — the default, and the mode most trips will actually be driven in.</p>
+<table>
+<thead><tr><th style="width:30%">Target</th><th>Band scored as good (initial values)</th></tr></thead>
+<tbody>
+<tr><td><b>Upshift points</b></td><td><b>2,500–3,500 rpm</b> — the engine’s easy middle. No penalty for using revs to merge or climb; the score looks at the pattern across the trip, not single shifts.</td></tr>
+<tr><td><b>Smoothness (headline)</b></td><td>Low jerk: gentle longitudinal-G changes, clean clutch engagements (small RPM flare or dip at engagement), no driveline shunt. This is City’s signature metric and barely exists in the other modes’ top weights.</td></tr>
+<tr><td><b>Braking &amp; acceleration</b></td><td>Harsh brake / harsh accel counts (already in the footer today) become primary. Target: <b>zero</b> harsh events per trip; each one is logged with speed and context, not just counted.</td></tr>
+<tr><td><b>Rev-matching</b></td><td>Moderately weighted — a matched downshift is smoother for passengers and kinder to the clutch, which is exactly City’s point. Graded with the existing grader, unchanged.</td></tr>
+<tr><td><b>Stop-and-go handling</b></td><td>Creep and clutch behaviour in traffic: repeated half-clutch slipping above ~3 s, and launches above 2,500 rpm, are counted. Long lights in neutral with clutch out score well (clutch and back both benefit).</td></tr>
+<tr><td><b>Idling &amp; MPG</b></td><td>Recorded and reported, lightly weighted. City accepts that traffic idles; it scores what the driver controls.</td></tr>
+</tbody>
+</table>
+<p><b>Headline City outputs:</b> smoothness score, harsh events per 10 miles, clean-engagement %, launches and slips counted, plus the standard trip summary. <b>Tip voice — calm and practical:</b> <i>“Four harsh brakes, all in the same school-zone stretch — traffic there bunches up; a longer gap would smooth it out.”</i> · <i>“Clutch engagements were clean all trip. Nothing to fix.”</i> — a no-fault trip is allowed to just be praised.</p>
+
+<h2>5. Mode 3 — Performance Driving</h2>
+<p><b>Goal in one line:</b> technique — rev-matching, braking, gear choice and throttle craft, executed precisely.</p>
+<table>
+<thead><tr><th style="width:30%">Target</th><th>Band scored as good (initial values)</th></tr></thead>
+<tbody>
+<tr><td><b>Rev-matching (headline)</b></td><td>The existing grader at full weight: matched = |blip − target| ≤ 100 rpm after the 350 ms settle, 100 pts at ≤20 rpm off, 95 at exactly 100 off, steeper falloff beyond (§8.1). Split in reports by gear pair (3→2 is historically the hardest — the current tip line already calls this out) and by entry RPM.</td></tr>
+<tr><td><b>Downshift execution</b></td><td>Beyond the blip number: single clean blip vs. double-stab, blip timing within the clutch-in window, brake held steady <i>during</i> the blip (heel-and-toe evidence: brake pressure variance while throttle spikes, from 0x078 + pedal at 100 Hz), and clutch-out smoothness after engagement.</td></tr>
+<tr><td><b>Braking zones</b></td><td>Firm, committed, single-application braking scores <i>well</i> here — the opposite of Eco. Scored on consistency: one hard squeeze to the apex beats three dabs. Peak and mean braking G per zone are recorded. Braking that is both late <i>and</i> ragged still loses points — precision, not violence.</td></tr>
+<tr><td><b>Gear choice &amp; rev use</b></td><td>Being in the responsive gear: time in the 4,500–6,300 rpm working band is reported (the footer already tracks &gt;4.5k %), downshifting <i>before</i> a corner rather than lugging out of it scores well, and short-shifting a corner exit scores down. Upshifts near the top of the band are expected, not penalised.</td></tr>
+<tr><td><b>Throttle craft</b></td><td>Progressive roll-on after apex (throttle trace vs. lateral G unwinding, from CoreMotion), no mid-corner stabs, full throttle used where the car is straight. Cornering G itself is recorded for context but is <b>not</b> scored — see the callout below.</td></tr>
+<tr><td><b>Upshift quality</b></td><td>Fast, clean upshifts: small RPM drop error, minimal driveline shunt, no money-shift risk events. A downshift selected where an upshift was intended (ratio resolves two gears lower under braking) is flagged as a safety event, not a score deduction.</td></tr>
+</tbody>
+</table>
+<div class="callout red">
+  <div class="callout-title">Performance scores technique — never speed</div>
+  <p>Performance mode must never become a reason to drive faster on a public road. By design: <b>top speed, cornering G, acceleration times and any “fastest trip” comparison are recorded for context only and carry zero score weight</b>; nothing in the app ranks trips by pace, and no report celebrates a number that requires breaking a limit to improve. Every element that <i>is</i> scored — blip accuracy, brake consistency, smoothness, gear choice — can be improved at legal speeds, and most of them can be improved at <i>any</i> speed. The mode’s own summary line says so: <i>“Scored on precision, not pace.”</i></p>
+</div>
+<p><b>Headline Performance outputs:</b> rev-match score (overall, by gear pair, by entry-RPM band), heel-and-toe consistency %, braking-zone consistency, time in working band %, clean-upshift %. <b>Tip voice — direct, technical, specific:</b> <i>“3→2 blips averaged 140 rpm short when braking above 0.5 g, 30 rpm short below it — the blip shrinks when the brake pedal is busy. Practise the roll-on at lighter braking first.”</i> That class of tip — conditional, evidence-based — is only possible because the behind-the-scenes layer keeps the context of every event (§9).</p>
+
+<h2>6. The Drive School Screen, Element by Element</h2>
+<p>Same screen, renamed, with mode behaviour mapped onto each existing element. Nothing moves; nothing is added except the selector.</p>
+<table>
+<thead><tr><th style="width:26%">Element (as built today)</th><th>Drive School behaviour</th></tr></thead>
+<tbody>
+<tr><td><b>Tab label</b></td><td><code>04 Coach</code> → <code>04 Drive School</code>. On narrower layouts where tabs truncate, <code>04 School</code> is the approved short form — never “Coach”.</td></tr>
+<tr><td><b>Score dial</b> (left, circular, 0–100, needle + arc)</td><td>Label becomes <code>DRIVE SCORE</code> with the active mode as the dial’s sub-line, e.g. <code>ECO · TRIP 31.2 MPG</code> in place of today’s MPG/shift-count line position — shift count stays, moving into the sub-line rotation. The numeral is the §8 mode score for the current trip segment. In Performance the dial is numerically dominated by rev-match (50% weight), so it will feel familiar; in Eco it will move differently, and the sub-label makes clear why.</td></tr>
+<tr><td><b>Dial sub-label</b> (<code>CAN 0x050 READY</code> / <code>CAPTURING 4→3 BLIP</code>)</td><td>Unchanged during a capture. When idle it shows the mode state instead: <code>ECO · 6 EVENTS SCORED</code>, or <code>CALIBRATING</code> under the low-sample rule (§8.3).</td></tr>
+<tr><td><b>CAN banner</b> (clutch pill · brake bar · target / blip)</td><td>Unchanged in all modes. It is a live instrument, not a coaching surface.</td></tr>
+<tr><td><b>Mode selector</b> <span class="badge new">New</span></td><td>New row directly under the banner: <code>ECO</code> · <code>CITY</code> · <code>PERF</code> segments, active segment filled Giallo exactly like the clutch pill’s “on” state. Height matched to the banner so the log below does not shift when it appears — it is always present.</td></tr>
+<tr><td><b>Log heading</b></td><td><code>Downshift Blip Log · Live CAN Capture</code> becomes mode-aware: Eco → <code>Efficiency Log · Live CAN Capture</code>; City → <code>Smoothness Log · Live CAN Capture</code>; Performance → <code>Downshift Blip Log · Live CAN Capture</code> (unchanged). The right-hand note (<code>±100 RPM = Matched</code>) likewise becomes the mode’s one-line rule: Eco <code>Shift window 2.0–2.5k</code>; City <code>Zero harsh events = target</code>; Performance <code>±100 RPM = Matched</code>.</td></tr>
+<tr><td><b>Log rows</b> (5 visible)</td><td>Same 3-column grid (when · what · verdict pill). Row content follows mode emphasis (§2.2): downshifts in all modes; Eco additionally surfaces upshift-window misses, long idles and coast milestones; City surfaces harsh events and clutch slips. Verdict pills reuse the three existing styles — good / shortfall (Giallo) / over (Rosso) — with mode wording: <code>Matched ±30</code>, <code>Early ✓</code> / <code>Late +900</code> for shift points, <code>Coast 0.4 mi</code>, <code>Harsh brake</code>. The 5 visible rows are a window; every event is in the trip record regardless.</td></tr>
+<tr><td><b>Tip line</b></td><td>Same position, same one-tip-at-a-time rule, now drawn from the active mode’s library and triggered by that mode’s events (§§3–5 give the voice for each). Tips never contradict the mode: Eco never advises holding a gear longer; Performance never advises short-shifting for economy.</td></tr>
+<tr><td><b>Footer stats</b> (Harsh Brake/Accel · Idle % · Time &gt;4.5k · Session MPG)</td><td>All four stay, all four always computed. The active mode’s headline stat (§2.2) is rendered in ink while the other three sit in the muted tone — emphasis only, no data change.</td></tr>
+<tr><td><b>Blip Downshift button</b></td><td>Unchanged in the mockup/simulation context. In the real app this button does not exist (real downshifts come from the driver); noted here so the rename work does not accidentally carry a simulation control into the product spec.</td></tr>
+</tbody>
+</table>
+
+<h2>7. Event Detection — Generalising the Rev-Match Grader</h2>
+<p>Today’s coach is one detector: the handoff’s 4-step downshift state machine (clutch-in on 0x050 → track peak blip RPM at 100 Hz → clutch-out → wait 350 ms for the driveline to settle → infer the new gear from the RPM/speed ratio → grade against target RPM). Drive School keeps that machine <b>exactly as specified</b> and adds sibling detectors built the same way: a trigger, a capture window, a settle, and a grade. All detectors run on the recorder’s stream (§9), on every screen.</p>
+<table>
+<thead><tr><th style="width:20%">Event</th><th style="width:30%">Trigger &amp; capture</th><th style="width:26%">Signals</th><th>Graded on</th></tr></thead>
+<tbody>
+<tr><td><b>Downshift</b> <span class="badge ok">Existing</span></td><td>0x050 0→1 above 5 mph; capture to 350 ms after 0x050 1→0; new gear &lt; start gear</td><td>0x050, 0x202 RPM/pedal, 0x078 brake</td><td>Blip error vs. target RPM; brake steadiness during blip; engagement smoothness</td></tr>
+<tr><td><b>Upshift</b> <span class="badge new">New</span></td><td>Same clutch cycle; new gear &gt; start gear</td><td>0x050, 0x202, gear inference</td><td>RPM at clutch-in (the shift point); engagement flare/dip; shift duration</td></tr>
+<tr><td><b>Launch</b> <span class="badge new">New</span></td><td>Speed 0 → moving, gear 1, clutch cycle</td><td>0x202 RPM/pedal, 0x050, speed</td><td>Launch RPM; clutch slip duration; stall / near-stall (RPM &lt;600 under load)</td></tr>
+<tr><td><b>Harsh brake</b> <span class="badge ok">Existing</span> (counted today)</td><td>Longitudinal deceleration beyond −0.45 g sustained 0.5 s</td><td>CoreMotion 60 Hz + speed derivative cross-check</td><td>Peak decel; speed at onset; now stored as a full event, not just a counter</td></tr>
+<tr><td><b>Harsh accel</b> <span class="badge ok">Existing</span> (counted today)</td><td>Longitudinal accel beyond +0.40 g sustained 0.5 s, or throttle step 0→&gt;80% in &lt;0.3 s</td><td>CoreMotion, 0x202 pedal</td><td>Peak accel; pedal step size</td></tr>
+<tr><td><b>Braking zone</b> <span class="badge new">New</span></td><td>Brake pressure above threshold continuously ≥1 s while decelerating</td><td>0x078 at 50 Hz, speed</td><td>Applications per zone (1 = best in Performance); pressure consistency; peak/mean pressure</td></tr>
+<tr><td><b>Coast episode</b> <span class="badge new">New</span></td><td>Throttle 0%, clutch engaged, speed &gt;10 mph, ≥3 s</td><td>0x202 pedal, 0x050, speed</td><td>Duration &amp; distance; whether it ends in a gentle stop (anticipation) or a harsh brake (misjudged)</td></tr>
+<tr><td><b>Idle episode</b> <span class="badge new">New</span></td><td>Speed 0, engine running, ≥10 s (episodes join across short crawls &lt;5 mph in traffic)</td><td>Speed, coolant (warm/cold split at 70 °C)</td><td>Duration; warm-idle total per trip</td></tr>
+<tr><td><b>Corner</b> <span class="badge new">New</span></td><td>|Lateral G| above 0.25 g sustained ≥1.5 s</td><td>CoreMotion 60 Hz, speed, pedal</td><td>Context only in Eco/City; in Performance: throttle roll-on profile on exit. Peak G recorded, never scored</td></tr>
+<tr><td><b>Merge / grade exemption</b> <span class="badge new">New</span></td><td>Full or near-full throttle ≥3 s, or sustained high load on a rising speed trace</td><td>0x202 pedal/load, speed</td><td>Not scored — it <i>exempts</i> the concurrent upshift from Eco/City shift-window penalties. Using revs to merge safely is never punished</td></tr>
+<tr><td><b>Safety flag</b> <span class="badge new">New</span></td><td>Gear resolves ≥2 lower than expected under power, RPM flare &gt;6,800, or repeated stalls</td><td>Gear inference, 0x202</td><td>Not scored. Surfaced once, plainly, in the trip report (“possible mis-shift at 14:22 — check the log”) and nowhere on the live screen</td></tr>
+</tbody>
+</table>
+<p class="small">All thresholds above are <b>initial tuning values</b> for the first on-car calibration (§15), not claims about the car. Detector quality depends on two handoff caveats: the clutch switch (0x050) and brake pressure (0x078) are confirmed on ND2 and must be verified on this ND1; if either is absent, the fallbacks in §14 apply and the affected events are marked low-confidence rather than silently mis-graded.</p>
+
+<h2>8. Scoring Engine</h2>
+<h3>8.1 The rev-match grade (unchanged, as fixed in v2)</h3>
+<pre>targetRPM = (speedAtClutchRelease / gearTopSpeed[newGear]) × 6800
+delta     = peakBlipRPM − targetRPM          // graded after the 350 ms settle
+
+|delta| ≤ 100 rpm  → matched: 100 pts at ≤20 rpm off, falling to 95 at exactly 100 off
+|delta| &gt; 100 rpm  → 95 minus a steeper falloff, floored at 45 pts
+verdicts           → Matched (|delta| ≤ 100) · Short (delta &lt; −100) · Over (delta &gt; +100)</pre>
+<p>Gear top speeds are the handoff constants — 37 / 63 / 87 / 121 / 145 / 168 mph for 1st–6th at 6,800 rpm. The gear readout blanks while the clutch is in, because the ratio that infers gear is broken in that window; the target marker stays visible. Every other skill below is graded 0–100 per event on the same principle: a defined good band, full marks inside it, proportional falloff outside it, and a floor so one bad event can never poison a trip.</p>
+
+<h3>8.2 Mode weights — how the dial number is built</h3>
+<p>The trip (or segment) score is the weighted mean of its skill scores. Each skill score is itself the mean of its graded events, weighted by event significance (a braking zone at 50 mph counts more than one at 15 mph; a downshift counts more than a launch).</p>
+<table>
+<thead><tr><th>Skill</th><th>Eco</th><th>City</th><th>Performance</th></tr></thead>
+<tbody>
+<tr><td>Rev-match quality (downshifts)</td><td>10%</td><td>20%</td><td><b>50%</b></td></tr>
+<tr><td>Shift-point discipline (upshifts vs. mode window)</td><td><b>30%</b></td><td>15%</td><td>10%</td></tr>
+<tr><td>Smoothness (jerk, engagement quality, pedal steps)</td><td>15%</td><td><b>35%</b></td><td>15%</td></tr>
+<tr><td>Braking behaviour (mode-specific: gentle vs. consistent)</td><td>15%</td><td>20%</td><td>15%</td></tr>
+<tr><td>Economy behaviours (coast share, warm idle, throttle ceiling)</td><td><b>30%</b></td><td>10%</td><td>—</td></tr>
+<tr><td>Throttle &amp; gear craft (roll-on, working-band gear choice)</td><td>—</td><td>—</td><td>10%</td></tr>
+<tr><td><b>Total</b></td><td><b>100%</b></td><td><b>100%</b></td><td><b>100%</b></td></tr>
+</tbody>
+</table>
+<p class="small">Weights are a starting proposal for your approval (§16, decision B), stored as configuration — not hard-coded — so they can be tuned after real trips without an app update to the scoring logic. A skill with <b>no events</b> in a trip (e.g. no downshifts on a highway Eco run) is dropped and the remaining weights re-normalised; a trip is never punished for an event that never happened.</p>
+
+<h3>8.3 Aggregation rules — keeping the number honest</h3>
+<ul>
+<li><b>Low-sample rule:</b> a skill needs ≥3 graded events before it enters the dial. Below that, the dial holds its last valid value with sub-label <code>CALIBRATING</code>, and reports show the skill as <i>“not enough data”</i> rather than a number built on one shift.</li>
+<li><b>Live dial:</b> recomputed on every graded event, from trip start (per current segment, §2.3). It is a running trip score, not a lifetime score.</li>
+<li><b>Grade bands</b> (display wording, all modes): 90–100 <i>Excellent</i> · 80–89 <i>Strong</i> · 70–79 <i>Developing</i> · 60–69 <i>Rough edges</i> · below 60 <i>Off day</i>. Bands describe the trip, never the driver.</li>
+<li><b>No cross-mode leaderboard:</b> an 88 in Eco and an 88 in Performance are different achievements. Reports never average modes together, and trends are always drawn within one mode.</li>
+<li><b>Personal baseline:</b> the first 10 recorded trips in a mode are a calibration period — scored and shown, but trend lines and “your best/worst” callouts only start after it. You are only ever compared with your own past driving in the same mode.</li>
+<li><b>MPG honesty:</b> trip MPG is MAF-derived, as in the current mockup. Reports label it <i>estimated</i> and, if you log fuel fills (§12.2), show the pump-calculated figure beside it once available — the estimate never silently poses as a measurement.</li>
+</ul>
+
+<h3>8.4 Calibration</h3>
+<p>Every numeric band in §§3–5 and §7 ships as an initial value and is expected to move after the §15 on-car sessions. Bands live in one configuration table with the weights, each entry carrying the date it was last tuned and why — so a report generated next year can state which rulebook graded it.</p>
+
+<h2>9. Behind the Scenes — Data Pipeline</h2>
+<p>The recorder is a background service in the app, independent of which screen is showing. It starts when the OBDLink CX connects and stops when the trip ends (§11) — including when the phone is in a mount showing 01A the whole drive and Drive School is never opened.</p>
+<div class="flow">
+  <div class="step"><b>1 · Capture</b>OBDLink CX over BLE; SwiftOBD2; two tiers per the handoff — CAN frames for the fast channels, Mode 01 polling for the slow ones</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>2 · Ring buffer</b>Full-rate samples held in a rolling ~10-minute memory buffer. Blip capture needs 100 Hz; storage does not</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>3 · Detectors</b>§7 state machines read the buffer, open capture windows on triggers, grade on close, emit event records with full context</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>4 · Trip recorder</b>Events + a downsampled 10 Hz trip trace + 1 Hz slow channels written to the on-device trip store as the drive happens (crash-safe, append-only)</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>5 · Analytics</b>On trip end: segment scores, trip summary, baseline updates. On demand: reports assembled from stored trips (§12)</div>
+</div>
+<ul>
+<li><b>Why a ring buffer:</b> 100 Hz capture exists so a ~0.8 s blip is measured, not guessed at. Once an event is graded, its window is summarised into the event record; the trip trace keeps 10 Hz, which is plenty to reconstruct speed/RPM/gear profiles for reports. This keeps a full trip to a few megabytes instead of hundreds (§11.2).</li>
+<li><b>Event windows are kept:</b> for scored events only, the full-rate window (clutch-in to settle-complete, typically 1–2 s) is stored with the event, so a grade can always be re-derived and a re-score under another mode (§2.4) uses real data, not summaries of summaries.</li>
+<li><b>Failure isolation:</b> if a detector or the analytics step fails, recording continues — a trip with raw trace but no scores is recoverable later; a trip lost to a scoring crash is not. Scoring is always re-runnable from stored data.</li>
+<li><b>Battery &amp; thermal:</b> BLE + 100 Hz processing is the app’s main cost. The recorder drops to slow-tier-only polling when the phone reports low battery (&lt;20%) and marks affected events low-confidence; it never competes with the live gauges for the connection — display traffic has priority.</li>
+</ul>
+
+<h2>10. Data Collected — Signal Catalogue</h2>
+<table>
+<thead><tr><th style="width:22%">Signal</th><th style="width:24%">Source (per handoff)</th><th style="width:10%">Rate</th><th>Stored as</th></tr></thead>
+<tbody>
+<tr><td>Engine RPM, road speed, accelerator pedal %</td><td>HS-CAN <code>0x202</code> (fallback PIDs <code>01 0C / 0D / 11</code>)</td><td>100 Hz</td><td>Trip trace at 10 Hz; full rate inside event windows</td></tr>
+<tr><td>Clutch pedal switch</td><td>HS-CAN <code>0x050</code> <span class="badge warn">Verify on ND1</span></td><td>10 Hz</td><td>Transitions only, timestamped — the backbone of every shift event</td></tr>
+<tr><td>Brake pressure</td><td>HS-CAN <code>0x078</code> <span class="badge warn">Verify on ND1</span></td><td>50 Hz</td><td>Trip trace at 10 Hz; event windows for braking &amp; blips</td></tr>
+<tr><td>Gear (1–6)</td><td>Inferred from RPM/speed ratio + CAN <code>0x165</code></td><td>Derived</td><td>Gear per trace sample; blank during clutch-in; confidence flag when ratio is ambiguous (wheelspin, clutch slip)</td></tr>
+<tr><td>Coolant temp · Intake air temp · Engine load</td><td><code>0x420</code> / <code>0x4FA</code> · PIDs <code>01 05 / 0F / 04</code></td><td>5 Hz</td><td>1 Hz in trace (temps move slowly); min/max/mean per trip</td></tr>
+<tr><td>MAF · Timing advance · Fuel trims (ST/LT)</td><td>PIDs <code>01 10 / 0E / 06 / 07</code></td><td>5 Hz</td><td>MAF feeds MPG at 1 Hz; timing/trims trip-level means + ranges — context for reports, not scored</td></tr>
+<tr><td>Fuel level · Battery voltage</td><td>CAN <code>0x43F</code> / PIDs <code>01 2F / 42</code></td><td>1 Hz</td><td>Start/end per trip + trace; fuel delta cross-checks MAF fuel estimate</td></tr>
+<tr><td>Lateral / longitudinal G</td><td>iOS CoreMotion</td><td>60 Hz</td><td>10 Hz in trace; peaks per event; per-trip peak G (context only, §5)</td></tr>
+<tr><td>DTC status</td><td>OBD Mode 03 read at trip start &amp; end</td><td>Per trip</td><td>Codes present at start/end. (In the mockup this is fixed text; in the app it is a real read, and any new code is a trip-report headline, never a live-screen alarm)</td></tr>
+<tr><td>Distance / odometer</td><td>Integrated from road speed</td><td>Derived</td><td>Per-trip distance; cumulative app odometer. No dependence on the car’s odometer read</td></tr>
+<tr><td>Location / route</td><td>Phone GPS <span class="badge new">New · optional · off by default</span></td><td>1 Hz if on</td><td>Only if you enable it (§16, decision C). With GPS off, trips have distance, duration and profiles — but no map, no place names, and analytics avoid any claim that needs a location</td></tr>
+<tr><td>Clock time</td><td>Phone clock</td><td>—</td><td>Trip start/end, event timestamps (the log’s <code>14:02</code>-style stamps become real)</td></tr>
+</tbody>
+</table>
+<p><b>Not collected, by design:</b> audio, video, contacts, anything from other apps, passenger data, and — per the handoff — oil temperature and tyre pressures, because the 2016 car cannot provide them. No estimated substitute is ever presented as either.</p>
+
+<h2>11. Trip Lifecycle &amp; Trip Record</h2>
+<h3>11.1 When a trip starts and ends</h3>
+<ol>
+<li><b>Arm:</b> OBDLink CX connects (or the app is opened with the adapter already connected). Slow-tier read: DTCs, fuel, battery, coolant — the trip’s “before” snapshot.</li>
+<li><b>Start:</b> first sustained movement — speed above 5 mph for 3 s. Everything from engine-on is buffered, so a launch from the driveway is not clipped. If the engine runs 10 minutes with no movement, the buffer is discarded and no trip is created (a warm-up is not a trip).</li>
+<li><b>Run:</b> recorder writes trace + events continuously. Ignition-off is invisible to OBD on many adapters, so the end rule is behavioural, not electrical:</li>
+<li><b>End:</b> speed 0 for <b>5 continuous minutes</b>, <i>or</i> BLE disconnect lasting &gt;2 minutes, <i>or</i> you tap <b>End trip</b> in the parked view. On end: final slow-tier snapshot, segment &amp; trip scores computed, summary stored, trip appears in the Logbook.</li>
+<li><b>Merge rule:</b> a new start within <b>5 minutes</b> of an end, with fuel level consistent, is merged into the previous trip as a stop (fuel stops, errands) — the stop is recorded as a trip segment boundary, so idle/stop time never pollutes driving scores. You can split or merge trips manually in the Logbook; the original boundaries are kept in the record history.</li>
+<li><b>Manual override:</b> a <b>Record</b> control in the parked view starts/stops a trip explicitly for edge cases (e.g. adapter left unplugged for the first miles — that trip is marked <i>partial</i> and excluded from trend lines, included in the trip list).</li>
+</ol>
+
+<h3>11.2 What one trip record contains</h3>
+<table>
+<thead><tr><th style="width:28%">Part</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td><b>Header</b></td><td>ID; start/end time; duration; distance; mode segments (mode, start, end, distance each); app &amp; scoring-config versions; partial / low-confidence flags; merged-stop list</td></tr>
+<tr><td><b>Summary</b></td><td>Mode score(s) + grade band; rev-match score; MPG (estimated) + fuel used (estimated, with fuel-level delta cross-check); warm idle time; coast distance; harsh counts; time-in-band figures; top speed &amp; peak G labelled <i>context only</i></td></tr>
+<tr><td><b>Events</b></td><td>Every §7 event: type, timestamp, odometer, duration, raw measurements, per-skill grades, verdict, confidence, and the full-rate capture window for scored events</td></tr>
+<tr><td><b>Trace</b></td><td>10 Hz: speed, RPM, gear, throttle, brake, lat/long G. 1 Hz: coolant, intake, load, MAF, fuel, battery. (GPS track appended only if enabled)</td></tr>
+<tr><td><b>Car snapshot</b></td><td>Start/end DTCs, fuel, battery, coolant; any DTC change during the trip</td></tr>
+<tr><td><b>Annotations</b></td><td>Your optional note on the trip (one line, added when parked); manual split/merge history; fuel-fill links (§12.2)</td></tr>
+</tbody>
+</table>
+<p><b>Storage budget (estimate, to be validated in Phase 1):</b> a 1-hour trip at the rates above is roughly <b>2–5 MB</b> including event windows — about 0.5–1.2 GB for 200 driving hours. Raw full-rate data outside event windows is never stored. Retention defaults are in §13.</p>
+
+<h2>12. Reports &amp; Analytics — the Off-Dashboard Screen</h2>
+<h3>12.1 Where it lives</h3>
+<ul>
+<li>A separate area — <b>Logbook</b> — opened from the app’s home/parked view (the view shown before a trip arms). It is <b>not</b> window 07 of the cluster, not in the tab bar, not swipeable-to from 04 Drive School.</li>
+<li><b>Moving lockout:</b> above 5 mph the Logbook shows only a single line — <i>“Reports are for when you’re parked.”</i> — and the cluster. No charts, no lists, nothing to read in motion (§13).</li>
+<li>Three levels: <b>Trips</b> (list, newest first, each row: date, distance, duration, mode chip, score, MPG) → <b>Trip detail</b> → <b>Reports</b> (generated on demand across any set of trips).</li>
+</ul>
+<h3>12.2 Trip detail — the single-trip report</h3>
+<ul>
+<li><b>Header verdict:</b> mode, score, grade band, and one sentence the analytics writes from the data — the trip’s single most notable fact, good or bad (“Cleanest rev-matching yet on 3→2; fuel use was the weak spot”).</li>
+<li><b>Score breakdown:</b> each §8.2 skill with its score, event count, and the events that pulled it most in either direction — every number tappable down to the actual event and its capture window graph (RPM/speed/brake traces for that shift).</li>
+<li><b>Profiles:</b> full-trip speed/RPM/gear chart with event markers; tap a marker, see the event. Map in place of the chart <i>only</i> if GPS was on for that trip.</li>
+<li><b>Waste / work-on list:</b> the 3 highest-value improvements for that trip, in that mode’s terms, each quantified (“…worth roughly 4 score points” / “…roughly 0.2 L on this trip” — estimates labelled as estimates).</li>
+<li><b>Re-score control:</b> the §2.4 mode switcher for this trip.</li>
+<li><b>Fuel fill logging (optional):</b> if you add a fill (date, odometer-by-app, litres/gallons, cost), trips between fills get a pump-calculated MPG beside the MAF estimate, and the estimate’s error is tracked and shown — the app states how much to trust its own MPG.</li>
+</ul>
+
+<h3>12.3 On-demand reports — generated when you ask, from stored trips</h3>
+<p>Reports are assembled on the phone from the trip store at the moment you request one — nothing is pre-computed into a feed, and nothing arrives unasked. Pick a report type, a period (or custom range), and a mode (reports are always single-mode, §8.3); generation target is under ~3 seconds for a year of trips.</p>
+<table>
+<thead><tr><th style="width:22%">Report</th><th>What it answers &amp; contains</th></tr></thead>
+<tbody>
+<tr><td><b>Period report</b> (week / month / custom)</td><td>Trips, distance, time; mode score trend across the period’s trips; skill-by-skill movement vs. the previous equal period; MPG trend; harsh-event rate per 10 miles; best trip and roughest trip, each with its reason. The default report, and the only one offered as a scheduled summary (§16, decision D).</td></tr>
+<tr><td><b>Skill report</b></td><td>One skill in depth. For rev-matching: score over time, split by gear pair, by entry-RPM band, and by braking load (the §5 conditional view); error distribution (short vs. over, and by how much); the three most common error patterns, stated as patterns, with example events linked. Equivalent depth for shift points (Eco/City) and smoothness (City).</td></tr>
+<tr><td><b>Economy report</b> (Eco-led, any mode)</td><td>MPG by trip with estimate-vs-pump error; fuel used &amp; cost if fills are logged; coast share and warm-idle trends; the recurring waste patterns ranked by estimated fuel impact across the period — e.g. “late upshifts on the weekday morning trips are your largest single fuel cost.”</td></tr>
+<tr><td><b>Trip-pattern report</b></td><td>When and how the car is used: trips by time of day and length, short-trip share (under 3 miles — hard on engines and MPG, shown factually), mode-switch patterns, stop-heavy vs. flowing trip mix. With GPS off this uses time/distance only; with GPS on it can name recurring routes.</td></tr>
+<tr><td><b>Car report</b></td><td>The car, not the driver: coolant warm-up behaviour over time, battery voltage trend at start (a weakening battery shows here weeks early), fuel-trim drift, DTC history with first-seen dates. Explicitly not a diagnostic tool — it shows trends and says “worth a mechanic’s look” only for DTC changes and out-of-range battery starts.</td></tr>
+<tr><td><b>Progress report</b></td><td>The long view, per mode: calibration-period baseline vs. now for each skill, with the honest caveats — sample sizes shown, low-data skills excluded, no claim made on fewer than 10 scored trips in the mode.</td></tr>
+</tbody>
+</table>
+<ul>
+<li><b>Every figure is traceable:</b> any number in any report can be tapped through to the trips, and from there the events, that produced it. An aggregate that cannot be drilled into does not ship.</li>
+<li><b>Export:</b> any report exports as a self-contained HTML or PDF file via the iOS share sheet (same document style as this scope), and trip data exports as CSV (summary) or JSON (full record) — your data leaves whenever you say so, in formats that do not need this app to read.</li>
+<li><b>Language rule:</b> reports describe trips and behaviours, never judge the driver (“the Tuesday trips idle 3× longer than your others”, not “you idle too much”), and never use the word “fail” about a drive.</li>
+</ul>
+
+<h3>12.4 Analytics rules (apply to every report)</h3>
+<ol>
+<li>Single-mode only; segments keep their own mode (§2.3).</li>
+<li>Minimum samples enforced before any trend, average or “best/worst” is stated (§8.3).</li>
+<li>Estimates labelled as estimates (MPG, fuel cost of a behaviour, score value of a fix).</li>
+<li>Partial and low-confidence trips (§14) are listed but excluded from trends, and the exclusion is stated on the report.</li>
+<li>No pace rankings, no top-speed or peak-G leaderboards, in any report, in any mode (§5).</li>
+</ol>
+
+<h2>13. Privacy, Safety &amp; Data Control</h2>
+<ul>
+<li><b>On-device by default:</b> trip data lives in the app’s local store on your phone. This scope includes <b>no account, no cloud sync and no server</b>. If sync is ever wanted later, it is a separate decision with its own scope (§16, decision E) — nothing in Phases 1–3 depends on it.</li>
+<li><b>Location is opt-in</b>, off by default, with a separate, plainer second opt-in for storing a route map vs. just distance-derived context. Trips recorded with GPS off are never retroactively locatable.</li>
+<li><b>Your controls, in Settings:</b> pause recording entirely (the cluster still works as gauges); delete a single trip; delete all trips; export everything; set retention.</li>
+<li><b>Retention defaults (proposal):</b> full trip records (trace + events) kept <b>12 months</b>, then automatically reduced to summaries + events (trace dropped) unless you pin the trip; summaries kept indefinitely. Raw event capture windows are kept as long as their trip’s full record. (§16, decision F.)</li>
+<li><b>Driving safety:</b> the Logbook lockout above 5 mph (§12.1); Drive School itself requires no reading beyond its dial and one tip line, same as today’s Coach; no report, summary or “trip complete” notification is ever pushed while a new trip is running.</li>
+<li><b>Post-trip notification (optional, off by default):</b> a single silent-badge or one-line notification — <i>“Trip logged · City 84 · 28.6 MPG”</i> — delivered only after the trip-end rule fires. No streaks, no badges, no “you haven’t driven this week” nudges, in any mode, ever. Drive School is a logbook, not a game.</li>
+</ul>
+
+<h2>14. Edge Cases &amp; Data Quality</h2>
+<table>
+<thead><tr><th style="width:30%">Case</th><th>Handling</th></tr></thead>
+<tbody>
+<tr><td><b>Clutch switch (0x050) not present on this ND1</b> <span class="badge warn">Verify</span></td><td>Fallback: detect clutch-in from the RPM/speed ratio breaking (RPM deviates from ratio-predicted value while speed is steady). Blip grading still works — peak RPM and settle are observable — but events are marked <i>medium confidence</i> and Phase 0 (§15) must confirm which path this car takes before anything else is built on it.</td></tr>
+<tr><td><b>Brake pressure (0x078) absent</b></td><td>Fallback: longitudinal G + brake-light proxy from deceleration. Heel-and-toe and braking-zone consistency degrade to G-based grades, marked low-confidence; Eco/City braking scores are barely affected.</td></tr>
+<tr><td><b>BLE disconnect mid-trip</b></td><td>Gap is recorded in the trace as a gap (never interpolated or invented). Reconnect within 2 minutes resumes the same trip; longer closes it and a new trip may start — the pair is offered as a one-tap merge in the Logbook.</td></tr>
+<tr><td><b>App killed / phone reboot mid-trip</b></td><td>Append-only writing means the trip survives to the last flushed second. On relaunch the trip is closed as <i>partial</i> at the last sample.</td></tr>
+<tr><td><b>Wheelspin, clutch slip, missed ratio</b></td><td>Gear inference carries a confidence flag; samples where the ratio matches no gear are gear-blank in the trace (same rule as clutch-in blanking) and shift events spanning them are not graded.</td></tr>
+<tr><td><b>Someone else drives the car</b></td><td>A trip can be marked <i>Not me</i> in the Logbook — excluded from all scores, trends and baselines, kept in the trip list and Car report. There is no driver identification or profiling; the mark is manual and that is deliberate.</td></tr>
+<tr><td><b>Towing, dyno, track use</b></td><td>Speed/G traces that cannot be normal road driving (sustained zero-speed high RPM, G profiles inconsistent with motion) are flagged for one-tap exclusion rather than scored into nonsense.</td></tr>
+<tr><td><b>Clock / timezone changes, travel</b></td><td>Events store monotonic elapsed time alongside wall-clock; reports group by local date at trip start. Travel never splits or merges trips by itself.</td></tr>
+<tr><td><b>Very short trips</b> (&lt;0.5 mi or &lt;3 min)</td><td>Logged and listed (short-trip share is a real Economy/Car-report metric) but excluded from mode-score trends — three minutes of driving is not a gradeable sample (§8.3).</td></tr>
+</tbody>
+</table>
+
+<h2>15. Build Phases &amp; Acceptance Criteria</h2>
+<table>
+<thead><tr><th style="width:20%">Phase</th><th style="width:44%">Scope</th><th>Done when</th></tr></thead>
+<tbody>
+<tr><td><b>Phase 0 — Verify the car</b></td><td>On-car session confirming 0x050 clutch and 0x078 brake on this 2016 ND1, gear-inference accuracy against observed shifts, and real sample rates from the OBDLink CX</td><td>A short written verdict per signal: present / fallback needed. Every later phase depends on this; nothing is graded on an unverified signal</td></tr>
+<tr><td><b>Phase 1 — Rename + recorder</b></td><td>Coach → Drive School (copy only); recorder service, trip lifecycle, trip store, trace + existing downshift events; Logbook trip list + basic trip detail (summary + profiles). No new modes yet — everything scores as today’s rev-match plus recorded context</td><td>A real drive produces a stored trip that survives app restart; trip detail figures hand-check against the drive; storage per trip measured against the §11.2 estimate</td></tr>
+<tr><td><b>Phase 2 — Modes</b></td><td>Mode selector; Eco / City / Performance profiles (weights, bands, tips); remaining §7 detectors; segment scoring and mid-trip switching; footer emphasis</td><td>The same recorded trip re-scores differently — and explainably — under each mode; the existing 78-second simulated drive replays through the pipeline and produces the expected events and scores in all three modes</td></tr>
+<tr><td><b>Phase 3 — Reports</b></td><td>On-demand report generator (§12.3), drill-through to events, export (HTML/PDF/CSV/JSON), fuel-fill logging, re-score view</td><td>Every figure in a generated report drills to its source events; a month of Phase 1–2 trips generates each report type in under ~3 s</td></tr>
+<tr><td><b>Phase 4 — Tune</b></td><td>Calibration pass on bands/thresholds from accumulated real trips; baseline period completes; optional post-trip notification if approved</td><td>Tuning changes recorded in the config history (§8.4); before/after score impact on the same stored trips is shown to you before any new band goes live</td></tr>
+</tbody>
+</table>
+<p><b>Testing throughout:</b> the mockup’s 78-second simulated drive is the regression fixture — it already contains matched, short and over blips with known deltas (+20 / −25 / −35 / −165 / +235 rpm class events), so the full pipeline can be tested on a bench with expected outputs, before any on-car testing. Detector changes must keep the fixture’s expected grades, or the change is called out explicitly.</p>
+
+<h2>16. Decisions Needed From You</h2>
+<table>
+<thead><tr><th style="width:6%">#</th><th style="width:36%">Decision</th><th>Options &amp; recommendation</th></tr></thead>
+<tbody>
+<tr><td><b>A</b></td><td>Default mode on first run</td><td><b>A1</b> General City (recommended — broadest, most forgiving) · <b>A2</b> Eco · <b>A3</b> Performance</td></tr>
+<tr><td><b>B</b></td><td>Scoring weights (§8.2)</td><td><b>B1</b> As tabled (recommended starting point) · <b>B2</b> Rev-match heavier everywhere — Drive School stays closer to today’s Coach · <b>B3</b> You set the numbers per mode</td></tr>
+<tr><td><b>C</b></td><td>GPS / location</td><td><b>C1</b> Off entirely — no location code in v1 (simplest, most private) · <b>C2</b> Opt-in, off by default (as scoped) · <b>C3</b> On by default with in-app toggle (not recommended)</td></tr>
+<tr><td><b>D</b></td><td>Scheduled summary</td><td><b>D1</b> None — reports only when you ask (as scoped; recommended) · <b>D2</b> Optional weekly period report, generated on-device for you to open</td></tr>
+<tr><td><b>E</b></td><td>Cloud sync / backup</td><td><b>E1</b> Not in this scope — local only, export is the backup (recommended) · <b>E2</b> Scope iCloud backup of trip summaries as a later phase</td></tr>
+<tr><td><b>F</b></td><td>Retention</td><td><b>F1</b> 12 months full, summaries forever (as scoped) · <b>F2</b> Keep everything indefinitely · <b>F3</b> 6 months full, summaries forever</td></tr>
+<tr><td><b>G</b></td><td>Post-trip notification</td><td><b>G1</b> Off, never offered · <b>G2</b> Off by default, available in Settings (as scoped)</td></tr>
+</tbody>
+</table>
+<p class="small">Nothing in Phase 0 or the Phase 1 rename waits on these — they gate Phase 2 (A, B), the recorder’s GPS module (C), and Phase 3–4 details (D–G).</p>
+
+<div class="callout">
+  <div class="callout-title">In one paragraph</div>
+  <p>Drive School is today’s Coach screen with a memory and a purpose you choose. You pick Eco, City or Performance; the screen you already like scores and coaches against that target, live. Underneath, the app quietly keeps every trip — signals, events, grades and context — on the phone. When you’re parked and curious, the Logbook turns that history into trip reports, skill reports and trend analytics on demand, every figure traceable to the drive that produced it. Nothing new appears on the dashboard, nothing is scored on pace, and nothing leaves the phone unless you export it.</p>
+</div>
+
+</div>
+</div>
