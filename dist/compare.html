@@ -13,6 +13,7 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
 <div class="toolbar">
  <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="materials" aria-pressed="true">Materials variant</button><button data-design="current" aria-pressed="false">Current · rev 31</button><button data-design="previous" aria-pressed="false">Previous · rev 30</button></div>
  <div class="group" role="group" aria-label="Window"><span>WINDOW</span><button data-page="drive" aria-pressed="true">Driving</button><button data-page="engine" aria-pressed="false">Engine</button><button data-page="session" aria-pressed="false">Session</button><button data-page="dynamics" aria-pressed="false">Dynamics</button><button data-page="school" aria-pressed="false">School</button></div>
+ <div class="group" role="group" aria-label="Theme"><span>THEME</span><button data-theme="dark" aria-pressed="true">Dark</button><button data-theme="light" aria-pressed="false">Light</button></div>
  <div class="group" role="group" aria-label="Warning sample"><span>WARNING</span><button data-warn="none" aria-pressed="true">None</button><button data-warn="coolant" aria-pressed="false">Coolant</button><button data-warn="voltage" aria-pressed="false">Voltage</button></div>
 </div>
 <div class="workspace" id="workspace"><div id="phone"><iframe id="frame" title="Dashboard design under review" allow="accelerometer; gyroscope; geolocation"></iframe></div></div>
@@ -23,19 +24,26 @@ const designs={
  current:{file:'dashboard.html',warn:true,hint:'Current design · revision 31'},
  previous:{file:'dashboard-rev30.html',warn:false,hint:'Previous design · revision 30 · kept for reference'}
 };
-const state={design:'materials',page:'drive',warn:'none'};
+const state={design:'materials',page:'drive',warn:'none',theme:'dark'};
+const THEME_KEY='mx5-study-theme-v1';
 const frame=document.getElementById('frame');
+// The compare page owns the theme: every load starts in the theme chosen here, Dark by default,
+// whatever was last saved by a dashboard on this site.
+function saveTheme(){try{localStorage.setItem(THEME_KEY,state.theme)}catch{}}
+function applyTheme(){try{const s=frame.contentDocument.getElementById('theme-mode');if(s&&s.value!==state.theme){s.value=state.theme;s.dispatchEvent(new Event('change',{bubbles:true}))}}catch{}}
+frame.addEventListener('load',applyTheme);
 function load(){
- const d=designs[state.design];
+ const d=designs[state.design];saveTheme();
  frame.src=d.file+'?page='+state.page+(d.warn&&state.warn!=='none'?'&warn='+state.warn:'');
 }
 function sync(){
- for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
+ for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn','theme'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
  for(const b of document.querySelectorAll('[data-warn]'))b.disabled=!designs[state.design].warn;
  document.getElementById('hint').textContent=designs[state.design].hint;
 }
 document.querySelector('.toolbar').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.theme!==undefined){state.theme=b.dataset.theme;saveTheme();applyTheme();sync();return}
  for(const key of ['design','page','warn'])if(b.dataset[key]!==undefined)state[key]=b.dataset[key];
  load();sync();
 });
