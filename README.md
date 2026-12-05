@@ -23,3 +23,9 @@ node scripts/serve.cjs
 ```
 
 Then open http://localhost:5173/. Pushing to `main` rebuilds, runs the tests and publishes `dist/` to GitHub Pages.
+
+## Planning with BMAD
+
+The [BMAD Method](https://docs.bmad-method.org/) (v7.2.0, core tools plus the method module) is installed for Claude Code. Its skills are in `.claude/skills/`, its config and helper scripts in `_bmad/`, and planning output will go to `_bmad-output/`. In Claude Code, type `/bmad` to ask what to do next.
+
+`.python-version` pins the Python that `uv` uses for BMAD's helper scripts.
