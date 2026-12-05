@@ -26,16 +26,16 @@ iframe[hidden]{display:none}
 <div class="toolbar" role="group" aria-label="Design">
   <span>MX-5 ND1 CONSOLE · MOCK · SYNTHETIC TELEMETRY</span>
   <button data-design="variant" aria-pressed="true">Current design</button>
-  <button data-design="current" aria-pressed="false">Previous · rev 31</button>
+  <button data-design="current" aria-pressed="false">Previous · rev 32</button>
 </div>
 <div id="stage"><div id="phone">
   <iframe id="frame-variant" src="dashboard.html" title="Current dashboard" allow="accelerometer; gyroscope; geolocation; fullscreen"></iframe>
-  <iframe id="frame-current" src="dashboard-rev31.html" title="Previous revision 31 dashboard" allow="accelerometer; gyroscope; fullscreen" hidden></iframe>
+  <iframe id="frame-current" src="dashboard-rev32.html" title="Previous revision 32 dashboard" allow="accelerometer; gyroscope; fullscreen" hidden></iframe>
 </div></div>
 <p class="hint" id="hint"></p>
 <script>
 const frames={variant:document.getElementById('frame-variant'),current:document.getElementById('frame-current')};
-const hints={variant:'Current design · revision 32 · sun-driven reflections on a simulated route · warning samples are in the settings drawer',current:'Previous design · revision 31 · kept for reference'};
+const hints={variant:'Current design · revision 33 · sun-driven reflections on a simulated route · warning samples are in the settings drawer',current:'Previous design · revision 32 · kept for reference'};
 function show(design){
   for(const key in frames)frames[key].hidden=key!==design;
   for(const b of document.querySelectorAll('[data-design]'))b.setAttribute('aria-pressed',b.dataset.design===design);

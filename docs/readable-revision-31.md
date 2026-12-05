@@ -134,6 +134,28 @@ edited.
 - The compass shows on all five windows (section 6 said Driving only). On Dynamics the
   "04 · DYNAMICS" heading text is hidden to make room.
 
+## 10. Revision 33 · Window redesigns
+
+Accepted 5 December 2026. `dist/dashboard.html` carries these changes on top of everything
+above; revision 32 is frozen as `dist/dashboard-rev32.html` and must not be edited.
+
+- Engine: coolant is the large centre dial. Engine load is a dark-faced side dial with
+  orange markings; the solid orange face is retired. The load dial looks the same wherever
+  it is placed, including Driving slots.
+- Session, fuel: larger percentage and range.
+- Session, electrical: the stacked-cell battery icon is kept and enlarged to fill the left
+  of the dial, with the voltage, status and system labels in a column on the right. A
+  segmented-arc version was mocked up and rejected.
+- Session, trip: the boxed odometer digits are one plain large number with no leading zero.
+- Dynamics: O2 downstream, MAP, BARO, lambda and EST OIL are in the standard footer strip.
+  The scattered backpanel readouts (pressure bars, lambda marker, O2 trace, amber EST OIL
+  box), the heading and the "DEMO DATA" tag are gone. This supersedes the revision 30
+  "distributed backpanel" layout. Missing values still show a dash. The warning banner
+  sits centred over the strip, as on the other windows.
+- Drive School: the shift list is three recessed plates with larger type and a single
+  yellow grade number; the headline sentence is gone.
+- Speed dial: the ring around the number is gone.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.
