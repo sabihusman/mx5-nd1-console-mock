@@ -1,39 +1,42 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151819"><title>MX-5 · Current vs previous design</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151819"><title>MX-5 · Compare designs</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#151819;color:#d3d7d4;font:13px system-ui,sans-serif}body{display:flex;flex-direction:column;align-items:center}
 .toolbar{flex:none;width:100%;padding:12px 12px 6px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center}
-.group{display:flex;gap:6px;align-items:center}.group>span{font-size:11px;letter-spacing:1px;color:#95a198;margin-right:2px}
+.group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.group>span{font-size:11px;letter-spacing:1px;color:#95a198;margin-right:2px}
 button{border:1px solid #626d68;border-radius:20px;min-height:36px;padding:0 14px;background:#252e2a;color:#d3d7d4;font:13px system-ui,sans-serif;cursor:pointer}
 button[aria-pressed="true"]{background:#fee678;color:#131713;border-color:#fee678}button:focus-visible{outline:2px solid #fff;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
 .workspace{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #phone{position:relative;width:874px;height:402px;flex:none;transform:scale(var(--scale,1));transform-origin:center;border-radius:24px;box-shadow:0 0 0 2px #48524d,0 14px 45px #0005;background:#252829}
-iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius:inherit}iframe[hidden]{display:none}
+iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius:inherit}
 .hint{flex:none;margin:0 10px 10px;font-size:11px;color:#95a198;text-align:center}
 @media(max-height:520px){.toolbar{padding:4px 8px 2px;gap:4px 12px}button{min-height:30px;padding:0 10px;font-size:12px}.hint{display:none}#phone{border-radius:12px}}
 </style></head><body>
 <div class="toolbar">
- <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="variant" aria-pressed="true">Current · rev 31</button><button data-design="current" aria-pressed="false">Previous · rev 30</button></div>
+ <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="materials" aria-pressed="true">Materials variant</button><button data-design="current" aria-pressed="false">Current · rev 31</button><button data-design="previous" aria-pressed="false">Previous · rev 30</button></div>
  <div class="group" role="group" aria-label="Window"><span>WINDOW</span><button data-page="drive" aria-pressed="true">Driving</button><button data-page="engine" aria-pressed="false">Engine</button><button data-page="session" aria-pressed="false">Session</button><button data-page="dynamics" aria-pressed="false">Dynamics</button><button data-page="school" aria-pressed="false">School</button></div>
  <div class="group" role="group" aria-label="Warning sample"><span>WARNING</span><button data-warn="none" aria-pressed="true">None</button><button data-warn="coolant" aria-pressed="false">Coolant</button><button data-warn="voltage" aria-pressed="false">Voltage</button></div>
 </div>
-<div class="workspace" id="workspace"><div id="phone"><iframe id="frame-current" title="Previous revision 30 dashboard" allow="accelerometer; gyroscope" hidden></iframe><iframe id="frame-variant" title="Current revision 31 dashboard" allow="accelerometer; gyroscope; geolocation"></iframe></div></div>
+<div class="workspace" id="workspace"><div id="phone"><iframe id="frame" title="Dashboard design under review" allow="accelerometer; gyroscope; geolocation"></iframe></div></div>
 <p class="hint" id="hint"></p>
 <script>
-const state={design:'variant',page:'drive',warn:'none'};
-const frames={current:document.getElementById('frame-current'),variant:document.getElementById('frame-variant')};
+const designs={
+ materials:{file:'variant-materials.html',warn:true,hint:'Materials variant · proposal for review · brushed faceplate, dial shadows, compass built like the corner buttons and shown on every window'},
+ current:{file:'dashboard.html',warn:true,hint:'Current design · revision 31'},
+ previous:{file:'dashboard-rev30.html',warn:false,hint:'Previous design · revision 30 · kept for reference'}
+};
+const state={design:'materials',page:'drive',warn:'none'};
+const frame=document.getElementById('frame');
 function load(){
- frames.current.src='dashboard-rev30.html?page='+state.page;
- frames.variant.src='dashboard.html?page='+state.page+(state.warn==='none'?'':'&warn='+state.warn);
+ const d=designs[state.design];
+ frame.src=d.file+'?page='+state.page+(d.warn&&state.warn!=='none'?'&warn='+state.warn:'');
 }
 function sync(){
- frames.current.hidden=state.design!=='current';frames.variant.hidden=state.design!=='variant';
  for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
- for(const b of document.querySelectorAll('[data-warn]'))b.disabled=state.design!=='variant';
- document.getElementById('hint').textContent=state.design==='variant'?'Current design · revision 31 · readable text, sun-driven reflections, warnings':'Previous design · revision 30 · kept for reference';
+ for(const b of document.querySelectorAll('[data-warn]'))b.disabled=!designs[state.design].warn;
+ document.getElementById('hint').textContent=designs[state.design].hint;
 }
 document.querySelector('.toolbar').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
- if(b.dataset.design){state.design=b.dataset.design;sync();return}
- if(b.dataset.page)state.page=b.dataset.page;if(b.dataset.warn)state.warn=b.dataset.warn;
+ for(const key of ['design','page','warn'])if(b.dataset[key]!==undefined)state[key]=b.dataset[key];
  load();sync();
 });
 function fit(){const r=document.getElementById('workspace').getBoundingClientRect();document.documentElement.style.setProperty('--scale',Math.min(1,(r.width-8)/874,(r.height-8)/402));}

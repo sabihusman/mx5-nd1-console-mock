@@ -9,7 +9,8 @@ Current vs previous design: https://sabihusman.github.io/mx5-nd1-console-mock/co
 ## Layout
 
 - `dist/dashboard.html` is the editable dashboard. `dist/index.html` is the fixed 874 x 402 phone preview built from it.
-- `dist/dashboard-rev30.html` is the previous accepted design (handoff revision 30), frozen for reference. `dist/compare.html` flips between it and the current design. See `docs/readable-revision-31.md` for what changed.
+- `dist/variant-materials.html` is a proposed "Materials" variant (brushed faceplate, dial shadows, compass built like the corner buttons and shown on every window), generated from the current dashboard by `scripts/build-variant.py`. It is a proposal, not the accepted design.
+- `dist/dashboard-rev30.html` is the previous accepted design (handoff revision 30), frozen for reference. `dist/compare.html` flips between the variant, the current design and revision 30. See `docs/readable-revision-31.md` for what changed.
 - `assets/` holds the light theme, navigation icons and the car artwork that the build inlines.
 - `tests/` holds the prototype regression tests. `docs/` and `screenshots/` hold the behavior specs and reference captures.
 - `artifact/index.html` is the shell used by the claude.ai artifact copy.
@@ -18,6 +19,7 @@ Current vs previous design: https://sabihusman.github.io/mx5-nd1-console-mock/co
 
 ```
 python scripts/build-preview.py
+python scripts/build-variant.py
 node --test tests/*.test.cjs
 node scripts/serve.cjs
 ```
