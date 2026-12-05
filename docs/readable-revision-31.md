@@ -156,6 +156,26 @@ above; revision 32 is frozen as `dist/dashboard-rev32.html` and must not be edit
   yellow grade number; the headline sentence is gone.
 - Speed dial: the ring around the number is gone.
 
+### Small dials show one figure
+
+In the two small Driving slots a dial shows a label, one large figure and its unit, like
+the Trip dial. The full dial appears when it is tapped to enlarge, or when it is placed in
+a medium or large slot.
+
+| Dial | Small-slot figure |
+|---|---|
+| Fuel | percent |
+| Electrical | volts |
+| Coolant | degrees C |
+| Intake air | degrees C |
+| Engine load | percent |
+
+- HP and torque: the small slot drops the "EST" label and uses the space for larger HP and
+  torque text. The enlarged view and larger slots keep "EST", so the values are still
+  marked as estimates somewhere.
+- Not converted: RPM, speed, G-force, brake, steering and yaw, and wheel speeds still draw
+  their full face when placed in a small slot.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.
