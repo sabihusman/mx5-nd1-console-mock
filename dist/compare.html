@@ -35,7 +35,7 @@ const state={design:'current',page:'drive',warn:'none',theme:'dark',lights:'9',l
 if(new URLSearchParams(location.search).get('design')==='lights')state.design='lights';
 const THEME_KEY='mx5-study-theme-v1';
 // Bump when a design file changes, so a browser never shows a stale copy of it inside the frame.
-const BUILD='rev34-lights-4';
+const BUILD='rev34-lights-5';
 const frame=document.getElementById('frame');
 // The compare page owns the theme: every load starts in the theme chosen here, Dark by default,
 // whatever was last saved by a dashboard on this site.

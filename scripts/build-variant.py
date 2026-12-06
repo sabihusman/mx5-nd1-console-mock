@@ -10,7 +10,7 @@ Variant changes (proposal, not accepted design):
             which repeats what the needle already shows.
     Variant the ring goes. A straight row of nine round holes sits above the
             dial, drawn as cut-outs in the dash with a lamp set back behind each:
-            a bevelled edge and, when lit, an even disc of light that fills the hole
+            a bevelled edge and, when lit, a flat, uniform disc of light that fills the hole
             edge to edge with no shadow across it and no glow on the dash. An
             unlit hole keeps a shadow under its upper lip.
             The lamps fill from both ends towards the middle in amber over the
@@ -43,18 +43,17 @@ function shiftLightStates(rpm,band,eligible,cue,late,count=9){
  for(let i=0;i<lit;i++)states[i]=states[count-1-i]='amber';
  return states}
 /* shift-lights:end */
-const SHIFT_LAMPS={amber:['#fff6c9','#ffe77c','#f0cf5a'],green:['#d9ffe9','#74e3a2','#5ccf8e'],red:['#ffd9d3','#ff6f60','#ee5a4c']};
+const SHIFT_LAMPS={amber:'#ffe77c',green:'#74e3a2',red:'#ff6f60'}; // one flat colour per lamp: the light is uniform across the hole
 // Mock-up controls, read from the address: lights=5|7|9|11, lsize=80|100|125, lgap=tight|normal|wide, lshow=live|amber|green|red.
 const LIGHT_OPTS=(()=>{const q=new URLSearchParams(location.search),n=+q.get('lights'),k=+q.get('lsize')/100;return {count:[5,7,9,11].includes(n)?n:9,k:[.8,1,1.25].includes(k)?k:1,gap:({tight:4,normal:7.8,wide:12})[q.get('lgap')]||7.8,show:['amber','green','red'].includes(q.get('lshow'))?q.get('lshow'):'live'}})();
 function shiftLightRow(){
  let defs='<linearGradient id="sl-rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000"/><stop offset=".5" stop-color="#141a1a"/><stop offset="1" stop-color="#8a9591"/></linearGradient>'+
   '<linearGradient id="sl-shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".85"/><stop offset=".5" stop-color="#000" stop-opacity="0"/></linearGradient>'+
   '<radialGradient id="sl-off" cx=".5" cy=".6" r=".6"><stop stop-color="#1c2626"/><stop offset="1" stop-color="#090d0e"/></radialGradient>';
- for(const [name,[hot,mid,deep]] of Object.entries(SHIFT_LAMPS))defs+=`<radialGradient id="sl-lit-${name}" cx=".5" cy=".5" r=".5"><stop stop-color="${hot}"/><stop offset=".6" stop-color="${mid}"/><stop offset="1" stop-color="${deep}"/></radialGradient>`;
  // Gradients are referenced from attributes, never from CSS: slot ids are namespaced and only attribute references follow them.
  const names=Object.keys(SHIFT_LAMPS),{count,k,gap}=LIGHT_OPTS,pitch=14.2*k+gap,y=-5.4-7.1*k,f=v=>(v*k).toFixed(2);let s='';for(let i=0;i<count;i++){const x=(150+(i-(count-1)/2)*pitch).toFixed(2);
   s+=`<g id="shift-light-${i}" class="shift-light" data-state="off">`+
-   `<circle cx="${x}" cy="${y}" r="${f(6.6)}" fill="#020405"/><circle cx="${x}" cy="${y+.8*k}" r="${f(5.5)}" fill="url(#sl-off)"/>`+`<circle class="sl-unlit" cx="${x}" cy="${y}" r="${f(6.6)}" fill="url(#sl-shade)"/>`+names.map(n=>`<circle class="sl-on sl-${n}" cx="${x}" cy="${y}" r="${f(6.6)}" fill="url(#sl-lit-${n})"/>`).join('')+
+   `<circle cx="${x}" cy="${y}" r="${f(6.6)}" fill="#020405"/><circle cx="${x}" cy="${y+.8*k}" r="${f(5.5)}" fill="url(#sl-off)"/>`+`<circle class="sl-unlit" cx="${x}" cy="${y}" r="${f(6.6)}" fill="url(#sl-shade)"/>`+names.map(n=>`<circle class="sl-on sl-${n}" cx="${x}" cy="${y}" r="${f(6.6)}" fill="${SHIFT_LAMPS[n]}"/>`).join('')+
    
    `<circle cx="${x}" cy="${y}" r="${f(7.1)}" fill="none" stroke="url(#sl-rim)" stroke-width="${f(1.1)}"/></g>`}
  return `<svg id="rpm-shift-ring" class="shift-ring shift-lights" viewBox="0 0 300 300" aria-hidden="true"><defs>${defs}</defs>${s}</svg>`}
