@@ -222,6 +222,26 @@ outside every mode's shift window, so the shift cue was rarely seen. There is no
   the cue. They are not measurements of the car and must not be carried into the vehicle app
   as facts.
 
+## 13. Sprung needles
+
+The road speed, engine speed and engine load needles were set straight to their readings
+about 22 times a second, so they moved in small steps and jumped when a reading jumped.
+Each is now modelled as a sprung, damped mass that chases its reading on every screen frame:
+it sweeps quickly to a new value, runs slightly past it and settles.
+
+| Needle | Reaches 90% of a jump in | Runs past by | Settled after |
+|---|---|---|---|
+| Engine speed | 0.10 s | 3.6% | 0.22 s |
+| Engine load | 0.15 s | 2.0% | 0.32 s |
+| Road speed | 0.25 s | 0.2% | 0.37 s |
+
+- Needles rise from rest when the page loads.
+- The digital readings are unchanged; a needle trails its number by a few hundredths of a second.
+- The same motion applies in every slot a dial is placed in and in the enlarged view.
+- With the reduced-motion setting on, needles are set straight to their readings as before.
+- Other needles (Drive School score, brake marker, blip target) are unchanged.
+- The variant script is archived at `scripts/archive/build-variant-needles.py`.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.

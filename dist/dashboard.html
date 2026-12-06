@@ -934,7 +934,26 @@ document.querySelectorAll('[data-page]').forEach(b=>{let yes=b.dataset.page===pa
 const common=`<div class="strip-item"><span>SPEED</span><strong id="strip-speed">46 <small>${unit}</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>RPM</span><strong id="strip-rpm">3,600</strong></div>`;
 let strip=page==='dynamics'?`<div class="strip-item"><span>O2 DOWN</span><strong id="strip-o2">0.65 V</strong></div><i class="strip-divider"></i><div class="strip-item"><span>MAP</span><strong id="strip-map">42 kPa</strong></div><i class="strip-divider"></i><div class="strip-item"><span>BARO</span><strong id="strip-baro">100 kPa</strong></div><i class="strip-divider"></i><div class="strip-item"><span>LAMBDA</span><strong id="strip-lambda">1.00</strong></div><i class="strip-divider"></i><div class="strip-item"><span>EST OIL</span><strong id="strip-oil">98 °C</strong></div>`:page==='drive'?`<div class="strip-item"><span>COOLANT</span><strong id="strip-cool">91<small> °C</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>INTAKE</span><strong id="strip-intake">25<small> °C</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>THROTTLE</span><strong id="strip-throttle">31<small> %</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span id="strip-clutch"><i class="clutch-led"></i>CLUTCH RELEASED</span></div>`:page==='engine'?common+`<i class="strip-divider"></i><div class="strip-item"><span>GEAR</span><strong id="strip-gear">3</strong></div><i class="strip-divider"></i><div class="strip-item"><span>DEMO</span><strong><small>OBD VALUES</small></strong></div>`:page==='session'?common+`<i class="strip-divider"></i><div class="strip-item"><span>PEAK</span><strong id="strip-peak">.52 <small>G</small></strong></div>`:`<div class="strip-item"><span>SMOOTHNESS</span><strong>94<small> / 100</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>COASTING</span><strong>18<small> %</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>SESSION</span><strong id="strip-mpg">31.2<small> MPG</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span id="strip-clutch"><i class="clutch-led"></i>CLUTCH RELEASED</span></div>`;
 $('readout-strip').innerHTML=strip;$('window-dots').innerHTML=pages.map(p=>`<span${p===page?' aria-current="page"':''}></span>`).join('');$('window-dots').setAttribute('aria-label',`Window ${pages.indexOf(page)+1} of ${pages.length}: ${['Driving','Engine','Session','Dynamics','Drive School'][pages.indexOf(page)]}`);if(page==='school')renderLogs();updateGauges();positionGlass();}
-function setText(id,v){for(const el of signalElements(id))el.textContent=v}function setAttr(id,k,v){for(const el of signalElements(id))el.setAttribute(k,v)}function angle(id,a){setAttr(id,'transform',`rotate(${a} 150 150)`)}
+function setText(id,v){for(const el of signalElements(id))el.textContent=v}function setAttr(id,k,v){for(const el of signalElements(id))el.setAttribute(k,v)}
+/* needle-motion:start */
+// A needle modelled as a sprung, damped mass chasing its target angle. rate is how hard it is pulled
+// towards the reading (higher is quicker); damping below 1 lets it run a little past and settle.
+// rest is where the needle sits before the first reading. Stepped in 4 ms slices to stay stable.
+const NEEDLE_FEEL={'tach-hand':{rate:30,damping:.7,rest:-136},'speed-hand':{rate:14,damping:.88,rest:-132},'load-hand':{rate:20,damping:.76,rest:-136}};
+function needleStep(state,target,dt,feel){
+ let {angle,velocity}=state;if(![angle,velocity,target,dt].every(Number.isFinite)||dt<=0)return state;
+ const n=Math.max(1,Math.ceil(dt/.004)),h=dt/n;
+ for(let i=0;i<n;i++){velocity+=(feel.rate*feel.rate*(target-angle)-2*feel.damping*feel.rate*velocity)*h;angle+=velocity*h}
+ if(Math.abs(target-angle)<.01&&Math.abs(velocity)<.05)return {angle:target,velocity:0};
+ return {angle,velocity}}
+/* needle-motion:end */
+const needleTargets={},needleStates={},needleReduced=matchMedia('(prefers-reduced-motion:reduce)');
+function angle(id,a){if(NEEDLE_FEEL[id]&&Number.isFinite(a)&&!needleReduced.matches){needleTargets[id]=a;return}setAttr(id,'transform',`rotate(${a} 150 150)`)}
+function stepNeedles(dt){
+ for(const id in needleTargets){const feel=NEEDLE_FEEL[id],state=needleStates[id]=needleStep(needleStates[id]||{angle:feel.rest,velocity:0},needleTargets[id],dt,feel),value=`rotate(${state.angle.toFixed(2)} 150 150)`;
+  for(const el of signalElements(id)){el.setAttribute('transform',value);if(gaugeDetailSource&&el.id)$('gauge-detail-face').querySelector(`[data-live-id="${el.id}"]`)?.setAttribute('transform',value)}}
+}
+
 let gHistory=[];
 function updateGauges(){if(ringPreview==='rising')readings=ringSampleReadings(readings);if(warnSample==='coolant')readings.cool=112+Math.sin(t*.4);if(warnSample==='voltage')readings.batt=11.6+Math.sin(t*.5)*.05;const r=readings,sv=Math.round(r.speed*(unit==='mph'?1:1.609344)),spmax=unit==='mph'?160:260;
 setText('speed-number',sv);angle('speed-hand',-132+sv/spmax*264);const gearLabel=mockGearLabel();setText('tach-gear',gearLabel);setAttr('tach-gear','style','fill:'+(r.clutch?C.clutch:C.yellow));setText('tach-gear-caption',r.clutch?'SHIFTING':gearLabel==='—'?'CALCULATING':'GEAR');setText('tach-number',Math.round(r.rpm/10)*10);angle('tach-hand',-136+r.rpm/8000*272);setAttr('tach-hand-blade','fill',r.clutch?C.clutch:C.yellow);setText('fuel-label',Math.round(r.fuel)+'% · FUEL');setText('odometer',String(Math.floor(18426+dist-18.4)).padStart(6,'0'));setAttr('speed-fuel','d',arc(119,215,215-r.fuel/100*70));
@@ -1307,7 +1326,7 @@ function setSunMode(on){
 // One light source: each dial's highlight leans slightly by its position across the console.
 function positionGlass(){const w=innerWidth||874;document.querySelectorAll('#instruments .instrument').forEach(el=>{const r=el.getBoundingClientRect();el.style.setProperty('--dial-shift',clamp(((r.left+r.width/2)/w-.5)*2,-1,1).toFixed(3))})}
 /* sun-reflection:end */
-function frame(now){if(!last)last=now;let dt=Math.min((now-last)/1000,.06);last=now;if(running&&!document.hidden){t=(t+dt)%78;elapsed+=dt;dist+=readings.speed*dt/3600;compute()}updateSunLight(now);paintLight(dt);if(now-lastPaint>45){gHistory.push([readings.gx,readings.gy]);if(gHistory.length>45)gHistory.shift();updateGauges();$('progress').value=t;setText('progress-time',timeFormat(t));lastPaint=now}requestAnimationFrame(frame)}
+function frame(now){if(!last)last=now;let dt=Math.min((now-last)/1000,.06);last=now;if(running&&!document.hidden){t=(t+dt)%78;elapsed+=dt;dist+=readings.speed*dt/3600;compute()}updateSunLight(now);paintLight(dt);stepNeedles(dt);if(now-lastPaint>45){gHistory.push([readings.gx,readings.gy]);if(gHistory.length>45)gHistory.shift();updateGauges();$('progress').value=t;setText('progress-time',timeFormat(t));lastPaint=now}requestAnimationFrame(frame)}
 $('sun-mode').onchange=e=>setSunMode(e.target.checked);
 $('sun-live').onchange=e=>{SUN.live=e.target.checked;SUN.last=-1e9};
 $('sun-compass-toggle').onchange=e=>{SUN.compass=e.target.checked;$('sun-compass').hidden=!(SUN.on&&SUN.compass)};

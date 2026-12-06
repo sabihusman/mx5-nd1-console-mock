@@ -1,4 +1,6 @@
-"""Build the "mechanical needles" design variant from the current dashboard.
+"""ARCHIVED: this variant was accepted and applied to dist/dashboard.html; the script no longer runs against the current source.
+
+Build the "mechanical needles" design variant from the current dashboard.
 
 dist/dashboard.html (revision 33) is never modified. This script applies a list
 of source patches and writes dist/variant-needles.html. dist/compare.html flips
