@@ -267,6 +267,30 @@ dial and drawn behind the needle.
 - DIN and a thin weight were also mocked up and not chosen.
 - The patch script is archived at `scripts/archive/build-variant-rev34.py`.
 
+## 15. Shift lights replace the ring (revision 34)
+
+The ring of 18 bars around the tachometer filled with revs, which repeated what the needle
+already shows. It is removed. In its place a straight row of nine round holes sits above the
+dial, drawn as cut-outs in the dash that are lit from behind.
+
+- Row: nine holes, the "Large" size (about 17 px across) with "Wide" spacing, chosen from
+  the mock-up's options of 5, 7, 9 or 11 lights, three sizes and three spacings.
+- A hole has a thin bevelled edge. Unlit, it is dark with a shadow under its upper lip, which
+  is what makes it read as cut into the dash. Lit, it is one flat colour filling the hole edge
+  to edge: no shadow across the light, no brighter centre and no glow on the dash.
+- Amber (`#ffe77c`): lamps fill from both ends towards the middle over the last fifth of the
+  revs below the mode's shift window.
+- Green (`#74e3a2`): all nine, inside the window.
+- Red (`#ff6f60`): all nine, more than 250 RPM past the window. Between the window and that
+  point all nine are amber.
+- Dark: whenever the existing cue rules say a shift cue does not apply (clutch in, gear
+  unknown, neutral, sixth gear, stopped, braking or coasting).
+- The needle, scale and number still turn green in the window.
+- The row belongs to the tachometer, so it moves with that dial into any slot and appears
+  in its enlarged view.
+- The shift windows themselves are unchanged and remain unverified placeholders.
+- The variant script is archived at `scripts/archive/build-variant-shift-lights.py`.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.

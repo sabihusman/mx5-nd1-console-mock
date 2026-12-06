@@ -489,6 +489,11 @@ html[data-theme="light"] .mode-rotary{--mode-dim:#606562}
 html[data-theme="light"] .needle-ring,html[data-theme="light"] .needle-pin{stroke:#4d554c}
 html[data-theme="light"] .needle-pin{fill:#f3f1e8}
 /* central-numbers-revision-34:end */
+/* shift-lights-style:start */
+.shift-light .sl-on{display:none}
+.shift-light[data-state="amber"] .sl-amber,.shift-light[data-state="green"] .sl-green,.shift-light[data-state="red"] .sl-red{display:inline}
+/* shift-lights-style:end */
+
 
 
 
@@ -723,14 +728,38 @@ function shiftSampleRpm(preference,sample,seconds=0){
  return sample==='past'?b[1]+400:Math.round((b[0]+b[1])/2);
 }
 /* shift-ring:end */
-function shiftRing(){let tracks='',bars='';for(let i=0;i<18;i++){const start=-80+i*160/18,end=start+6.9,d=arc(158,start,end);tracks+=`<path class="ring-track${i>=15?' redline':''}" d="${d}"/>`;bars+=`<path id="shift-ring-seg-${i}" class="ring-bar" d="${d}" pathLength="1" stroke-dasharray="0 1" stroke="${C.yellow}"/>`}return `<svg id="rpm-shift-ring" class="shift-ring" viewBox="0 0 300 300" aria-hidden="true">${tracks}<g class="ring-bars">${bars}</g></svg>`}
+/* shift-lights:start */
+// One state per lamp: off, amber, green (inside the shift window) or red (past it).
+// Lamps fill from both ends towards the middle over the last fifth of the revs below the window.
+function shiftLightStates(rpm,band,eligible,cue,late,count=9){
+ const states=Array(count).fill('off');if(!band||!eligible||!Number.isFinite(rpm))return states;
+ if(cue)return states.fill('green');if(late)return states.fill('red');if(rpm>band[1])return states.fill('amber');
+ const start=band[0]*.8,pairs=Math.floor(count/2),lit=Math.max(0,Math.min(pairs,Math.ceil((rpm-start)/(band[0]-start)*pairs)));
+ for(let i=0;i<lit;i++)states[i]=states[count-1-i]='amber';
+ return states}
+/* shift-lights:end */
+const SHIFT_LAMPS={amber:'#ffe77c',green:'#74e3a2',red:'#ff6f60'}; // one flat colour per lamp: the light is uniform across the hole
+// Nine large lamps, widely spaced: the row chosen from the mock-up (hole radius 6.6 x size, gap in dial units).
+const LIGHT_OPTS={count:9,k:1.25,gap:12};
+function shiftLightRow(){
+ let defs='<linearGradient id="sl-rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000"/><stop offset=".5" stop-color="#141a1a"/><stop offset="1" stop-color="#8a9591"/></linearGradient>'+
+  '<linearGradient id="sl-shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".85"/><stop offset=".5" stop-color="#000" stop-opacity="0"/></linearGradient>'+
+  '<radialGradient id="sl-off" cx=".5" cy=".6" r=".6"><stop stop-color="#1c2626"/><stop offset="1" stop-color="#090d0e"/></radialGradient>';
+ // Gradients are referenced from attributes, never from CSS: slot ids are namespaced and only attribute references follow them.
+ const names=Object.keys(SHIFT_LAMPS),{count,k,gap}=LIGHT_OPTS,pitch=14.2*k+gap,y=-5.4-7.1*k,f=v=>(v*k).toFixed(2);let s='';for(let i=0;i<count;i++){const x=(150+(i-(count-1)/2)*pitch).toFixed(2);
+  s+=`<g id="shift-light-${i}" class="shift-light" data-state="off">`+
+   `<circle cx="${x}" cy="${y}" r="${f(6.6)}" fill="#020405"/><circle cx="${x}" cy="${y+.8*k}" r="${f(5.5)}" fill="url(#sl-off)"/>`+`<circle class="sl-unlit" cx="${x}" cy="${y}" r="${f(6.6)}" fill="url(#sl-shade)"/>`+names.map(n=>`<circle class="sl-on sl-${n}" cx="${x}" cy="${y}" r="${f(6.6)}" fill="${SHIFT_LAMPS[n]}"/>`).join('')+
+   
+   `<circle cx="${x}" cy="${y}" r="${f(7.1)}" fill="none" stroke="url(#sl-rim)" stroke-width="${f(1.1)}"/></g>`}
+ return `<svg id="rpm-shift-ring" class="shift-ring shift-lights" viewBox="0 0 300 300" aria-hidden="true"><defs>${defs}</defs>${s}</svg>`}
+function updateShiftLights(state,rpm){const {count}=LIGHT_OPTS,s=shiftLightStates(rpm,shiftCueBand(mode),!['context-only','unavailable'].includes(state.status),state.cue,state.late,count);for(let i=0;i<count;i++)setAttr('shift-light-'+i,'data-state',s[i])}
+function shiftRing(){return shiftLightRow()}
 function updateShiftRing(){
  setText('shift-ring-mode-label',mode.toUpperCase());
  const rings=signalElements('rpm-shift-ring');if(!rings.length)return;const r=readings;
  if(ringCueMode!==mode){ringCueActive=false;ringCueMode=mode}
  const state=shiftRingState(r.rpm,mode,{gear:r.gear,clutch:r.clutch,pending:mockGearLabel()==='—',neutral:r.neutralConfirmed,speed:r.speed,throttle:r.thr,brake:r.brake});
- ringCueActive=state.cue;for(const el of rings){el.classList.toggle('is-shift',state.cue);el.classList.toggle('is-late',state.late);el.dataset.status=state.status;el.dataset.mode=mode;el.dataset.lit=state.count;el.dataset.progress=state.progress.toFixed(4);el.dataset.color=state.color;}
- for(let i=0;i<18;i++){setAttr('shift-ring-seg-'+i,'stroke',i>=15?'#e7584f':state.cue?C.clutch:state.late?'#c08a3e':C.yellow);setAttr('shift-ring-seg-'+i,'stroke-dasharray',Math.max(0,Math.min(1,state.progress-i)).toFixed(4)+' 1')}
+ ringCueActive=state.cue;updateShiftLights(state,r.rpm);for(const el of rings){el.classList.toggle('is-shift',state.cue);el.classList.toggle('is-late',state.late);el.dataset.status=state.status;el.dataset.mode=mode;el.dataset.lit=state.count;el.dataset.progress=state.progress.toFixed(4);el.dataset.color=state.color;}
  for(const el of rings){const gauge=el.closest('.instrument');if(gauge)gauge.classList.toggle('shift-cue',state.cue);if(gauge)gauge.setAttribute('aria-label',gauge.getAttribute('aria-label')+`; ${mode.toUpperCase()} shift ring: ${state.status.replaceAll('-',' ')}`)}
  if(gaugeDetailSource?.dataset.gauge==='engine speed')$('gauge-detail-face').classList.toggle('shift-cue',state.cue);
  setText('shift-ring-mode-label',mode.toUpperCase());
