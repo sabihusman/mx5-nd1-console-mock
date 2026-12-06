@@ -14,7 +14,6 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
  <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="window" aria-pressed="false">Variant · number window</button><button data-design="current" aria-pressed="true">Current · rev 34</button><button data-design="previous" aria-pressed="false">Previous · rev 33</button><button data-design="rev32" aria-pressed="false">Rev 32</button><button data-design="rev31" aria-pressed="false">Rev 31</button><button data-design="rev30" aria-pressed="false">Rev 30</button></div>
  <div class="group" role="group" aria-label="Window"><span>WINDOW</span><button data-page="drive" aria-pressed="true">Driving</button><button data-page="engine" aria-pressed="false">Engine</button><button data-page="session" aria-pressed="false">Session</button><button data-page="dynamics" aria-pressed="false">Dynamics</button><button data-page="school" aria-pressed="false">School</button></div>
  <div class="group" role="group" aria-label="Theme"><span>THEME</span><button data-theme="dark" aria-pressed="true">Dark</button><button data-theme="light" aria-pressed="false">Light</button></div>
- <div class="group variant-only" role="group" aria-label="Needle pivot style"><span>PIVOT</span><button data-pivot="black">Black cap</button><button data-pivot="machined">Machined hub</button><button data-pivot="counter">Counterweight</button><button data-pivot="cap">Collar + cap</button></div>
  <div class="group variant-only" role="group" aria-label="Number brightness"><span>NUMBER</span><button data-bright="0">Now</button><button data-bright="10">10% brighter</button><button data-bright="20">20% brighter</button></div>
  <div class="group" role="group" aria-label="Warning sample"><span>WARNING</span><button data-warn="none" aria-pressed="true">None</button><button data-warn="coolant" aria-pressed="false">Coolant</button><button data-warn="voltage" aria-pressed="false">Voltage</button></div>
 </div>
@@ -22,18 +21,18 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
 <p class="hint" id="hint"></p>
 <script>
 const designs={
- window:{file:'variant-window.html',warn:true,bright:true,hint:'Variant · speed and RPM numbers in a rounded window cut into the dial, with a physical needle pivot coming through it · PIVOT switches between four pivot designs · NUMBER makes the two numbers brighter (Dark theme)'},
+ window:{file:'variant-window.html',warn:true,bright:true,hint:'Variant · speed and RPM numbers in a rounded window cut into the dial, with a glossy black needle pivot whose reflections follow the sun · NUMBER makes the two numbers brighter (Dark theme)'},
  current:{file:'dashboard.html',warn:true,hint:'Current design · revision 34 · centred speed and RPM numbers, and back-lit shift lights above the tachometer in place of the ring'},
  previous:{file:'dashboard-rev33.html',warn:true,hint:'Previous design · revision 33 · kept for reference'},
  rev32:{file:'dashboard-rev32.html',warn:true,hint:'Revision 32 · kept for reference'},
  rev31:{file:'dashboard-rev31.html',warn:true,hint:'Revision 31 · kept for reference'},
  rev30:{file:'dashboard-rev30.html',warn:false,hint:'Revision 30 · the original handoff design · kept for reference'}
 };
-const state={design:'current',page:'drive',warn:'none',theme:'dark',bright:'0',pivot:'black'};
+const state={design:'current',page:'drive',warn:'none',theme:'dark',bright:'0'};
 if(new URLSearchParams(location.search).get('design')==='window')state.design='window';
 const THEME_KEY='mx5-study-theme-v1';
 // Bump when a design file changes, so a browser never shows a stale copy of it inside the frame.
-const BUILD='rev34-window-3';
+const BUILD='rev34-window-4';
 const frame=document.getElementById('frame');
 // The compare page owns the theme: every load starts in the theme chosen here, Dark by default,
 // whatever was last saved by a dashboard on this site.
@@ -42,10 +41,10 @@ function applyTheme(){try{const s=frame.contentDocument.getElementById('theme-mo
 frame.addEventListener('load',applyTheme);
 function load(){
  const d=designs[state.design];saveTheme();
- frame.src=d.file+'?page='+state.page+(d.warn&&state.warn!=='none'?'&warn='+state.warn:'')+(d.bright?'&pivot='+state.pivot:'')+(d.bright&&state.bright!=='0'?'&bright='+state.bright:'')+'&v='+BUILD;
+ frame.src=d.file+'?page='+state.page+(d.warn&&state.warn!=='none'?'&warn='+state.warn:'')+(d.bright&&state.bright!=='0'?'&bright='+state.bright:'')+'&v='+BUILD;
 }
 function sync(){
- for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn','theme','bright','pivot'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
+ for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn','theme','bright'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
  for(const b of document.querySelectorAll('[data-warn]'))b.disabled=!designs[state.design].warn;
  for(const g of document.querySelectorAll('.variant-only'))g.hidden=!designs[state.design].bright;
  document.getElementById('hint').textContent=designs[state.design].hint;
@@ -53,7 +52,7 @@ function sync(){
 document.querySelector('.toolbar').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.theme!==undefined){state.theme=b.dataset.theme;saveTheme();applyTheme();sync();return}
- for(const key of ['design','page','warn','bright','pivot'])if(b.dataset[key]!==undefined)state[key]=b.dataset[key];
+ for(const key of ['design','page','warn','bright'])if(b.dataset[key]!==undefined)state[key]=b.dataset[key];
  load();sync();
 });
 function fit(){const r=document.getElementById('workspace').getBoundingClientRect();document.documentElement.style.setProperty('--scale',Math.min(1,(r.width-8)/874,(r.height-8)/402));}
