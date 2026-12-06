@@ -16,6 +16,7 @@ Variant changes (proposal, not accepted design):
             light, with a small hard glint inside it. The reflection swings round
             the dome as the sun moves relative to the car, and dims and changes
             colour with the light. It stays still while the needle turns.
+    Gloss   ?gloss=10, 20 or 30 makes the dome's reflection that much brighter.
     Number  ?bright=10 or 20 makes the two numbers 10 or 20 percent brighter in
             the Dark theme. They are already fully opaque, so brightness is the
             only way to make them stronger.
@@ -60,12 +61,12 @@ function pivotNeedle(id,color,len,width,tail){
   blade=`M${150-w*.65} ${150+t} L144.6 150 L${150-w} 127 L149 ${150-len} Q150 ${148-len} 151 ${150-len} L${150+w} 127 L155.4 150 L${150+w*.65} ${150+t}Z`,
   defs=`<defs><radialGradient id="${id}-drop"><stop offset=".5" stop-color="#000" stop-opacity=".65"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`+
    `<radialGradient id="${id}-dome" cx=".5" cy=".44" r=".56"><stop stop-color="#1d2221"/><stop offset=".65" stop-color="#090b0b"/><stop offset="1" stop-color="#000"/></radialGradient>`+
-   `<linearGradient id="${id}-sheen" x1="0" y1="0" x2="0" y2="1"><stop class="gloss-stop" stop-opacity=".72"/><stop class="gloss-stop" offset=".55" stop-opacity=".2"/><stop class="gloss-stop" offset="1" stop-opacity=".02"/></linearGradient>`+
+   `<linearGradient id="${id}-sheen" x1="0" y1="0" x2="0" y2="1"><stop class="gloss-stop" stop-opacity=".936"/><stop class="gloss-stop" offset=".55" stop-opacity=".26"/><stop class="gloss-stop" offset="1" stop-opacity=".026"/></linearGradient>`+
    `<radialGradient id="${id}-glint"><stop stop-color="#fff"/><stop offset=".38" stop-color="#fff" stop-opacity=".9"/><stop class="gloss-stop" offset=".6" stop-opacity=".35"/><stop class="gloss-stop" offset="1" stop-opacity="0"/></radialGradient>`+
    `<clipPath id="${id}-clip"><circle cx="150" cy="150" r="10.3"/></clipPath></defs>`;
  return defs+`<circle cx="151" cy="152.2" r="14.5" fill="url(#${id}-drop)"/><g id="${id}" class="needle"><path id="${id}-blade" d="${blade}" fill="${color}"/></g>`+
   `<circle class="pivot-cap" cx="150" cy="150" r="10.6" fill="url(#${id}-dome)" stroke="#000" stroke-width=".7"/>`+
-  `<g clip-path="url(#${id}-clip)"><g class="pivot-gloss"><ellipse cx="150" cy="144.5" rx="7.9" ry="4.7" fill="url(#${id}-sheen)"/><circle cx="150" cy="143.3" r="2.5" fill="url(#${id}-glint)"/></g></g>`;
+  `<g clip-path="url(#${id}-clip)"><g class="pivot-gloss pivot-sheen"><ellipse cx="150" cy="144.5" rx="7.9" ry="4.7" fill="url(#${id}-sheen)"/></g><g class="pivot-gloss pivot-glint"><circle cx="150" cy="143.3" r="2.5" fill="url(#${id}-glint)"/></g></g>`;
 }
 function needle('''
 out = patch(out, "function needle(", helpers)
@@ -86,7 +87,7 @@ out = patch(out, "root.style.setProperty('--light-y',(26+l.y*21).toFixed(3)+'%')
 # ---------------------------------------------------------------- brightness option
 out = patch(out,
     "const pages=['drive','engine','session','dynamics','school'];",
-    "const pages=['drive','engine','session','dynamics','school'];\n{const b=new URLSearchParams(location.search).get('bright');if(b==='10'||b==='20')document.documentElement.dataset.numbright=b}")
+    "const pages=['drive','engine','session','dynamics','school'];\n{const q=new URLSearchParams(location.search),b=q.get('bright'),g=q.get('gloss');if(b==='10'||b==='20')document.documentElement.dataset.numbright=b;if(['10','20','30'].includes(g))document.documentElement.style.setProperty('--gloss-boost',1+g/100)}")
 
 css = '''
 /* number-window-variant:start */
@@ -94,7 +95,9 @@ html[data-numbright="10"]:not([data-theme="light"]) .luce-number{fill:#dedede!im
 html[data-numbright="20"]:not([data-theme="light"]) .luce-number{fill:#f2f2f2!important}
 .gloss-stop{stop-color:rgb(var(--light-color,255,245,224))}
 .gloss-fill{fill:rgb(var(--light-color,255,245,224))}
-.pivot-gloss{transform-origin:150px 150px;transform:rotate(var(--gloss-turn,-28deg));opacity:calc(.3 + var(--light-opacity,.8)*.7)}
+.pivot-gloss{transform-origin:150px 150px;transform:rotate(var(--gloss-turn,-28deg))}
+.pivot-sheen{opacity:calc((.3 + var(--light-opacity,.8)*.7)*var(--gloss-boost,1)/1.3)}
+.pivot-glint{opacity:calc((.3 + var(--light-opacity,.8)*.7)*var(--gloss-boost,1))}
 html[data-theme="light"] .luce-window{fill:#eceee6}
 html[data-theme="light"] .luce-window-shade{opacity:.25}
 html[data-theme="light"] .pivot-seat{fill:#cfd3cb;stroke:#8a918b}
