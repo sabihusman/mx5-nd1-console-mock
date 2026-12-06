@@ -527,6 +527,8 @@ html[data-theme="light"] .luce-window-shade{opacity:.25}
 @keyframes detail-dim-in{from{opacity:0}}
 @keyframes detail-dim-out{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.detail-face::before,.gauge-detail::backdrop{animation:none!important}}
+/* The "Tap dial to close" line under the enlarged dial is not shown. The dial's label still tells screen readers it closes on a tap. */
+.gauge-detail .detail-shell p{display:none!important}
 /* smoother-enlarge:end */
 
 

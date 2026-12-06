@@ -375,6 +375,8 @@ changed.
 - A small dial still switches from its one-figure face to its full face as it starts to
   enlarge.
 - With the reduced-motion setting on there is no motion, as before.
+- The line "Tap dial to close · returns in 5s" under the enlarged dial is hidden. The dial
+  still closes on a tap and still returns by itself after five seconds.
 - `detailOpeningFrames` is no longer used by the dashboard; it and its tests are kept.
 - The variant script is archived at `scripts/archive/build-variant-smoother-enlarge.py`.
 
