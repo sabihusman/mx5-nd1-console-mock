@@ -297,8 +297,8 @@ html[data-theme="light"] .lens>svg [fill="#0f1822"]{fill:#d7e0df;stroke:#5c737a}
 html[data-theme="light"] .shift-ring .ring-track{stroke:#464c49}
 html[data-theme="light"] .power-dial .lens>svg .power-bar[stroke="#fee678"]{stroke:#fee678}
 html[data-theme="light"] .dial-pagination circle[fill="#fee678"]{fill:#9b6416}
-html[data-theme="light"] .window-dots span{background:#777d76}
-html[data-theme="light"] .window-dots span[aria-current="page"]{background:#9b6416;box-shadow:none}
+html[data-theme="light"] .window-dots span{background:#454c47;box-shadow:inset 0 2.4px 1.6px #0009,0 .9px 0 #fff,0 -.8px 0 #7b837d}
+html[data-theme="light"] .window-dots span[aria-current="page"]{background:#d2901f;box-shadow:0 .9px 0 #fff,0 -.8px 0 #7b837d}
 html[data-theme="light"] .window-mode{background:linear-gradient(145deg,#fcfdf7,#9ba5a0 35%,#5e6963 70%,#e3e7df);box-shadow:0 1px 0 #ffffffb3,0 3px 6px #00000030}
 html[data-theme="light"] .window-mode-inner{background:radial-gradient(ellipse at 45% 20%,#fafbf4,#e3e7df 78%);box-shadow:inset 0 1px 3px #00000030}
 html[data-theme="light"] .window-mode svg [stroke="#ededed"]{stroke:#242b26}
@@ -530,6 +530,14 @@ html[data-theme="light"] .luce-window-shade{opacity:.25}
 /* The "Tap dial to close" line under the enlarged dial is not shown. The dial's label still tells screen readers it closes on a tap. */
 .gauge-detail .detail-shell p{display:none!important}
 /* smoother-enlarge:end */
+/* window-dots-cutouts:start */
+/* The window dots are holes cut into the dash, like the shift lights: a dark recess with a shadow under
+   the upper lip and a light lower edge. The dot for the window in view is lit from behind in one flat colour. */
+.window-dots{gap:7px;right:max(15px,env(safe-area-inset-right))}
+.window-dots span{width:8px;height:8px;background:radial-gradient(circle at 50% 64%,#1c2626,#090d0e);box-shadow:inset 0 2.4px 1.6px #000e,0 .9px 0 #8a9591a6,0 -.8px 0 #000}
+.window-dots span[aria-current="page"]{background:#ffe77c;box-shadow:0 .9px 0 #8a9591a6,0 -.8px 0 #000}
+/* window-dots-cutouts:end */
+
 
 
 

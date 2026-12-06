@@ -380,6 +380,19 @@ changed.
 - `detailOpeningFrames` is no longer used by the dashboard; it and its tests are kept.
 - The variant script is archived at `scripts/archive/build-variant-smoother-enlarge.py`.
 
+## 19. Window dots as cut-out holes (revision 34)
+
+The five dots on the right edge that show which window is in view are drawn as holes cut
+into the dash, matching the shift lights.
+
+- Size: 8 px across, up from 5 px, so the recess is visible. They sit 15 px from the right
+  edge, clear of the right-hand dial.
+- Unlit: a dark recess with a shadow under its upper lip and a light lower edge.
+- Lit, for the window in view: one flat colour filling the hole (`#ffe77c`, the amber of the
+  shift lights), with no shadow across it and no glow.
+- Light theme: darker holes on the pale dash, and a deeper amber (`#d2901f`) for the lit one.
+  These rules live in `assets/themes/light.css`.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.
