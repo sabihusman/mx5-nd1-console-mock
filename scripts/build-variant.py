@@ -12,6 +12,7 @@ Variant changes (proposal, not accepted design):
     Needle  the solid hub becomes an open ring with a small pin, so the digits
             under the pivot stay readable.
     Tach    the gear box moves down slightly to clear the number.
+    Size    ?size=90, 80 or 70 shrinks both numbers by 10, 20 or 30 percent.
     Font    chosen with ?font= : din (default), thin, rounded or current. These
             are fonts already on the device, so they differ between phones and
             computers; nothing is downloaded or embedded.
@@ -41,7 +42,7 @@ start = out.index("+text(150,84,'RPM',13,C.yellow,'letter-spacing=\"2.4\"')")
 end_marker = "+text(150,186,'3,600',39,C.ink,'id=\"tach-number\"')"
 end = out.index(end_marker, start) + len(end_marker)
 tach = ("+text(150,82,'RPM',13,C.yellow,'letter-spacing=\"2.4\"')+text(150,97,'× 1000',10,C.muted,'letter-spacing=\"1.5\"')"
-        "+text(150,178,'3,600',80,C.ink,'id=\"tach-number\" class=\"luce-number\" style=\"font-weight:300\"')"
+        "+text(150,(150+28.8*LUCE_SCALE).toFixed(1),'3,600',(80*LUCE_SCALE).toFixed(1),C.ink,'id=\"tach-number\" class=\"luce-number\" style=\"font-weight:300\"')"
         "+`<rect x=\"127\" y=\"195\" width=\"46\" height=\"42\" rx=\"3\" fill=\"#121711\" stroke=\"#8d8e65\" stroke-width=\".8\"/>`"
         "+text(150,229,'3',36,C.yellow,'id=\"tach-gear\"')+text(150,257,'GEAR',11,C.muted,'id=\"tach-gear-caption\" letter-spacing=\"1.4\"')"
         "+`<path id=\"tach-target\" d=\"M146 24L154 24L150 34Z\" fill=\"#e5dcb5\" opacity=\"0\"/>`+needle('tach-hand',C.yellow,116,2.4,1,true)+'</g>'")
@@ -51,13 +52,13 @@ out = patch(out, "return gauge('Engine speed',path(137,-136,136,'#202723',1)", "
 # ---------------------------------------------------------------- road speed
 out = patch(out,
     "text(150,206,'46',64,C.ink,'id=\"speed-number\" style=\"font-weight:300\"')+text(150,227,unit,15,C.muted,'letter-spacing=\"1\"')",
-    "text(150,187,'46',104,C.ink,'id=\"speed-number\" class=\"luce-number\" style=\"font-weight:300\"')+text(150,211,unit,15,C.muted,'letter-spacing=\"1\"')")
+    "text(150,(150+37.4*LUCE_SCALE).toFixed(1),'46',(104*LUCE_SCALE).toFixed(1),C.ink,'id=\"speed-number\" class=\"luce-number\" style=\"font-weight:300\"')+text(150,(174+37.4*LUCE_SCALE).toFixed(1),unit,15,C.muted,'letter-spacing=\"1\"')")
 out = patch(out, "needle('speed-hand',C.orange,124,3.3,12);return gauge('Road speed',s,", "needle('speed-hand',C.orange,124,3.3,12,true);return gauge('Road speed','<g class=\"luce-face\">'+s+'</g>',")
 
 # ---------------------------------------------------------------- font choice
 out = patch(out,
     "const pages=['drive','engine','session','dynamics','school'];",
-    "const pages=['drive','engine','session','dynamics','school'];\n{const f=new URLSearchParams(location.search).get('font');document.documentElement.dataset.numfont=['din','thin','rounded','current'].includes(f)?f:'din'}")
+    "const pages=['drive','engine','session','dynamics','school'];\n{const f=new URLSearchParams(location.search).get('font');document.documentElement.dataset.numfont=['din','thin','rounded','current'].includes(f)?f:'din'}\nconst LUCE_SCALE=({'90':.9,'80':.8,'70':.7})[new URLSearchParams(location.search).get('size')]||1;")
 
 css = '''
 /* central-numbers-variant:start */
