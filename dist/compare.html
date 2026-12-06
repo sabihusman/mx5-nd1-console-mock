@@ -11,21 +11,24 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
 @media(max-height:520px){.toolbar{padding:4px 8px 2px;gap:4px 12px}button{min-height:30px;padding:0 10px;font-size:12px}.hint{display:none}#phone{border-radius:12px}}
 </style></head><body>
 <div class="toolbar">
- <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="current" aria-pressed="true">Current · rev 33</button><button data-design="previous" aria-pressed="false">Previous · rev 32</button><button data-design="rev31" aria-pressed="false">Rev 31</button><button data-design="rev30" aria-pressed="false">Rev 30</button></div>
+ <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="central" aria-pressed="false">Variant · central numbers</button><button data-design="current" aria-pressed="true">Current · rev 33</button><button data-design="previous" aria-pressed="false">Previous · rev 32</button><button data-design="rev31" aria-pressed="false">Rev 31</button><button data-design="rev30" aria-pressed="false">Rev 30</button></div>
  <div class="group" role="group" aria-label="Window"><span>WINDOW</span><button data-page="drive" aria-pressed="true">Driving</button><button data-page="engine" aria-pressed="false">Engine</button><button data-page="session" aria-pressed="false">Session</button><button data-page="dynamics" aria-pressed="false">Dynamics</button><button data-page="school" aria-pressed="false">School</button></div>
  <div class="group" role="group" aria-label="Theme"><span>THEME</span><button data-theme="dark" aria-pressed="true">Dark</button><button data-theme="light" aria-pressed="false">Light</button></div>
+ <div class="group" role="group" aria-label="Number font"><span>FONT</span><button data-font="din" aria-pressed="true">DIN</button><button data-font="thin" aria-pressed="false">Thin</button><button data-font="rounded" aria-pressed="false">Rounded</button><button data-font="current" aria-pressed="false">Current</button></div>
  <div class="group" role="group" aria-label="Warning sample"><span>WARNING</span><button data-warn="none" aria-pressed="true">None</button><button data-warn="coolant" aria-pressed="false">Coolant</button><button data-warn="voltage" aria-pressed="false">Voltage</button></div>
 </div>
 <div class="workspace" id="workspace"><div id="phone"><iframe id="frame" title="Dashboard design under review" allow="accelerometer; gyroscope; geolocation"></iframe></div></div>
 <p class="hint" id="hint"></p>
 <script>
 const designs={
+ central:{file:'variant-central.html',warn:true,font:true,hint:'Variant · large centred speed and RPM numbers behind the needle · FONT switches the typeface on those two dials; fonts come from this device, so they differ between phone and computer'},
  current:{file:'dashboard.html',warn:true,hint:'Current design · revision 33 · each driving mode has its own demo run; change mode on the School window'},
  previous:{file:'dashboard-rev32.html',warn:true,hint:'Previous design · revision 32 · kept for reference'},
  rev31:{file:'dashboard-rev31.html',warn:true,hint:'Revision 31 · kept for reference'},
  rev30:{file:'dashboard-rev30.html',warn:false,hint:'Revision 30 · the original handoff design · kept for reference'}
 };
-const state={design:'current',page:'drive',warn:'none',theme:'dark'};
+const state={design:'current',page:'drive',warn:'none',theme:'dark',font:'din'};
+if(new URLSearchParams(location.search).get('design')==='central')state.design='central';
 const THEME_KEY='mx5-study-theme-v1';
 const frame=document.getElementById('frame');
 // The compare page owns the theme: every load starts in the theme chosen here, Dark by default,
@@ -35,17 +38,18 @@ function applyTheme(){try{const s=frame.contentDocument.getElementById('theme-mo
 frame.addEventListener('load',applyTheme);
 function load(){
  const d=designs[state.design];saveTheme();
- frame.src=d.file+'?page='+state.page+(d.warn&&state.warn!=='none'?'&warn='+state.warn:'');
+ frame.src=d.file+'?page='+state.page+(d.warn&&state.warn!=='none'?'&warn='+state.warn:'')+(d.font?'&font='+state.font:'');
 }
 function sync(){
- for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn','theme'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
+ for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn','theme','font'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
  for(const b of document.querySelectorAll('[data-warn]'))b.disabled=!designs[state.design].warn;
+ for(const b of document.querySelectorAll('[data-font]'))b.disabled=!designs[state.design].font;
  document.getElementById('hint').textContent=designs[state.design].hint;
 }
 document.querySelector('.toolbar').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.theme!==undefined){state.theme=b.dataset.theme;saveTheme();applyTheme();sync();return}
- for(const key of ['design','page','warn'])if(b.dataset[key]!==undefined)state[key]=b.dataset[key];
+ for(const key of ['design','page','warn','font'])if(b.dataset[key]!==undefined)state[key]=b.dataset[key];
  load();sync();
 });
 function fit(){const r=document.getElementById('workspace').getBoundingClientRect();document.documentElement.style.setProperty('--scale',Math.min(1,(r.width-8)/874,(r.height-8)/402));}
