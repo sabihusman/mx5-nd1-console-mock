@@ -63,17 +63,24 @@ from how directly the sun faces the screen. It updates as the car turns.
 
 ## 6. Sun compass
 
-A 64.4 px dial in the top-left corner of the Driving window, 8 px from the edges, matching
+A 51.5 px dial in the top-left corner of the Driving window, 8 px from the edges, matching
 the navigation buttons. The car points up; the ring rotates to show north (red N and tick);
 the sun dot sits at its bearing relative to the car, nearer the centre when higher. It is
 shown only on Driving. This is not the deferred Luce-style compass gauge.
 
 ### Settings button
 
-A 64.4 px settings button sits in the top-right corner, 8 px from the edges, built like
+A 51.5 px settings button sits in the top-right corner, 8 px from the edges, built like
 the bottom navigation buttons (graphite rim, recessed face, ice-blue lower accent). The
 four corners now hold four equal circles. It replaces the two small top-right buttons;
 the focus-view button is hidden and that view stays available with the F key.
+
+### Corner dial size
+
+All four corner circles (sun compass, settings and the two window buttons) are 51.5 px,
+20% smaller than the earlier 64.4 px. Rims, accents and the direction chevrons shrink in
+proportion, and each circle stays 8 px from the screen edges. 10% and 20% reductions were
+compared on the compare page before 20% was chosen.
 
 ## 7. Peak G on the G-force dial
 

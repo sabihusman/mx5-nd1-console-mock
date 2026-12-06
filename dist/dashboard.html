@@ -240,16 +240,16 @@ body[data-page="engine"] .strip-item strong small{font-size:12px}
  body:not([data-page="drive"]):not([data-page="dynamics"]) .readout-strip{transform:none}
 }
 
-/* Selected B: recessed graphite destination controls. Visual circle 64.4px (15% larger);
-   92x64.4px semantic button includes the adjacent direction chevron. */
-.window-nav{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));z-index:11;display:block;width:92px;height:64.4px;padding:0;border:0;border-radius:32.2px;background:transparent;box-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+/* Selected B: recessed graphite destination controls. Visual circle 51.52px (the earlier 64.4px reduced by 20%);
+   73.6x51.52px semantic button includes the adjacent direction chevron. */
+.window-nav{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));z-index:11;display:block;width:73.6px;height:51.52px;padding:0;border:0;border-radius:25.76px;background:transparent;box-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
 .window-nav.prev{left:max(8px,env(safe-area-inset-left))}.window-nav.next{right:max(8px,env(safe-area-inset-right))}
-.window-mode{display:block;position:relative;box-sizing:border-box;width:64.4px;height:64.4px;padding:2.3px;border-radius:50%;background:linear-gradient(145deg,#87938f,#273131 35%,#111a1b 70%,#566560);box-shadow:0 1px 0 #b6c8be44,0 4px 10px #0009;pointer-events:none}
+.window-mode{display:block;position:relative;box-sizing:border-box;width:51.52px;height:51.52px;padding:1.84px;border-radius:50%;background:linear-gradient(145deg,#87938f,#273131 35%,#111a1b 70%,#566560);box-shadow:0 1px 0 #b6c8be44,0 4px 10px #0009;pointer-events:none}
 .window-nav.next .window-mode{margin-left:auto}
 .window-mode-inner{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(ellipse at 45% 20%,#25312e,#0b1213 78%);box-shadow:inset 0 2px 5px #000d}
-.window-mode:after{content:"";position:absolute;inset:3.45px;border-radius:50%;border-bottom:2.3px solid var(--mode-accent);pointer-events:none}
+.window-mode:after{content:"";position:absolute;inset:2.76px;border-radius:50%;border-bottom:1.84px solid var(--mode-accent);pointer-events:none}
 .window-mode svg{width:100%;height:100%;display:block}.window-mode svg>path[opacity="0.07"]{display:none}
-.window-direction{position:absolute;bottom:5.75px;color:#d6d6d6;font:17.25px Arial;pointer-events:none}.window-nav.prev .window-direction{left:75.9px}.window-nav.next .window-direction{right:75.9px}
+.window-direction{position:absolute;bottom:4.6px;color:#d6d6d6;font:13.8px Arial;pointer-events:none}.window-nav.prev .window-direction{left:60.72px}.window-nav.next .window-direction{right:60.72px}
 .window-nav:active{transform:none}.window-nav:active .window-mode{filter:brightness(1.15)}
 .window-nav:focus-visible{outline:2px solid #cacaca;outline-offset:3px}
 .window-dots{display:flex;flex-direction:column;left:auto;right:max(16px,env(safe-area-inset-right));top:50%;bottom:auto;transform:translateY(-50%);gap:8px;height:auto;z-index:12;pointer-events:none}
@@ -381,7 +381,7 @@ body.has-warning:after{content:"";position:fixed;inset:0;z-index:20;pointer-even
 /* 5 · sun-driven reflections */
 .glass-sweep{transform:rotate(calc(var(--light-angle) + 34deg + var(--dial-shift,0)*7deg))}
 .lens:before{background:radial-gradient(ellipse 75% 65% at calc(var(--light-x) - var(--dial-shift,0)*9%) var(--light-y),rgba(var(--light-color),.2),rgba(var(--light-color),.06) 48%,transparent 78%)}
-.sun-compass{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));width:64.4px;height:64.4px;z-index:8;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
+.sun-compass{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));width:51.52px;height:51.52px;z-index:8;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
 .sun-compass[hidden],body:not([data-page="drive"]) .sun-compass{display:none}
 .sun-compass svg{display:block;width:100%;height:100%;overflow:visible}
 .sc-ring{fill:#101415;stroke:#7b8583;stroke-width:1.1}.sc-t{stroke:#8d9794;stroke-width:1;fill:none}.sc-mid{fill:none;stroke:#6d777455;stroke-width:.6;stroke-dasharray:1.5 2.5}
@@ -406,7 +406,7 @@ html[data-theme="light"] :is(.instrument,.detail-face).shift-cue .lens>svg line[
 @media(prefers-reduced-motion:reduce){:is(.instrument,.detail-face) .lens>svg :is(text,line){transition:none}}
 /* top-right settings button, built like the bottom navigation buttons */
 .header-end #focus{display:none}
-.header-end #drawer-toggle{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:64.4px!important;height:64.4px!important;padding:0;border:0;border-radius:50%;background:transparent;opacity:1;z-index:11;--mode-accent:#95c9dd;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.header-end #drawer-toggle{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:51.52px!important;height:51.52px!important;padding:0;border:0;border-radius:50%;background:transparent;opacity:1;z-index:11;--mode-accent:#95c9dd;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
 .header-end #drawer-toggle:active .window-mode{filter:brightness(1.15)}
 .header-end #drawer-toggle:focus-visible{outline:2px solid #cacaca;outline-offset:3px}
 .window-mode .settings-knob{fill:#0b1213}
