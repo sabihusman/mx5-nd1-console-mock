@@ -20,7 +20,7 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
 <p class="hint" id="hint"></p>
 <script>
 const designs={
- lights:{file:'variant-lights.html',warn:true,hint:'Variant · the ring around the tachometer is replaced by nine back-lit cut-outs above it · amber as revs near the shift window, green inside it, red past it'},
+ lights:{file:'variant-lights.html',warn:true,hint:'Variant · the ring around the tachometer is replaced by nine back-lit cut-outs above it, with no halo · amber as revs near the shift window, green inside it, red past it'},
  current:{file:'dashboard.html',warn:true,hint:'Current design · revision 34 · large centred speed and RPM numbers behind the needle'},
  previous:{file:'dashboard-rev33.html',warn:true,hint:'Previous design · revision 33 · kept for reference'},
  rev32:{file:'dashboard-rev32.html',warn:true,hint:'Revision 32 · kept for reference'},
@@ -31,7 +31,7 @@ const state={design:'current',page:'drive',warn:'none',theme:'dark'};
 if(new URLSearchParams(location.search).get('design')==='lights')state.design='lights';
 const THEME_KEY='mx5-study-theme-v1';
 // Bump when a design file changes, so a browser never shows a stale copy of it inside the frame.
-const BUILD='rev34-lights-1';
+const BUILD='rev34-lights-2';
 const frame=document.getElementById('frame');
 // The compare page owns the theme: every load starts in the theme chosen here, Dark by default,
 // whatever was last saved by a dashboard on this site.

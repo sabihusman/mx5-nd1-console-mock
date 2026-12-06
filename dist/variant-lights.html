@@ -744,11 +744,10 @@ function shiftLightRow(){
   '<linearGradient id="sl-shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".85"/><stop offset=".5" stop-color="#000" stop-opacity="0"/></linearGradient>'+
   '<radialGradient id="sl-off" cx=".5" cy=".6" r=".6"><stop stop-color="#1c2626"/><stop offset="1" stop-color="#090d0e"/></radialGradient>';
  for(const [name,[hot,mid,deep]] of Object.entries(SHIFT_LAMPS))defs+=`<radialGradient id="sl-lit-${name}" cx=".5" cy=".6" r=".62"><stop stop-color="${hot}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${deep}"/></radialGradient>`+
-  `<radialGradient id="sl-bloom-${name}"><stop offset=".3" stop-color="${mid}" stop-opacity=".5"/><stop offset=".55" stop-color="${mid}" stop-opacity=".16"/><stop offset="1" stop-color="${mid}" stop-opacity="0"/></radialGradient>`+
   `<linearGradient id="sl-wall-${name}" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="${mid}" stop-opacity="0"/><stop offset="1" stop-color="${hot}" stop-opacity=".95"/></linearGradient>`;
  // Gradients are referenced from attributes, never from CSS: slot ids are namespaced and only attribute references follow them.
  const names=Object.keys(SHIFT_LAMPS);let s='';for(let i=0;i<9;i++){const x=62+i*22,y=-12.5;
-  s+=`<g id="shift-light-${i}" class="shift-light" data-state="off">`+names.map(n=>`<circle class="sl-on sl-${n}" cx="${x}" cy="${y}" r="16" fill="url(#sl-bloom-${n})"/>`).join('')+
+  s+=`<g id="shift-light-${i}" class="shift-light" data-state="off">`+
    `<circle cx="${x}" cy="${y}" r="6.6" fill="#020405"/><circle cx="${x}" cy="${y+.8}" r="5.5" fill="url(#sl-off)"/>`+names.map(n=>`<circle class="sl-on sl-${n}" cx="${x}" cy="${y+.8}" r="5.5" fill="url(#sl-lit-${n})"/>`).join('')+
    `<circle cx="${x}" cy="${y}" r="6.6" fill="url(#sl-shade)"/>`+names.map(n=>`<circle class="sl-on sl-${n}" cx="${x}" cy="${y}" r="6.1" fill="none" stroke="url(#sl-wall-${n})" stroke-width="1"/>`).join('')+
    `<circle cx="${x}" cy="${y}" r="7.1" fill="none" stroke="url(#sl-rim)" stroke-width="1.1"/></g>`}
