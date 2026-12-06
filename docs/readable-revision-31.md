@@ -242,6 +242,31 @@ it sweeps quickly to a new value, runs slightly past it and settles.
 - Other needles (Drive School score, brake marker, blip target) are unchanged.
 - The variant script is archived at `scripts/archive/build-variant-needles.py`.
 
+## 14. Revision 34 · Central numbers
+
+The outgoing design, with every change in sections 10 to 13, is frozen as
+`dist/dashboard-rev33.html`.
+
+On the road speed and engine speed dials the reading is now a large number centred on the
+dial and drawn behind the needle.
+
+| Dial | Number height, revision 33 | Revision 34 |
+|---|---|---|
+| Road speed | 64 | 83.2 |
+| Engine speed | 39 | 64 |
+
+- Sizes are the "20% smaller" option from the mock-up; full size (104 and 80) was judged too
+  big.
+- The needle's solid hub is an open ring with a small pin, so digits under the pivot stay
+  readable.
+- Digits are fixed-width, so the number does not shift sideways as it changes.
+- On the tachometer the gear box moved down 4 units and the gear digit went from 39 to 36.
+- Everything on these two dials uses the "Rounded" font stack: SF Rounded where the device
+  has it, otherwise the system font (Segoe UI on Windows). Nothing is downloaded or embedded,
+  so the look differs between devices. The rest of the dashboard keeps Helvetica Neue / Arial.
+- DIN and a thin weight were also mocked up and not chosen.
+- The patch script is archived at `scripts/archive/build-variant-rev34.py`.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.

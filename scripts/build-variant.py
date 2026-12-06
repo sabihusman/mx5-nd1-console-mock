@@ -1,21 +1,21 @@
-"""Build the "central numbers" design variant from the current dashboard.
+"""Build the "shift lights" design variant from the current dashboard.
 
-dist/dashboard.html (revision 33) is never modified. This script applies a list
-of source patches plus a CSS block and writes dist/variant-central.html.
+dist/dashboard.html (revision 34) is never modified. This script applies a list
+of source patches plus a CSS block and writes dist/variant-lights.html.
 dist/compare.html flips between the variant and the accepted revisions.
 
 Variant changes (proposal, not accepted design):
-  Road speed and engine speed dials
-    Number  the reading becomes a large number centred on the dial, drawn behind
-            the needle. Road speed grows from 64 to 104 units, engine speed from
-            39 to 80.
-    Needle  the solid hub becomes an open ring with a small pin, so the digits
-            under the pivot stay readable.
-    Tach    the gear box moves down slightly to clear the number.
-    Size    ?size=90, 80 or 70 shrinks both numbers by 10, 20 or 30 percent.
-    Font    chosen with ?font= : din (default), thin, rounded or current. These
-            are fonts already on the device, so they differ between phones and
-            computers; nothing is downloaded or embedded.
+  Shift cue on the tachometer
+    Today   a ring of 18 bars wraps the outside of the dial and fills with revs,
+            which repeats what the needle already shows.
+    Variant the ring goes. A straight row of nine round holes sits above the
+            dial, drawn as cut-outs in the dash with a lamp set back behind each:
+            a bevelled edge, a shadow under the upper lip, a hot centre, light on
+            the lower wall of the hole and a soft glow spilling onto the dash.
+            The lamps fill from both ends towards the middle in amber over the
+            last fifth of the revs below the mode's shift window, all turn green
+            inside the window, and all turn red once it is passed. They stay dark
+            whenever the existing cue rules say a shift cue does not apply.
 """
 from pathlib import Path
 
@@ -32,49 +32,45 @@ def patch(text, old, new, count=1):
 
 out = src
 
-# ---------------------------------------------------------------- needle hub
-out = patch(out,
-    "function needle(id,color=C.orange,len=116,width=3,tail=18){return `<g id=\"${id}\" class=\"needle\">",
-    "function needle(id,color=C.orange,len=116,width=3,tail=18,open=false){if(open)return `<g id=\"${id}\" class=\"needle\"><path id=\"${id}-blade\" d=\"M${150-width*.65} ${150+tail} L${150-width} 140 L149 ${150-len} Q150 ${148-len} 151 ${150-len} L${150+width} 140 L${150+width*.65} ${150+tail}Z\" fill=\"${color}\"/><circle class=\"needle-ring\" cx=\"150\" cy=\"150\" r=\"7\" fill=\"none\" stroke=\"#aab3ab\" stroke-width=\"1.5\"/><circle class=\"needle-pin\" cx=\"150\" cy=\"150\" r=\"2.6\" fill=\"#191d1b\" stroke=\"#aab3ab\" stroke-width=\".8\"/></g>`;return `<g id=\"${id}\" class=\"needle\">")
-
-# ---------------------------------------------------------------- engine speed
-start = out.index("+text(150,84,'RPM',13,C.yellow,'letter-spacing=\"2.4\"')")
-end_marker = "+text(150,186,'3,600',39,C.ink,'id=\"tach-number\"')"
-end = out.index(end_marker, start) + len(end_marker)
-tach = ("+text(150,82,'RPM',13,C.yellow,'letter-spacing=\"2.4\"')+text(150,97,'× 1000',10,C.muted,'letter-spacing=\"1.5\"')"
-        "+text(150,(150+28.8*LUCE_SCALE).toFixed(1),'3,600',(80*LUCE_SCALE).toFixed(1),C.ink,'id=\"tach-number\" class=\"luce-number\" style=\"font-weight:300\"')"
-        "+`<rect x=\"127\" y=\"195\" width=\"46\" height=\"42\" rx=\"3\" fill=\"#121711\" stroke=\"#8d8e65\" stroke-width=\".8\"/>`"
-        "+text(150,229,'3',36,C.yellow,'id=\"tach-gear\"')+text(150,257,'GEAR',11,C.muted,'id=\"tach-gear-caption\" letter-spacing=\"1.4\"')"
-        "+`<path id=\"tach-target\" d=\"M146 24L154 24L150 34Z\" fill=\"#e5dcb5\" opacity=\"0\"/>`+needle('tach-hand',C.yellow,116,2.4,1,true)+'</g>'")
-out = out[:start] + tach + out[end:]
-out = patch(out, "return gauge('Engine speed',path(137,-136,136,'#202723',1)", "return gauge('Engine speed','<g class=\"luce-face\">'+path(137,-136,136,'#202723',1)")
-
-# ---------------------------------------------------------------- road speed
-out = patch(out,
-    "text(150,206,'46',64,C.ink,'id=\"speed-number\" style=\"font-weight:300\"')+text(150,227,unit,15,C.muted,'letter-spacing=\"1\"')",
-    "text(150,(150+37.4*LUCE_SCALE).toFixed(1),'46',(104*LUCE_SCALE).toFixed(1),C.ink,'id=\"speed-number\" class=\"luce-number\" style=\"font-weight:300\"')+text(150,(174+37.4*LUCE_SCALE).toFixed(1),unit,15,C.muted,'letter-spacing=\"1\"')")
-out = patch(out, "needle('speed-hand',C.orange,124,3.3,12);return gauge('Road speed',s,", "needle('speed-hand',C.orange,124,3.3,12,true);return gauge('Road speed','<g class=\"luce-face\">'+s+'</g>',")
-
-# ---------------------------------------------------------------- font choice
-out = patch(out,
-    "const pages=['drive','engine','session','dynamics','school'];",
-    "const pages=['drive','engine','session','dynamics','school'];\n{const f=new URLSearchParams(location.search).get('font');document.documentElement.dataset.numfont=['din','thin','rounded','current'].includes(f)?f:'din'}\nconst LUCE_SCALE=({'90':.9,'80':.8,'70':.7})[new URLSearchParams(location.search).get('size')]||1;")
+lights = r'''/* shift-lights:start */
+// One state per lamp: off, amber, green (inside the shift window) or red (past it).
+// Lamps fill from both ends towards the middle over the last fifth of the revs below the window.
+function shiftLightStates(rpm,band,eligible,cue,late,count=9){
+ const states=Array(count).fill('off');if(!band||!eligible||!Number.isFinite(rpm))return states;
+ if(cue)return states.fill('green');if(late)return states.fill('red');if(rpm>band[1])return states.fill('amber');
+ const start=band[0]*.8,pairs=Math.floor(count/2),lit=Math.max(0,Math.min(pairs,Math.ceil((rpm-start)/(band[0]-start)*pairs)));
+ for(let i=0;i<lit;i++)states[i]=states[count-1-i]='amber';
+ return states}
+/* shift-lights:end */
+const SHIFT_LAMPS={amber:['#fffbe2','#ffe77c','#c99a1e'],green:['#efffF6','#74e3a2','#2b8f5c'],red:['#ffece8','#ff6f60','#b02a22']};
+function shiftLightRow(){
+ let defs='<linearGradient id="sl-rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000"/><stop offset=".5" stop-color="#141a1a"/><stop offset="1" stop-color="#8a9591"/></linearGradient>'+
+  '<linearGradient id="sl-shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".85"/><stop offset=".5" stop-color="#000" stop-opacity="0"/></linearGradient>'+
+  '<radialGradient id="sl-off" cx=".5" cy=".6" r=".6"><stop stop-color="#1c2626"/><stop offset="1" stop-color="#090d0e"/></radialGradient>';
+ for(const [name,[hot,mid,deep]] of Object.entries(SHIFT_LAMPS))defs+=`<radialGradient id="sl-lit-${name}" cx=".5" cy=".6" r=".62"><stop stop-color="${hot}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${deep}"/></radialGradient>`+
+  `<radialGradient id="sl-bloom-${name}"><stop offset=".3" stop-color="${mid}" stop-opacity=".5"/><stop offset=".55" stop-color="${mid}" stop-opacity=".16"/><stop offset="1" stop-color="${mid}" stop-opacity="0"/></radialGradient>`+
+  `<linearGradient id="sl-wall-${name}" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="${mid}" stop-opacity="0"/><stop offset="1" stop-color="${hot}" stop-opacity=".95"/></linearGradient>`;
+ // Gradients are referenced from attributes, never from CSS: slot ids are namespaced and only attribute references follow them.
+ const names=Object.keys(SHIFT_LAMPS);let s='';for(let i=0;i<9;i++){const x=62+i*22,y=-12.5;
+  s+=`<g id="shift-light-${i}" class="shift-light" data-state="off">`+names.map(n=>`<circle class="sl-on sl-${n}" cx="${x}" cy="${y}" r="16" fill="url(#sl-bloom-${n})"/>`).join('')+
+   `<circle cx="${x}" cy="${y}" r="6.6" fill="#020405"/><circle cx="${x}" cy="${y+.8}" r="5.5" fill="url(#sl-off)"/>`+names.map(n=>`<circle class="sl-on sl-${n}" cx="${x}" cy="${y+.8}" r="5.5" fill="url(#sl-lit-${n})"/>`).join('')+
+   `<circle cx="${x}" cy="${y}" r="6.6" fill="url(#sl-shade)"/>`+names.map(n=>`<circle class="sl-on sl-${n}" cx="${x}" cy="${y}" r="6.1" fill="none" stroke="url(#sl-wall-${n})" stroke-width="1"/>`).join('')+
+   `<circle cx="${x}" cy="${y}" r="7.1" fill="none" stroke="url(#sl-rim)" stroke-width="1.1"/></g>`}
+ return `<svg id="rpm-shift-ring" class="shift-ring shift-lights" viewBox="0 0 300 300" aria-hidden="true"><defs>${defs}</defs>${s}</svg>`}
+function updateShiftLights(state,rpm){const s=shiftLightStates(rpm,shiftCueBand(mode),!['context-only','unavailable'].includes(state.status),state.cue,state.late);for(let i=0;i<9;i++)setAttr('shift-light-'+i,'data-state',s[i])}
+function shiftRing(){return shiftLightRow()}
+function shiftRingOld(){let tracks='',bars='';'''
+out = patch(out, "function shiftRing(){let tracks='',bars='';", lights)
+out = patch(out, "ringCueActive=state.cue;for(const el of rings){", "ringCueActive=state.cue;updateShiftLights(state,r.rpm);for(const el of rings){")
 
 css = '''
-/* central-numbers-variant:start */
-.luce-number{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum","lnum";letter-spacing:-1px}
-html[data-numfont="din"] .luce-face text{font-family:"DIN Alternate","Bahnschrift","DIN 2014","Roboto Condensed","Arial Narrow",sans-serif}
-html[data-numfont="din"] .luce-face .luce-number{font-weight:300!important;letter-spacing:0}
-html[data-numfont="thin"] .luce-face text{font-family:"Helvetica Neue","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
-html[data-numfont="thin"] .luce-face .luce-number{font-weight:200!important}
-html[data-numfont="rounded"] .luce-face text{font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Arial Rounded MT Bold",system-ui,sans-serif}
-html[data-numfont="rounded"] .luce-face .luce-number{font-weight:300!important}
-html[data-theme="light"] .needle-ring,html[data-theme="light"] .needle-pin{stroke:#4d554c}
-html[data-theme="light"] .needle-pin{fill:#f3f1e8}
-/* central-numbers-variant:end */
+/* shift-lights-variant:start */
+.shift-light .sl-on{display:none}
+.shift-light[data-state="amber"] .sl-amber,.shift-light[data-state="green"] .sl-green,.shift-light[data-state="red"] .sl-red{display:inline}
+/* shift-lights-variant:end */
 '''
-out = patch(out, '/* mode-dial:end */', '/* mode-dial:end */' + css)
-out = out.replace('</title>', ' · Central numbers variant</title>', 1)
+out = patch(out, '/* central-numbers-revision-34:end */', '/* central-numbers-revision-34:end */' + css)
+out = out.replace('</title>', ' · Shift lights variant</title>', 1)
 
-(root / 'dist/variant-central.html').write_text(out, encoding='utf-8', newline=chr(10))
-print('Built dist/variant-central.html')
+(root / 'dist/variant-lights.html').write_text(out, encoding='utf-8', newline=chr(10))
+print('Built dist/variant-lights.html')

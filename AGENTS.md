@@ -3,7 +3,7 @@
 
 ## Miata Telemetry App
 
-UI mock of an instrument console for a 2016 MX-5 ND1 six-speed manual, with synthetic telemetry. Plain HTML, CSS, SVG and JavaScript in one file, no npm dependencies; Python build script, Node test runner. The iOS vehicle app is not started. Required function is in `archive/ORIGINAL-FUNCTIONAL-SCOPE.html`; current design (revision 33) is `dist/dashboard.html` plus `docs/readable-revision-31.md`, which covers revisions 31 to 33; planning output goes to `_bmad-output/`.
+UI mock of an instrument console for a 2016 MX-5 ND1 six-speed manual, with synthetic telemetry. Plain HTML, CSS, SVG and JavaScript in one file, no npm dependencies; Python build script, Node test runner. The iOS vehicle app is not started. Required function is in `archive/ORIGINAL-FUNCTIONAL-SCOPE.html`; current design (revision 34) is `dist/dashboard.html` plus `docs/readable-revision-31.md`, which covers revisions 31 to 34; planning output goes to `_bmad-output/`.
 
 ## Policy
 
