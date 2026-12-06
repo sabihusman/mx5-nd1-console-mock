@@ -486,8 +486,6 @@ html[data-theme="light"] .mode-rotary{--mode-dim:#606562}
 /* Road speed and engine speed: a large centred reading behind the needle, in the Rounded stack. */
 .luce-face text{font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Arial Rounded MT Bold",system-ui,sans-serif}
 .luce-number{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum","lnum";letter-spacing:-1px;font-weight:300!important}
-html[data-theme="light"] .needle-ring,html[data-theme="light"] .needle-pin{stroke:#4d554c}
-html[data-theme="light"] .needle-pin{fill:#f3f1e8}
 /* central-numbers-revision-34:end */
 /* shift-lights-style:start */
 .shift-light .sl-on{display:none}
@@ -505,6 +503,16 @@ html[data-theme="light"] .needle-pin{fill:#f3f1e8}
 .main-three>.flank:first-child{left:0;right:auto}
 .main-three>.flank:last-child{right:0;left:auto}
 /* main-three-alignment:end */
+/* number-window:start */
+.gloss-stop{stop-color:rgb(var(--light-color,255,245,224))}
+.gloss-fill{fill:rgb(var(--light-color,255,245,224))}
+.pivot-gloss{transform-origin:150px 150px;transform:rotate(var(--gloss-turn,-28deg))}
+.pivot-sheen{opacity:calc(.3 + var(--light-opacity,.8)*.7)}
+.pivot-glint{opacity:calc((.3 + var(--light-opacity,.8)*.7)*1.3)}
+html[data-theme="light"] .luce-window{fill:#eceee6}
+html[data-theme="light"] .luce-window-shade{opacity:.25}
+/* number-window:end */
+
 
 
 
@@ -619,7 +627,34 @@ function arc(r,a,b){const p=polar(r,a),q=polar(r,b);return `M${p.x},${p.y} A${r}
 const path=(r,a,b,c,w=2,attrs='')=>`<path d="${arc(r,a,b)}" fill="none" stroke="${c}" stroke-width="${w}" ${attrs}/>`;
 function text(x,y,value,size=12,fill=C.ink,attrs=''){return `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" style="fill:${fill}" ${attrs}>${value}</text>`}
 function scale({min=0,max=8,step=.1,major=1,start=-136,end=136,r=130,labelR=109,color=C.ink,accent=null,format=v=>v,font=18}){let s='';for(let v=min;v<=max+step/2;v+=step){let a=start+(v-min)/(max-min)*(end-start),big=Math.abs(v/major-Math.round(v/major))<.001,half=Math.abs(v/(major/2)-Math.round(v/(major/2)))<.001,c=accent&&v>=accent.from?accent.color:color;s+=line(a,r-(big?11:half?7:4),r,c,big?1.8:.7);if(big){let p=polar(labelR,a);s+=text(p.x,p.y+font*.34,format(Math.round(v*100)/100),font,c,'class="scale-number"')}}return s}
-function needle(id,color=C.orange,len=116,width=3,tail=18,open=false){if(open)return `<g id="${id}" class="needle"><path id="${id}-blade" d="M${150-width*.65} ${150+tail} L${150-width} 140 L149 ${150-len} Q150 ${148-len} 151 ${150-len} L${150+width} 140 L${150+width*.65} ${150+tail}Z" fill="${color}"/><circle class="needle-ring" cx="150" cy="150" r="7" fill="none" stroke="#aab3ab" stroke-width="1.5"/><circle class="needle-pin" cx="150" cy="150" r="2.6" fill="#191d1b" stroke="#aab3ab" stroke-width=".8"/></g>`;return `<g id="${id}" class="needle"><path id="${id}-blade" d="M${150-width*.65} ${150+tail} L${150-width} 140 L149 ${150-len} Q150 ${148-len} 151 ${150-len} L${150+width} 140 L${150+width*.65} ${150+tail}Z" fill="${color}"/><circle cx="150" cy="150" r="9" fill="#191d1b" stroke="#4d554c" stroke-width=".9"/><circle cx="150" cy="150" r="3" fill="${color}"/></g>`}
+// A rounded window cut into the dial face: dark recess, shadow under the upper edge, light lower lip.
+function luceWindow(key,x,y,w,h,r){return `<defs><linearGradient id="${key}-lip" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000"/><stop offset=".5" stop-color="#11171a"/><stop offset="1" stop-color="#7d8884"/></linearGradient><linearGradient id="${key}-shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".85"/><stop offset=".32" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect id="${key}-a" class="luce-window" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#040607"/><rect id="${key}-b" class="luce-window-shade" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#${key}-shade)"/><rect id="${key}-c" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="url(#${key}-lip)" stroke-width="1.3"/>`}
+// One fixed width per window: wide enough for the widest number the dial can show (digits) plus a
+// margin each side. The digits are fixed-width, so one measurement of the font in use is enough.
+const luceWidths={};
+function fitLuceWindow(key,textId,value,digits,margin=9){
+ let width=luceWidths[textId];
+ if(!width){const el=signalElements(textId)[0],n=String(value).length,measured=el&&el.getComputedTextLength?el.getComputedTextLength():0;if(!(measured>0)||!n)return;width=luceWidths[textId]=Math.round((measured/n*digits+margin*2)*10)/10}
+ for(const part of ['a','b','c']){setAttr(key+'-'+part,'x',(150-width/2).toFixed(1));setAttr(key+'-'+part,'width',width)}
+}
+// The needle's pivot: a glossy black dome over the needle's root. Only the blade turns; the dome, its
+// shadow and its reflections are drawn outside the turning group. The gloss is one broad reflection of
+// the sky across the side of the dome that faces the light, with a small hard glint inside it.
+// The reflection swings round the dome as the sun moves relative to the
+// car, dims with the light and takes its colour. Everything is clipped to the dome.
+function pivotNeedle(id,color,len,width,tail){
+ const w=width,t=Math.max(tail,15),
+  blade=`M${150-w*.65} ${150+t} L144.6 150 L${150-w} 127 L149 ${150-len} Q150 ${148-len} 151 ${150-len} L${150+w} 127 L155.4 150 L${150+w*.65} ${150+t}Z`,
+  defs=`<defs><radialGradient id="${id}-drop"><stop offset=".5" stop-color="#000" stop-opacity=".65"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`+
+   `<radialGradient id="${id}-dome" cx=".5" cy=".44" r=".56"><stop stop-color="#1d2221"/><stop offset=".65" stop-color="#090b0b"/><stop offset="1" stop-color="#000"/></radialGradient>`+
+   `<linearGradient id="${id}-sheen" x1="0" y1="0" x2="0" y2="1"><stop class="gloss-stop" stop-opacity=".936"/><stop class="gloss-stop" offset=".55" stop-opacity=".26"/><stop class="gloss-stop" offset="1" stop-opacity=".026"/></linearGradient>`+
+   `<radialGradient id="${id}-glint"><stop stop-color="#fff"/><stop offset=".38" stop-color="#fff" stop-opacity=".9"/><stop class="gloss-stop" offset=".6" stop-opacity=".35"/><stop class="gloss-stop" offset="1" stop-opacity="0"/></radialGradient>`+
+   `<clipPath id="${id}-clip"><circle cx="150" cy="150" r="10.3"/></clipPath></defs>`;
+ return defs+`<circle cx="151" cy="152.2" r="14.5" fill="url(#${id}-drop)"/><g id="${id}" class="needle"><path id="${id}-blade" d="${blade}" fill="${color}"/></g>`+
+  `<circle class="pivot-cap" cx="150" cy="150" r="10.6" fill="url(#${id}-dome)" stroke="#000" stroke-width=".7"/>`+
+  `<g clip-path="url(#${id}-clip)"><g class="pivot-gloss pivot-sheen"><ellipse cx="150" cy="144.5" rx="7.9" ry="4.7" fill="url(#${id}-sheen)"/></g><g class="pivot-gloss pivot-glint"><circle cx="150" cy="143.3" r="2.5" fill="url(#${id}-glint)"/></g></g>`;
+}
+function needle(id,color=C.orange,len=116,width=3,tail=18,open=false){if(open)return pivotNeedle(id,color,len,width,tail);return `<g id="${id}" class="needle"><path id="${id}-blade" d="M${150-width*.65} ${150+tail} L${150-width} 140 L149 ${150-len} Q150 ${148-len} 151 ${150-len} L${150+width} 140 L${150+width*.65} ${150+tail}Z" fill="${color}"/><circle cx="150" cy="150" r="9" fill="#191d1b" stroke="#4d554c" stroke-width=".9"/><circle cx="150" cy="150" r="3" fill="${color}"/></g>`}
 // Small slots show one large figure; the full face shows in larger slots and when enlarged.
 function compactFace(full,label,id,value,unit,color=C.ink){return `<g class="face-detail">${full}</g><g class="face-compact">`+text(150,88,label,36,C.muted,'letter-spacing="1.5"')+text(150,196,value,104,color,`id="${id}"`)+text(150,246,unit,36,C.muted)+`</g>`}
 function gauge(name,content,cls='',label='',outer=''){return `<div class="instrument ${cls}" data-gauge="${name.toLowerCase()}" role="button" tabindex="0" aria-haspopup="dialog" title="Tap to enlarge for five seconds" aria-label="${name}"><div class="bezel">${outer}<div class="lens"><svg viewBox="0 0 300 300" aria-hidden="true">${content}</svg><div class="glass-sweep"><svg viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"><path d="M-600 -600H900V900L330 263Q193 103 -25 40L-600 -126Z" fill="rgba(var(--light-color),.6)"/></svg></div><div class="glass-edge"></div></div></div>${label?`<span class="under-label">${label}</span>`:''}</div>`}
@@ -784,8 +819,8 @@ function ringSampleReadings(base){
 }
 function clearRingPreview(){ringPreview='live';$('shift-ring-sample').value='live';ringCueActive=false;if(!running)$('pause-badge').textContent='PAUSED'}
 
-function tach(){return gauge('Engine speed','<g class="luce-face">'+path(137,-136,136,'#202723',1)+path(134,98,136,C.red,4)+scale({max:8,major:1,accent:{from:6.5,color:C.red},color:C.yellow,font:21})+text(150,82,'RPM',13,C.yellow,'letter-spacing="2.4"')+text(150,97,'× 1000',10,C.muted,'letter-spacing="1.5"')+text(150,173,'3,600',64,C.ink,'id="tach-number" class="luce-number" style="font-weight:300"')+`<rect x="127" y="195" width="46" height="42" rx="3" fill="#121711" stroke="#8d8e65" stroke-width=".8"/>`+text(150,229,'3',36,C.yellow,'id="tach-gear"')+text(150,257,'GEAR',11,C.muted,'id="tach-gear-caption" letter-spacing="1.4"')+`<path id="tach-target" d="M146 24L154 24L150 34Z" fill="#e5dcb5" opacity="0"/>`+needle('tach-hand',C.yellow,116,2.4,1,true)+'</g>','center-instrument','02 / engine speed',shiftRing())}
-function speed(){let max=unit==='mph'?160:260,st=unit==='mph'?20:40;let s=scale({max,step:unit==='mph'?2:5,major:st,start:-132,end:132,r:132,labelR:111,font:19,color:C.ink});s+=text(150,179.9,'46',83.2,C.ink,'id="speed-number" class="luce-number" style="font-weight:300"')+text(150,203.9,unit,15,C.muted,'letter-spacing="1"')+path(119,215,145,'#25372b',7)+`<path id="speed-fuel" d="${arc(119,215,167.4)}" fill="none" stroke="${C.green}" stroke-width="7"/>`;
+function tach(){return gauge('Engine speed','<g class="luce-face">'+path(137,-136,136,'#202723',1)+path(134,98,136,C.red,4)+scale({max:8,major:1,accent:{from:6.5,color:C.red},color:C.yellow,font:21})+text(150,82,'RPM',13,C.yellow,'letter-spacing="2.4"')+text(150,97,'× 1000',10,C.muted,'letter-spacing="1.5"')+luceWindow('tach-window',77,118,146,64,12)+text(150,173,'3,600',64,C.ink,'id="tach-number" class="luce-number" style="font-weight:300"')+`<rect x="127" y="195" width="46" height="42" rx="3" fill="#121711" stroke="#8d8e65" stroke-width=".8"/>`+text(150,229,'3',36,C.yellow,'id="tach-gear"')+text(150,257,'GEAR',11,C.muted,'id="tach-gear-caption" letter-spacing="1.4"')+`<path id="tach-target" d="M146 24L154 24L150 34Z" fill="#e5dcb5" opacity="0"/>`+needle('tach-hand',C.yellow,116,2.4,1,true)+'</g>','center-instrument','02 / engine speed',shiftRing())}
+function speed(){let max=unit==='mph'?160:260,st=unit==='mph'?20:40;let s=scale({max,step:unit==='mph'?2:5,major:st,start:-132,end:132,r:132,labelR:111,font:19,color:C.ink});s+=luceWindow('speed-window',78,110,144,80,14)+text(150,179.9,'46',83.2,C.ink,'id="speed-number" class="luce-number" style="font-weight:300"')+text(150,203.9,unit,15,C.muted,'letter-spacing="1"')+path(119,215,145,'#25372b',7)+`<path id="speed-fuel" d="${arc(119,215,167.4)}" fill="none" stroke="${C.green}" stroke-width="7"/>`;
 for(let a=145;a<=215;a+=1.6)s+=line(a,115,123,'#050807',.8);s+=line(215,111,128,C.red,2)+line(145,111,128,C.ink,2)+text(60,263,'E',13,C.muted)+text(240,263,'F',13,C.muted)+text(150,251,'68% · FUEL',15,C.green,'letter-spacing=".6" id="fuel-label"')+text(150,258,'018426',9,C.muted,'display="none" id="odometer"')+needle('speed-hand',C.orange,124,3.3,12,true);return gauge('Road speed','<g class="luce-face">'+s+'</g>','flank','01 / road speed')}
 function gforce(compact=false){let s='';for(let v=-1;v<=1.001;v+=.1){let p=150+v*91,big=Math.abs(v*2-Math.round(v*2))<.001;s+=`<line x1="${p}" y1="${150-(big?6:3)}" x2="${p}" y2="${150+(big?6:3)}" stroke="${big?C.yellow:'#626262'}" stroke-width="${big?1.2:.7}"/><line x1="${150-(big?6:3)}" y1="${p}" x2="${150+(big?6:3)}" y2="${p}" stroke="${big?C.yellow:'#626262'}" stroke-width="${big?1.2:.7}"/>`;if(big&&Math.abs(v)>.1){s+=text(p,170,Math.abs(v).toFixed(1).replace('0.','.'),13,C.yellow)+text(168,p+3,Math.abs(v).toFixed(1).replace('0.','.'),13,C.muted)}}
  s+=`<path d="M58 58V242H242V58Z" stroke="#3d3d3d" stroke-width=".6" fill="none" stroke-dasharray="1 5"/><path d="M104 58V242M196 58V242M58 104H242M58 196H242" stroke="#353535" stroke-width=".5" stroke-dasharray="2 5"/><circle id="g-peak-ring" cx="150" cy="150" r="6.5" fill="none" stroke="${C.orange}" stroke-width="1.3" opacity="0"/><path id="g-trail" fill="none" stroke="${C.orange}" stroke-opacity=".28" stroke-width="1.5"/><line id="g-vector" x1="150" y1="150" x2="160" y2="140" stroke="${C.orange}" stroke-width="1"/><circle id="g-dot-halo" cx="160" cy="140" r="11" fill="${C.orange}" opacity=".1"/><circle id="g-dot" cx="160" cy="140" r="4.5" fill="${C.orange}" stroke="#f9dfbb" stroke-width="1"/>`+text(92,81,'G',compact?24:15,C.muted)+text(92,97,'FORCE',compact?18:12,C.muted,'letter-spacing="1"')+text(208,81,'PEAK',compact?18:12,C.muted,'letter-spacing="1"')+text(208,97,'0.52',compact?24:15,C.muted,'id="g-peak"')+text(150,272,'.16 G',compact?48:31,C.ink,'id="g-number"');return gauge('G force',s,'flank','03 / chassis motion')}
@@ -1006,7 +1041,7 @@ function stepNeedles(dt){
 
 let gHistory=[];
 function updateGauges(){if(ringPreview==='rising')readings=ringSampleReadings(readings);if(warnSample==='coolant')readings.cool=112+Math.sin(t*.4);if(warnSample==='voltage')readings.batt=11.6+Math.sin(t*.5)*.05;const r=readings,sv=Math.round(r.speed*(unit==='mph'?1:1.609344)),spmax=unit==='mph'?160:260;
-setText('speed-number',sv);angle('speed-hand',-132+sv/spmax*264);const gearLabel=mockGearLabel();setText('tach-gear',gearLabel);setAttr('tach-gear','style','fill:'+(r.clutch?C.clutch:C.yellow));setText('tach-gear-caption',r.clutch?'SHIFTING':gearLabel==='—'?'CALCULATING':'GEAR');setText('tach-number',Math.round(r.rpm/10)*10);angle('tach-hand',-136+r.rpm/8000*272);setAttr('tach-hand-blade','fill',r.clutch?C.clutch:C.yellow);setText('fuel-label',Math.round(r.fuel)+'% · FUEL');setText('odometer',String(Math.floor(18426+dist-18.4)).padStart(6,'0'));setAttr('speed-fuel','d',arc(119,215,215-r.fuel/100*70));
+setText('speed-number',sv);fitLuceWindow('speed-window','speed-number',sv,3);angle('speed-hand',-132+sv/spmax*264);const gearLabel=mockGearLabel();setText('tach-gear',gearLabel);setAttr('tach-gear','style','fill:'+(r.clutch?C.clutch:C.yellow));setText('tach-gear-caption',r.clutch?'SHIFTING':gearLabel==='—'?'CALCULATING':'GEAR');setText('tach-number',Math.round(r.rpm/10)*10);fitLuceWindow('tach-window','tach-number',Math.round(r.rpm/10)*10,4);angle('tach-hand',-136+r.rpm/8000*272);setAttr('tach-hand-blade','fill',r.clutch?C.clutch:C.yellow);setText('fuel-label',Math.round(r.fuel)+'% · FUEL');setText('odometer',String(Math.floor(18426+dist-18.4)).padStart(6,'0'));setAttr('speed-fuel','d',arc(119,215,215-r.fuel/100*70));
 if($('tach-target')){setAttr('tach-target','opacity',manual?.6:0);angle('tach-target',-136+(manual?manual.target:0)/8000*272)}
 let x=150+r.gx*91,y=150-r.gy*91;setAttr('g-dot','cx',x);setAttr('g-dot','cy',y);setAttr('g-dot-halo','cx',x);setAttr('g-dot-halo','cy',y);setAttr('g-vector','x2',x);setAttr('g-vector','y2',y);setAttr('g-trail','d',gHistory.map((p,i)=>(i?'L':'M')+(150+p[0]*91)+','+(150-p[1]*91)).join(' '));setText('g-number',r.g.toFixed(2)+' G');setText('g-peak',peak.toFixed(2));setAttr('g-peak-ring','cx',150+peakAt[0]*91);setAttr('g-peak-ring','cy',150-peakAt[1]*91);setAttr('g-peak-ring','opacity',.9);
 setText('coolant-number',Math.round(r.cool));setText('coolant-compact',Math.round(r.cool));let ca=-122+(r.cool-40)/80*244,cp=polar(105,ca);setAttr('coolant-arc','d',arc(105,-80,ca));setAttr('coolant-dot','cx',cp.x);setAttr('coolant-dot','cy',cp.y);setText('coolant-status',r.cool>108?'HIGH TEMP':'NORMAL');setText('ignition','IGNITION   '+Math.round(10+r.thr*.08)+'°');setText('load-number',Math.round(r.load));setText('load-compact',Math.round(r.load));angle('load-hand',-136+r.load/100*272);setText('maf','MAF  '+(r.rpm*r.load/7800).toFixed(1)+' g/s');for(let i=0;i<10;i++)setAttr('load-cell-'+i,'opacity',i<r.load/10?1:.14);
@@ -1160,7 +1195,7 @@ function paintLight(dt){
   root.style.setProperty('--light-angle',l.angle.toFixed(3)+'deg');
   root.style.setProperty('--rim-angle',(l.angle+165).toFixed(3)+'deg');
   root.style.setProperty('--light-x',(53+l.x*23).toFixed(3)+'%');
-  root.style.setProperty('--light-y',(26+l.y*21).toFixed(3)+'%');
+  root.style.setProperty('--light-y',(26+l.y*21).toFixed(3)+'%');root.style.setProperty('--gloss-turn',(Math.atan2(l.x,.55-l.y)*51.6).toFixed(2)+'deg');
   root.style.setProperty('--light-opacity',(l.power*l.fade).toFixed(4));
   setText('light-direction-out',Math.round(l.angle)+'°'+(l.fade<.06?' · faded':''));
   if(motionOn)$('light-direction').value=l.angle;

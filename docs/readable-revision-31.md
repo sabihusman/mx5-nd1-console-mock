@@ -313,6 +313,45 @@ positions exactly.
 - In the CSS, `.main-three` repeats the `.driving-layout` geometry; a test fails if the two
   drift apart.
 
+## 17. Number windows and glossy pivot (revision 34)
+
+On the road speed and engine speed dials the centred number now sits in a window cut into
+the dial face, and the needle has a physical pivot.
+
+Window
+
+- A rounded rectangle with a dark recess, a shadow under its upper edge and a light lower
+  lip, the same treatment as the unlit shift-light holes.
+- One fixed width per dial: just wide enough for the widest number it can show, three digits
+  of speed or four of RPM, plus 9 units each side. On this computer that is 144 and 146
+  units. The width is measured from the font in use, so it fits on any device, and it does
+  not change as the number gains or loses a digit.
+- Heights are 80 units on the speedometer and 64 on the tachometer.
+
+Pivot
+
+- The open ring hub from section 14 is replaced by a glossy black dome, 21 units across,
+  over the needle's root. The needle has a shoulder at its root and a short tail, and
+  passes under the dome.
+- Gloss: one broad reflection of the sky across the side of the dome facing the light, with
+  a small hard glint inside it. It swings round the dome as the sun moves relative to the
+  car, driven by the same light as the glass reflections, and dims and changes colour with
+  that light. Its strength is the "30% brighter" option from the mock-up.
+- The dome, its shadow and its reflection are drawn outside the turning needle, so they
+  stay still while the needle moves.
+- Three other pivots were mocked up and not chosen: a machined metal hub, a counterweight
+  needle with a spindle, and a needle collar with a small metal cap.
+
+Things to know
+
+- The dome is solid, so it hides the middle of the centre digit of a three-digit number,
+  for example 850 RPM at idle. Two and four digit numbers split either side of it.
+- The numbers keep their existing brightness; 10% and 20% brighter were mocked up and not
+  chosen.
+- In the Light theme the window is pale with dark digits.
+- The sun model that drives the reflection is still the mock described in section 5.
+- The variant script is archived at `scripts/archive/build-variant-number-window.py`.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.
