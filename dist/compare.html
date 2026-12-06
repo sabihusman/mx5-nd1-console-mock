@@ -22,7 +22,7 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
 <p class="hint" id="hint"></p>
 <script>
 const designs={
- window:{file:'variant-window.html',warn:true,bright:true,hint:'Variant · speed and RPM numbers in a rounded window cut into the dial, with a glossy black needle pivot whose reflections follow the sun · REFLECTION makes the pivot's gloss brighter · NUMBER makes the two numbers brighter (Dark theme)'},
+ window:{file:'variant-window.html',warn:true,bright:true,hint:'Variant · speed and RPM numbers in a rounded window cut into the dial, with a glossy black needle pivot whose reflections follow the sun · REFLECTION makes the gloss on the pivot brighter · NUMBER makes the two numbers brighter (Dark theme)'},
  current:{file:'dashboard.html',warn:true,hint:'Current design · revision 34 · centred speed and RPM numbers, and back-lit shift lights above the tachometer in place of the ring'},
  previous:{file:'dashboard-rev33.html',warn:true,hint:'Previous design · revision 33 · kept for reference'},
  rev32:{file:'dashboard-rev32.html',warn:true,hint:'Revision 32 · kept for reference'},
@@ -33,7 +33,7 @@ const state={design:'current',page:'drive',warn:'none',theme:'dark',bright:'0',g
 if(new URLSearchParams(location.search).get('design')==='window')state.design='window';
 const THEME_KEY='mx5-study-theme-v1';
 // Bump when a design file changes, so a browser never shows a stale copy of it inside the frame.
-const BUILD='rev34-window-6';
+const BUILD='rev34-window-7';
 const frame=document.getElementById('frame');
 // The compare page owns the theme: every load starts in the theme chosen here, Dark by default,
 // whatever was last saved by a dashboard on this site.
