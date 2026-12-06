@@ -32,6 +32,8 @@ const state={design:'current',page:'drive',warn:'none',theme:'dark',font:'din',s
 if(new URLSearchParams(location.search).get('design')==='central')state.design='central';
 if(['100','90','80','70'].includes(new URLSearchParams(location.search).get('size')))state.size=new URLSearchParams(location.search).get('size');
 const THEME_KEY='mx5-study-theme-v1';
+// Bump when a design file changes, so a browser never shows a stale copy of it inside the frame.
+const BUILD='central-sizes-1';
 const frame=document.getElementById('frame');
 // The compare page owns the theme: every load starts in the theme chosen here, Dark by default,
 // whatever was last saved by a dashboard on this site.
@@ -40,7 +42,7 @@ function applyTheme(){try{const s=frame.contentDocument.getElementById('theme-mo
 frame.addEventListener('load',applyTheme);
 function load(){
  const d=designs[state.design];saveTheme();
- frame.src=d.file+'?page='+state.page+(d.warn&&state.warn!=='none'?'&warn='+state.warn:'')+(d.font?'&font='+state.font+'&size='+state.size:'');
+ frame.src=d.file+'?page='+state.page+(d.warn&&state.warn!=='none'?'&warn='+state.warn:'')+(d.font?'&font='+state.font+'&size='+state.size:'')+'&v='+BUILD;
 }
 function sync(){
  for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn','theme','font','size'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
