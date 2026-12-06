@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151819"><title>MX-5 · Compare designs</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#151819;color:#d3d7d4;font:13px system-ui,sans-serif}body{display:flex;flex-direction:column;align-items:center}
 .toolbar{flex:none;width:100%;padding:12px 12px 6px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center}
-.group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.group>span{font-size:11px;letter-spacing:1px;color:#95a198;margin-right:2px}
+.group[hidden]{display:none}.group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.group>span{font-size:11px;letter-spacing:1px;color:#95a198;margin-right:2px}
 button{border:1px solid #626d68;border-radius:20px;min-height:36px;padding:0 14px;background:#252e2a;color:#d3d7d4;font:13px system-ui,sans-serif;cursor:pointer}
 button[aria-pressed="true"]{background:#fee678;color:#131713;border-color:#fee678}button:focus-visible{outline:2px solid #fff;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
 .workspace{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -14,24 +14,28 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
  <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="lights" aria-pressed="false">Variant · shift lights</button><button data-design="current" aria-pressed="true">Current · rev 34</button><button data-design="previous" aria-pressed="false">Previous · rev 33</button><button data-design="rev32" aria-pressed="false">Rev 32</button><button data-design="rev31" aria-pressed="false">Rev 31</button><button data-design="rev30" aria-pressed="false">Rev 30</button></div>
  <div class="group" role="group" aria-label="Window"><span>WINDOW</span><button data-page="drive" aria-pressed="true">Driving</button><button data-page="engine" aria-pressed="false">Engine</button><button data-page="session" aria-pressed="false">Session</button><button data-page="dynamics" aria-pressed="false">Dynamics</button><button data-page="school" aria-pressed="false">School</button></div>
  <div class="group" role="group" aria-label="Theme"><span>THEME</span><button data-theme="dark" aria-pressed="true">Dark</button><button data-theme="light" aria-pressed="false">Light</button></div>
+ <div class="group lights-only" role="group" aria-label="Number of lights"><span>LIGHTS</span><button data-lights="5">5</button><button data-lights="7">7</button><button data-lights="9">9</button><button data-lights="11">11</button></div>
+ <div class="group lights-only" role="group" aria-label="Light size"><span>LIGHT SIZE</span><button data-lsize="80">Small</button><button data-lsize="100">Medium</button><button data-lsize="125">Large</button></div>
+ <div class="group lights-only" role="group" aria-label="Light spacing"><span>SPACING</span><button data-lgap="tight">Tight</button><button data-lgap="normal">Normal</button><button data-lgap="wide">Wide</button></div>
+ <div class="group lights-only" role="group" aria-label="Lights shown"><span>SHOW</span><button data-lshow="live">Live</button><button data-lshow="amber">Amber</button><button data-lshow="green">Green</button><button data-lshow="red">Red</button></div>
  <div class="group" role="group" aria-label="Warning sample"><span>WARNING</span><button data-warn="none" aria-pressed="true">None</button><button data-warn="coolant" aria-pressed="false">Coolant</button><button data-warn="voltage" aria-pressed="false">Voltage</button></div>
 </div>
 <div class="workspace" id="workspace"><div id="phone"><iframe id="frame" title="Dashboard design under review" allow="accelerometer; gyroscope; geolocation"></iframe></div></div>
 <p class="hint" id="hint"></p>
 <script>
 const designs={
- lights:{file:'variant-lights.html',warn:true,hint:'Variant · the ring around the tachometer is replaced by nine back-lit cut-outs above it, with no halo · amber as revs near the shift window, green inside it, red past it'},
+ lights:{file:'variant-lights.html',warn:true,lights:true,hint:'Variant · the ring around the tachometer is replaced by nine back-lit cut-outs above it, with no halo · LIGHTS, LIGHT SIZE and SPACING adjust the row; SHOW holds the lamps on one colour · amber as revs near the shift window, green inside it, red past it'},
  current:{file:'dashboard.html',warn:true,hint:'Current design · revision 34 · large centred speed and RPM numbers behind the needle'},
  previous:{file:'dashboard-rev33.html',warn:true,hint:'Previous design · revision 33 · kept for reference'},
  rev32:{file:'dashboard-rev32.html',warn:true,hint:'Revision 32 · kept for reference'},
  rev31:{file:'dashboard-rev31.html',warn:true,hint:'Revision 31 · kept for reference'},
  rev30:{file:'dashboard-rev30.html',warn:false,hint:'Revision 30 · the original handoff design · kept for reference'}
 };
-const state={design:'current',page:'drive',warn:'none',theme:'dark'};
+const state={design:'current',page:'drive',warn:'none',theme:'dark',lights:'9',lsize:'100',lgap:'normal',lshow:'live'};
 if(new URLSearchParams(location.search).get('design')==='lights')state.design='lights';
 const THEME_KEY='mx5-study-theme-v1';
 // Bump when a design file changes, so a browser never shows a stale copy of it inside the frame.
-const BUILD='rev34-lights-2';
+const BUILD='rev34-lights-3';
 const frame=document.getElementById('frame');
 // The compare page owns the theme: every load starts in the theme chosen here, Dark by default,
 // whatever was last saved by a dashboard on this site.
@@ -40,17 +44,18 @@ function applyTheme(){try{const s=frame.contentDocument.getElementById('theme-mo
 frame.addEventListener('load',applyTheme);
 function load(){
  const d=designs[state.design];saveTheme();
- frame.src=d.file+'?page='+state.page+(d.warn&&state.warn!=='none'?'&warn='+state.warn:'')+'&v='+BUILD;
+ frame.src=d.file+'?page='+state.page+(d.warn&&state.warn!=='none'?'&warn='+state.warn:'')+(d.lights?'&lights='+state.lights+'&lsize='+state.lsize+'&lgap='+state.lgap+'&lshow='+state.lshow:'')+'&v='+BUILD;
 }
 function sync(){
- for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn','theme'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
+ for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn','theme','lights','lsize','lgap','lshow'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
  for(const b of document.querySelectorAll('[data-warn]'))b.disabled=!designs[state.design].warn;
+ for(const g of document.querySelectorAll('.lights-only'))g.hidden=!designs[state.design].lights;
  document.getElementById('hint').textContent=designs[state.design].hint;
 }
 document.querySelector('.toolbar').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.theme!==undefined){state.theme=b.dataset.theme;saveTheme();applyTheme();sync();return}
- for(const key of ['design','page','warn'])if(b.dataset[key]!==undefined)state[key]=b.dataset[key];
+ for(const key of ['design','page','warn','lights','lsize','lgap','lshow'])if(b.dataset[key]!==undefined)state[key]=b.dataset[key];
  load();sync();
 });
 function fit(){const r=document.getElementById('workspace').getBoundingClientRect();document.documentElement.style.setProperty('--scale',Math.min(1,(r.width-8)/874,(r.height-8)/402));}
