@@ -286,8 +286,11 @@ dial, drawn as cut-outs in the dash that are lit from behind.
 - Dark: whenever the existing cue rules say a shift cue does not apply (clutch in, gear
   unknown, neutral, sixth gear, stopped, braking or coasting).
 - The needle, scale and number still turn green in the window.
-- The row belongs to the tachometer, so it moves with that dial into any slot and appears
-  in its enlarged view.
+- The row is part of the dash on the Driving window, not part of the tachometer. It sits
+  above the centre slot whichever dial is placed there, it does not appear in the tachometer's
+  enlarged view, and tapping it does nothing. (It was first drawn as part of the tachometer,
+  which made it enlarge with the dial.)
+- It is shown on the Driving window only.
 - The shift windows themselves are unchanged and remain unverified placeholders.
 - The variant script is archived at `scripts/archive/build-variant-shift-lights.py`.
 

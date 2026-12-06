@@ -47,3 +47,10 @@ test('the dashboard draws nine lamps and no longer draws the ring bars',()=>{
  assert.match(html,/const LIGHT_OPTS=\{count:9,k:1\.25,gap:12\};/);
  assert.ok(!html.includes('shift-ring-seg-'));
 });
+
+test('the lights are part of the Driving dash, not part of the tachometer',()=>{
+ assert.match(html,/function drivingLayout\(\)\{return `<div class="gauge-row driving-layout">\$\{shiftLightRow\(\)\}/);
+ const tach=html.slice(html.indexOf('function tach(){'),html.indexOf('function speed(){'));
+ assert.ok(!tach.includes('shiftLightRow')&&!tach.includes('shiftRing'),'the tachometer must not draw the lights');
+ assert.match(html,/\.dash-shift-lights\{[^}]*pointer-events:none/);
+});
