@@ -14,6 +14,7 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
  <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="current" aria-pressed="true">Current · rev 33</button><button data-design="previous" aria-pressed="false">Previous · rev 32</button><button data-design="rev31" aria-pressed="false">Rev 31</button><button data-design="rev30" aria-pressed="false">Rev 30</button></div>
  <div class="group" role="group" aria-label="Window"><span>WINDOW</span><button data-page="drive" aria-pressed="true">Driving</button><button data-page="engine" aria-pressed="false">Engine</button><button data-page="session" aria-pressed="false">Session</button><button data-page="dynamics" aria-pressed="false">Dynamics</button><button data-page="school" aria-pressed="false">School</button></div>
  <div class="group" role="group" aria-label="Theme"><span>THEME</span><button data-theme="dark" aria-pressed="true">Dark</button><button data-theme="light" aria-pressed="false">Light</button></div>
+ <div class="group" role="group" aria-label="Corner dial size"><span>CORNERS</span><button data-corners="100" aria-pressed="true">Now</button><button data-corners="90" aria-pressed="false">10% smaller</button><button data-corners="80" aria-pressed="false">20% smaller</button></div>
  <div class="group" role="group" aria-label="Warning sample"><span>WARNING</span><button data-warn="none" aria-pressed="true">None</button><button data-warn="coolant" aria-pressed="false">Coolant</button><button data-warn="voltage" aria-pressed="false">Voltage</button></div>
 </div>
 <div class="workspace" id="workspace"><div id="phone"><iframe id="frame" title="Dashboard design under review" allow="accelerometer; gyroscope; geolocation"></iframe></div></div>
@@ -25,26 +26,38 @@ const designs={
  rev31:{file:'dashboard-rev31.html',warn:true,hint:'Revision 31 · kept for reference'},
  rev30:{file:'dashboard-rev30.html',warn:false,hint:'Revision 30 · the original handoff design · kept for reference'}
 };
-const state={design:'current',page:'drive',warn:'none',theme:'dark'};
+const state={design:'current',page:'drive',warn:'none',theme:'dark',corners:['90','80'].includes(new URLSearchParams(location.search).get('corners'))?new URLSearchParams(location.search).get('corners'):'100'};
 const THEME_KEY='mx5-study-theme-v1';
 const frame=document.getElementById('frame');
 // The compare page owns the theme: every load starts in the theme chosen here, Dark by default,
 // whatever was last saved by a dashboard on this site.
 function saveTheme(){try{localStorage.setItem(THEME_KEY,state.theme)}catch{}}
 function applyTheme(){try{const s=frame.contentDocument.getElementById('theme-mode');if(s&&s.value!==state.theme){s.value=state.theme;s.dispatchEvent(new Event('change',{bubbles:true}))}}catch{}}
-frame.addEventListener('load',applyTheme);
+// Trial only: the compare page shrinks the four corner dials (sun compass, settings, and the two
+// window buttons) inside the frame, each towards its own corner. The dashboard file is unchanged.
+function applyCorners(){try{
+ const doc=frame.contentDocument;let el=doc.getElementById('corner-size-trial');
+ if(!el){el=doc.createElement('style');el.id='corner-size-trial';doc.head.appendChild(el)}
+ const k=Number(state.corners)/100;
+ el.textContent=k===1?'':`.sun-compass{transform:scale(${k})!important;transform-origin:left top}`+
+  `.header-end #drawer-toggle{transform:scale(${k})!important;transform-origin:right top}`+
+  `.window-nav.prev,.window-nav.prev:active{transform:scale(${k})!important;transform-origin:left bottom}`+
+  `.window-nav.next,.window-nav.next:active{transform:scale(${k})!important;transform-origin:right bottom}`;
+}catch{}}
+frame.addEventListener('load',()=>{applyTheme();applyCorners()});
 function load(){
  const d=designs[state.design];saveTheme();
  frame.src=d.file+'?page='+state.page+(d.warn&&state.warn!=='none'?'&warn='+state.warn:'');
 }
 function sync(){
- for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn','theme'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
+ for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn','theme','corners'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
  for(const b of document.querySelectorAll('[data-warn]'))b.disabled=!designs[state.design].warn;
  document.getElementById('hint').textContent=designs[state.design].hint;
 }
 document.querySelector('.toolbar').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.theme!==undefined){state.theme=b.dataset.theme;saveTheme();applyTheme();sync();return}
+ if(b.dataset.corners!==undefined){state.corners=b.dataset.corners;applyCorners();sync();return}
  for(const key of ['design','page','warn'])if(b.dataset[key]!==undefined)state[key]=b.dataset[key];
  load();sync();
 });
