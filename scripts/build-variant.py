@@ -12,10 +12,10 @@ Variant changes (proposal, not accepted design):
             the dial can show (three digits of speed, four of RPM) plus a small
             margin. It is measured from the font in use, so it fits on any device.
     Pivot   the open ring hub becomes a glossy black dome over the needle's root.
-            Its reflections follow the same light as the glass: a bright spot slides
-            across the dome and a soft arc swings round its edge as the sun moves
-            relative to the car, and both dim and change colour with the light.
-            The dome and its reflections stay still while the needle turns.
+            Its gloss is one broad reflection of the sky across the side facing the
+            light, with a small hard glint inside it. The reflection swings round
+            the dome as the sun moves relative to the car, and dims and changes
+            colour with the light. It stays still while the needle turns.
     Number  ?bright=10 or 20 makes the two numbers 10 or 20 percent brighter in
             the Dark theme. They are already fully opaque, so brightness is the
             only way to make them stronger.
@@ -50,20 +50,22 @@ function fitLuceWindow(key,textId,value,digits,margin=9){
  if(!width){const el=signalElements(textId)[0],n=String(value).length,measured=el&&el.getComputedTextLength?el.getComputedTextLength():0;if(!(measured>0)||!n)return;width=luceWidths[textId]=Math.round((measured/n*digits+margin*2)*10)/10}
  for(const part of ['a','b','c']){setAttr(key+'-'+part,'x',(150-width/2).toFixed(1));setAttr(key+'-'+part,'width',width)}
 }
-// The needle's pivot: a glossy black dome over the needle's root. Only the blade turns. The dome, its
-// shadow and its reflections are drawn outside the turning group, and the reflections follow the same
-// light as the glass: a bright spot that slides across the dome and a soft arc that swings round its
-// edge as the sun moves relative to the car. Both dim with the light and take its colour.
+// The needle's pivot: a glossy black dome over the needle's root. Only the blade turns; the dome, its
+// shadow and its reflections are drawn outside the turning group. The gloss is one broad reflection of
+// the sky across the side of the dome that faces the light, with a small hard glint inside it.
+// The reflection swings round the dome as the sun moves relative to the
+// car, dims with the light and takes its colour. Everything is clipped to the dome.
 function pivotNeedle(id,color,len,width,tail){
  const w=width,t=Math.max(tail,15),
   blade=`M${150-w*.65} ${150+t} L144.6 150 L${150-w} 127 L149 ${150-len} Q150 ${148-len} 151 ${150-len} L${150+w} 127 L155.4 150 L${150+w*.65} ${150+t}Z`,
   defs=`<defs><radialGradient id="${id}-drop"><stop offset=".5" stop-color="#000" stop-opacity=".65"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`+
-   `<radialGradient id="${id}-dome"><stop stop-color="#101313"/><stop offset=".62" stop-color="#040505"/><stop offset=".9" stop-color="#262b2a"/><stop offset="1" stop-color="#070808"/></radialGradient>`+
-   `<radialGradient id="${id}-spec"><stop class="gloss-stop" stop-opacity=".98"/><stop class="gloss-stop" offset=".4" stop-opacity=".45"/><stop class="gloss-stop" offset="1" stop-opacity="0"/></radialGradient></defs>`;
+   `<radialGradient id="${id}-dome" cx=".5" cy=".44" r=".56"><stop stop-color="#1d2221"/><stop offset=".65" stop-color="#090b0b"/><stop offset="1" stop-color="#000"/></radialGradient>`+
+   `<linearGradient id="${id}-sheen" x1="0" y1="0" x2="0" y2="1"><stop class="gloss-stop" stop-opacity=".72"/><stop class="gloss-stop" offset=".55" stop-opacity=".2"/><stop class="gloss-stop" offset="1" stop-opacity=".02"/></linearGradient>`+
+   `<radialGradient id="${id}-glint"><stop stop-color="#fff"/><stop offset=".38" stop-color="#fff" stop-opacity=".9"/><stop class="gloss-stop" offset=".6" stop-opacity=".35"/><stop class="gloss-stop" offset="1" stop-opacity="0"/></radialGradient>`+
+   `<clipPath id="${id}-clip"><circle cx="150" cy="150" r="10.3"/></clipPath></defs>`;
  return defs+`<circle cx="151" cy="152.2" r="14.5" fill="url(#${id}-drop)"/><g id="${id}" class="needle"><path id="${id}-blade" d="${blade}" fill="${color}"/></g>`+
   `<circle class="pivot-cap" cx="150" cy="150" r="10.6" fill="url(#${id}-dome)" stroke="#000" stroke-width=".7"/>`+
-  `<g class="pivot-gloss-arc"><path class="gloss-stroke" d="M142.4 147.4A8 8 0 0 1 152.8 142.5" fill="none" stroke-width="1.5" stroke-linecap="round"/></g>`+
-  `<ellipse class="pivot-gloss" cx="150" cy="150" rx="3.7" ry="2.7" fill="url(#${id}-spec)"/>`;
+  `<g clip-path="url(#${id}-clip)"><g class="pivot-gloss"><ellipse cx="150" cy="144.5" rx="7.9" ry="4.7" fill="url(#${id}-sheen)"/><circle cx="150" cy="143.3" r="2.5" fill="url(#${id}-glint)"/></g></g>`;
 }
 function needle('''
 out = patch(out, "function needle(", helpers)
@@ -79,7 +81,7 @@ out = patch(out, "setText('speed-number',sv);", "setText('speed-number',sv);fitL
 out = patch(out, "setText('tach-number',Math.round(r.rpm/10)*10);", "setText('tach-number',Math.round(r.rpm/10)*10);fitLuceWindow('tach-window','tach-number',Math.round(r.rpm/10)*10,4);")
 
 # the glass reflections already know where the light is; share it with the pivot dome as plain numbers
-out = patch(out, "root.style.setProperty('--light-y',(26+l.y*21).toFixed(3)+'%');", "root.style.setProperty('--light-y',(26+l.y*21).toFixed(3)+'%');root.style.setProperty('--gloss-x',l.x.toFixed(3));root.style.setProperty('--gloss-y',l.y.toFixed(3));")
+out = patch(out, "root.style.setProperty('--light-y',(26+l.y*21).toFixed(3)+'%');", "root.style.setProperty('--light-y',(26+l.y*21).toFixed(3)+'%');root.style.setProperty('--gloss-turn',(Math.atan2(l.x,.55-l.y)*51.6).toFixed(2)+'deg');")
 
 # ---------------------------------------------------------------- brightness option
 out = patch(out,
@@ -91,9 +93,8 @@ css = '''
 html[data-numbright="10"]:not([data-theme="light"]) .luce-number{fill:#dedede!important}
 html[data-numbright="20"]:not([data-theme="light"]) .luce-number{fill:#f2f2f2!important}
 .gloss-stop{stop-color:rgb(var(--light-color,255,245,224))}
-.gloss-stroke{stroke:rgb(var(--light-color,255,245,224))}
-.pivot-gloss{transform:translate(calc(var(--gloss-x,.4)*6.5px),calc(var(--gloss-y,-.3)*6.5px - 1.5px));opacity:calc(.22 + var(--light-opacity,.8)*.75)}
-.pivot-gloss-arc{transform-origin:150px 150px;transform:rotate(calc(var(--light-angle,-66deg) + 66deg));opacity:calc(.1 + var(--light-opacity,.8)*.34)}
+.gloss-fill{fill:rgb(var(--light-color,255,245,224))}
+.pivot-gloss{transform-origin:150px 150px;transform:rotate(var(--gloss-turn,-28deg));opacity:calc(.3 + var(--light-opacity,.8)*.7)}
 html[data-theme="light"] .luce-window{fill:#eceee6}
 html[data-theme="light"] .luce-window-shade{opacity:.25}
 html[data-theme="light"] .pivot-seat{fill:#cfd3cb;stroke:#8a918b}
