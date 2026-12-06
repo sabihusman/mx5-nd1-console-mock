@@ -597,14 +597,13 @@ function powerDial(){
   const a=key==='hp'?-150+i*10:150-i*10,b=a+(key==='hp'?7.5:-7.5),d=arc(125,a,b);
   face+=`<path class="power-track" d="${d}"/><path class="power-bar" id="power-${key}-bar-${i}" d="${d}" pathLength="1" stroke="${color}" stroke-dasharray="0 1"/>`;
  }
- // Larger slots and the enlarged view keep the EST label; the small slot drops it for larger HP and torque text.
- face+=`<g class="face-detail">`+text(150,46,'EST',22,C.ink,'letter-spacing="2"')+text(150,88,'HP',29,'#e7584f')+text(150,144,'—',61,'#e7584f','id="power-hp"')+`<path d="M87 159H213" stroke="#5d6663" stroke-width=".8"/>`+text(150,193,'TQ · LB-FT',23,C.yellow)+text(150,249,'—',61,C.yellow,'id="power-torque"')+`</g>`;
- face+=`<g class="face-compact">`+text(150,64,'HP',34,'#e7584f')+text(150,130,'—',70,'#e7584f','id="power-hp-compact"')+`<path d="M90 147H210" stroke="#5d6663" stroke-width=".8"/>`+text(150,180,'TQ · LB-FT',27,C.yellow)+text(150,244,'—',70,C.yellow,'id="power-torque-compact"')+`</g>`;
+ // One face in every slot and when enlarged: no EST label; the dial's accessible name still says the values are estimated.
+ face+=text(150,64,'HP',34,'#e7584f')+text(150,130,'—',70,'#e7584f','id="power-hp"')+`<path d="M90 147H210" stroke="#5d6663" stroke-width=".8"/>`+text(150,180,'TQ · LB-FT',27,C.yellow)+text(150,244,'—',70,C.yellow,'id="power-torque"');
  return gauge('Estimated power and torque',face,'power-dial');
 }
 function updatePowerGauge(){
  const value=demoPowerReadings(readings.rpm,readings.thr,powerAvailable);
- for(const key of ['hp','torque']){setText('power-'+key,value[key]===null?'—':String(Math.round(value[key])));setText('power-'+key+'-compact',value[key]===null?'—':String(Math.round(value[key])));const fill=powerSegmentFill(value[key],200);for(let i=0;i<12;i++)setAttr(`power-${key}-bar-${i}`,'stroke-dasharray',Math.max(0,Math.min(1,fill-i)).toFixed(3)+' 1')}
+ for(const key of ['hp','torque']){setText('power-'+key,value[key]===null?'—':String(Math.round(value[key])));const fill=powerSegmentFill(value[key],200);for(let i=0;i<12;i++)setAttr(`power-${key}-bar-${i}`,'stroke-dasharray',Math.max(0,Math.min(1,fill-i)).toFixed(3)+' 1')}
  document.querySelectorAll('[data-gauge="estimated power and torque"]').forEach(el=>el.setAttribute('aria-label',value.hp===null?'Estimated HP and torque unavailable':`Simulated estimated power: ${Math.round(value.hp)} HP; torque: ${Math.round(value.torque)} lb-ft`));
 }
 function saveDrivingLayout(){try{localStorage.setItem('mx5-study-layout-v2',JSON.stringify({slots:drivingSlots,choices:drivingDecks}))}catch{}}

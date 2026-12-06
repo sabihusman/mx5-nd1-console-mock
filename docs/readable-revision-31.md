@@ -170,9 +170,10 @@ a medium or large slot.
 | Intake air | degrees C |
 | Engine load | percent |
 
-- HP and torque: the small slot drops the "EST" label and uses the space for larger HP and
-  torque text. The enlarged view and larger slots keep "EST", so the values are still
-  marked as estimates somewhere.
+- HP and torque: the "EST" label is removed in every slot and in the enlarged view, and the
+  space is used for larger HP and torque text. One face is drawn everywhere. The figures
+  are still estimates: the dial's accessible name is "Estimated power and torque", and the
+  real app must not present them as measured values.
 - Not converted: RPM, speed, G-force, brake, steering and yaw, and wheel speeds still draw
   their full face when placed in a small slot.
 
