@@ -16,7 +16,8 @@ Variant changes (proposal, not accepted design):
             light, with a small hard glint inside it. The reflection swings round
             the dome as the sun moves relative to the car, and dims and changes
             colour with the light. It stays still while the needle turns.
-    Gloss   ?gloss=10, 20 or 30 makes the dome's reflection that much brighter.
+            The reflection is at the chosen strength, 30 percent brighter than
+            first drawn.
     Number  ?bright=10 or 20 makes the two numbers 10 or 20 percent brighter in
             the Dark theme. They are already fully opaque, so brightness is the
             only way to make them stronger.
@@ -87,7 +88,7 @@ out = patch(out, "root.style.setProperty('--light-y',(26+l.y*21).toFixed(3)+'%')
 # ---------------------------------------------------------------- brightness option
 out = patch(out,
     "const pages=['drive','engine','session','dynamics','school'];",
-    "const pages=['drive','engine','session','dynamics','school'];\n{const q=new URLSearchParams(location.search),b=q.get('bright'),g=q.get('gloss');if(b==='10'||b==='20')document.documentElement.dataset.numbright=b;if(['10','20','30'].includes(g))document.documentElement.style.setProperty('--gloss-boost',1+g/100)}")
+    "const pages=['drive','engine','session','dynamics','school'];\n{const b=new URLSearchParams(location.search).get('bright');if(b==='10'||b==='20')document.documentElement.dataset.numbright=b}")
 
 css = '''
 /* number-window-variant:start */
@@ -96,8 +97,8 @@ html[data-numbright="20"]:not([data-theme="light"]) .luce-number{fill:#f2f2f2!im
 .gloss-stop{stop-color:rgb(var(--light-color,255,245,224))}
 .gloss-fill{fill:rgb(var(--light-color,255,245,224))}
 .pivot-gloss{transform-origin:150px 150px;transform:rotate(var(--gloss-turn,-28deg))}
-.pivot-sheen{opacity:calc((.3 + var(--light-opacity,.8)*.7)*var(--gloss-boost,1)/1.3)}
-.pivot-glint{opacity:calc((.3 + var(--light-opacity,.8)*.7)*var(--gloss-boost,1))}
+.pivot-sheen{opacity:calc(.3 + var(--light-opacity,.8)*.7)}
+.pivot-glint{opacity:calc((.3 + var(--light-opacity,.8)*.7)*1.3)}
 html[data-theme="light"] .luce-window{fill:#eceee6}
 html[data-theme="light"] .luce-window-shade{opacity:.25}
 html[data-theme="light"] .pivot-seat{fill:#cfd3cb;stroke:#8a918b}
