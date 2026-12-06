@@ -14,7 +14,6 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
  <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="current" aria-pressed="true">Current · rev 34</button><button data-design="previous" aria-pressed="false">Previous · rev 33</button><button data-design="rev32" aria-pressed="false">Rev 32</button><button data-design="rev31" aria-pressed="false">Rev 31</button><button data-design="rev30" aria-pressed="false">Rev 30</button></div>
  <div class="group" role="group" aria-label="Window"><span>WINDOW</span><button data-page="drive" aria-pressed="true">Driving</button><button data-page="engine" aria-pressed="false">Engine</button><button data-page="session" aria-pressed="false">Session</button><button data-page="dynamics" aria-pressed="false">Dynamics</button><button data-page="school" aria-pressed="false">School</button></div>
  <div class="group" role="group" aria-label="Theme"><span>THEME</span><button data-theme="dark" aria-pressed="true">Dark</button><button data-theme="light" aria-pressed="false">Light</button></div>
- <div class="group" role="group" aria-label="Dial alignment on Engine and Session"><span>ALIGN</span><button data-align="now" aria-pressed="false">Now</button><button data-align="match" aria-pressed="true">Match Driving</button></div>
  <div class="group" role="group" aria-label="Warning sample"><span>WARNING</span><button data-warn="none" aria-pressed="true">None</button><button data-warn="coolant" aria-pressed="false">Coolant</button><button data-warn="voltage" aria-pressed="false">Voltage</button></div>
 </div>
 <div class="workspace" id="workspace"><div id="phone"><iframe id="frame" title="Dashboard design under review" allow="accelerometer; gyroscope; geolocation"></iframe></div></div>
@@ -27,39 +26,28 @@ const designs={
  rev31:{file:'dashboard-rev31.html',warn:true,hint:'Revision 31 · kept for reference'},
  rev30:{file:'dashboard-rev30.html',warn:false,hint:'Revision 30 · the original handoff design · kept for reference'}
 };
-const state={design:'current',page:'drive',warn:'none',theme:'dark',align:'match'};
+const state={design:'current',page:'drive',warn:'none',theme:'dark'};
 const THEME_KEY='mx5-study-theme-v1';
 // Bump when a design file changes, so a browser never shows a stale copy of it inside the frame.
-const BUILD='rev34-align-trial';
+const BUILD='rev34-aligned';
 const frame=document.getElementById('frame');
 // The compare page owns the theme: every load starts in the theme chosen here, Dark by default,
 // whatever was last saved by a dashboard on this site.
 function saveTheme(){try{localStorage.setItem(THEME_KEY,state.theme)}catch{}}
 function applyTheme(){try{const s=frame.contentDocument.getElementById('theme-mode');if(s&&s.value!==state.theme){s.value=state.theme;s.dispatchEvent(new Event('change',{bubbles:true}))}}catch{}}
-// Trial only: on the Engine and Session windows, move the three dials to where the Driving window
-// has its three main dials. Sizes already match; only positions differ. The dashboard file is unchanged.
-// Offsets are in the dashboard's own units (its content is scaled by 1.035).
-function applyAlign(){try{
- const doc=frame.contentDocument;let el=doc.getElementById('align-trial');
- if(!el){el=doc.createElement('style');el.id='align-trial';doc.head.appendChild(el)}
- const row=':is(body[data-page="engine"],body[data-page="session"]) .gauge-row:not(.driving-layout)>.instrument';
- el.textContent=state.align!=='match'||state.design!=='current'?'':`${row}{position:relative}${row}.center-instrument{top:5.02px}${row}.flank{top:35.94px}${row}.flank:first-child{left:-9.95px}${row}.flank:last-child{left:9.95px}`;
-}catch{}}
-frame.addEventListener('load',()=>{applyTheme();applyAlign()});
+frame.addEventListener('load',applyTheme);
 function load(){
  const d=designs[state.design];saveTheme();
  frame.src=d.file+'?page='+state.page+(d.warn&&state.warn!=='none'?'&warn='+state.warn:'')+'&v='+BUILD;
 }
 function sync(){
- for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn','theme','align'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
+ for(const b of document.querySelectorAll('button'))for(const key of ['design','page','warn','theme'])if(b.dataset[key]!==undefined)b.setAttribute('aria-pressed',b.dataset[key]===state[key]);
  for(const b of document.querySelectorAll('[data-warn]'))b.disabled=!designs[state.design].warn;
- for(const b of document.querySelectorAll('[data-align]'))b.disabled=state.design!=='current';
  document.getElementById('hint').textContent=designs[state.design].hint;
 }
 document.querySelector('.toolbar').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.theme!==undefined){state.theme=b.dataset.theme;saveTheme();applyTheme();sync();return}
- if(b.dataset.align!==undefined){state.align=b.dataset.align;applyAlign();sync();return}
  for(const key of ['design','page','warn'])if(b.dataset[key]!==undefined)state[key]=b.dataset[key];
  load();sync();
 });

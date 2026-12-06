@@ -291,6 +291,28 @@ dial, drawn as cut-outs in the dash that are lit from behind.
 - The shift windows themselves are unchanged and remain unverified placeholders.
 - The variant script is archived at `scripts/archive/build-variant-shift-lights.py`.
 
+## 16. Engine and Session dials aligned to Driving (revision 34)
+
+The three dials on Engine and Session were the same size as Driving's three main dials but
+sat in different places, so they jumped when switching windows. They now use Driving's
+positions exactly.
+
+| Dial | Before, on Engine and Session | Now, on all three windows |
+|---|---|---|
+| Centre dial, vertical centre | 170 px | 175 px |
+| Side dials, vertical centre | 175 px | 212 px |
+| Side dials, distance from screen centre | 268 px | 278 px |
+
+- Direction: Engine and Session moved to Driving, not the reverse. Raising Driving's side
+  dials would have overlapped the two small dials above them by about 12 px.
+- The side dials' bottoms are level with the centre dial's bottom, 25 px above the readout
+  strip, as on Driving.
+- The top corners above the side dials are empty on Engine and Session, where Driving has its
+  two small dials.
+- Dynamics and Drive School have different layouts and are unchanged.
+- In the CSS, `.main-three` repeats the `.driving-layout` geometry; a test fails if the two
+  drift apart.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.

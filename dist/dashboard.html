@@ -493,6 +493,19 @@ html[data-theme="light"] .needle-pin{fill:#f3f1e8}
 .shift-light .sl-on{display:none}
 .shift-light[data-state="amber"] .sl-amber,.shift-light[data-state="green"] .sl-green,.shift-light[data-state="red"] .sl-red{display:inline}
 /* shift-lights-style:end */
+/* main-three-alignment:start */
+/* Engine and Session place their three dials exactly where Driving places its three main dials,
+   so the dials do not shift when switching between those windows. These numbers repeat the
+   .driving-layout geometry above; change both together. */
+.main-three{display:block;width:748px;height:282.546875px;min-width:748px;max-width:none;aspect-ratio:auto;flex:none}
+.main-three>.instrument{position:absolute!important;margin:0!important;transform:none!important;box-sizing:border-box}
+.main-three>.instrument>.bezel{width:100%;height:100%;aspect-ratio:auto;box-sizing:border-box}
+.main-three>.center-instrument{width:282.546875px;height:282.546875px;left:232.7265625px;top:0;bottom:auto}
+.main-three>.flank{width:210.71875px;height:210.71875px;bottom:0;top:auto}
+.main-three>.flank:first-child{left:0;right:auto}
+.main-three>.flank:last-child{right:0;left:auto}
+/* main-three-alignment:end */
+
 
 
 
@@ -965,7 +978,7 @@ window.addEventListener('message',e=>{
 });
 
 const titles={drive:["The driver's instruments","THREE INSTRUMENTS. ONE GLANCE."],engine:['The engine room','TEMPERATURE. LOAD. BREATHING.'],session:['The journey so far','RESERVE. DISTANCE. ELECTRICAL.'],dynamics:['Vehicle dynamics','BRAKING. DIRECTION. ROTATION.'],school:['A little more precision','DRIVE SCHOOL · SIMULATED COACHING']};
-function render(){closeGaugeDetail(false);let html='';if(page==='drive')html=drivingLayout();else if(page==='engine')html=`<div class="gauge-row">${loadGauge()}${coolant()}${intake()}</div>`;else if(page==='session')html=`<div class="gauge-row">${fuelGauge()}${trip()}${battery()}</div>`;else if(page==='dynamics')html=dynamicsLayout();else html=`<div class="school-layout">${scoreDial()}<div class="school-content"><h2>Make every shift feel effortless.</h2><p class="intro">Technique is the measure. Speed is never the score.</p>${modeSelector()}<table class="events"><thead><tr><th>SHIFT</th><th>BLIP ERROR</th><th>EVENT</th><th style="text-align:right">GRADE</th></tr></thead><tbody id="events-body"></tbody></table><p class="school-tip" id="school-tip"></p></div></div>`;
+function render(){closeGaugeDetail(false);let html='';if(page==='drive')html=drivingLayout();else if(page==='engine')html=`<div class="gauge-row main-three">${loadGauge()}${coolant()}${intake()}</div>`;else if(page==='session')html=`<div class="gauge-row main-three">${fuelGauge()}${trip()}${battery()}</div>`;else if(page==='dynamics')html=dynamicsLayout();else html=`<div class="school-layout">${scoreDial()}<div class="school-content"><h2>Make every shift feel effortless.</h2><p class="intro">Technique is the measure. Speed is never the score.</p>${modeSelector()}<table class="events"><thead><tr><th>SHIFT</th><th>BLIP ERROR</th><th>EVENT</th><th style="text-align:right">GRADE</th></tr></thead><tbody id="events-body"></tbody></table><p class="school-tip" id="school-tip"></p></div></div>`;
 document.body.dataset.page=page;updateWindowNavigation();$('instruments').innerHTML=html;$('instruments').style.cssText='display:contents';$('view-title').textContent=titles[page][0];$('view-subtitle').textContent=titles[page][1];$('dashboard').setAttribute('aria-labelledby','tab-'+page);
 document.querySelectorAll('[data-page]').forEach(b=>{let yes=b.dataset.page===page;b.setAttribute('aria-selected',yes);b.tabIndex=yes?0:-1});
 const common=`<div class="strip-item"><span>SPEED</span><strong id="strip-speed">46 <small>${unit}</small></strong></div><i class="strip-divider"></i><div class="strip-item"><span>RPM</span><strong id="strip-rpm">3,600</strong></div>`;
