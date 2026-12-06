@@ -464,6 +464,25 @@ html[data-theme="light"] .events thead th{color:#525b54}
 .instrument.mini-dial .face-detail{display:none}
 .instrument:not(.mini-dial) .face-compact,.detail-face .face-compact{display:none}
 /* windows-revision-33:end */
+/* mode-dial:start */
+.mode-rotary{--mode-dim:#858e87}
+.mode-rotary .mode-knob{width:68px;height:68px;top:35px}
+.mode-rotary .mode-eco{left:27%;top:16px}.mode-rotary .mode-perf{left:73%;top:16px}
+.mode-knob svg{overflow:visible}
+.mode-rotor{transform-origin:30px 30px}
+.mode-tick{fill:none;color:#5d6663;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.mode-tick.on[data-tick="eco"]{color:#60b788}.mode-tick.on[data-tick="city"]{color:#fee678}.mode-tick.on[data-tick="perf"]{color:#e78a7e}
+.mode-tick.on{filter:drop-shadow(0 0 1.4px currentColor)}
+.mode-knob:active .mode-rotor{filter:brightness(.92)}
+/* While the knob turns nothing is lit; the label and its mark light when it lands. */
+.mode-rotary.mode-turning .mode-label.selected{animation:mode-label-on 140ms var(--mode-land,0ms) backwards}
+.mode-rotary.mode-turning .mode-tick.on{animation:mode-tick-on 320ms var(--mode-land,0ms) backwards}
+@keyframes mode-label-on{from{color:var(--mode-dim);text-shadow:none}}
+@keyframes mode-tick-on{0%{color:#5d6663;filter:none}30%{color:#fff}}
+@media(orientation:landscape) and (max-height:600px){.mode-rotary .mode-knob{width:62px;height:62px;top:25px}.mode-rotary .mode-label{min-width:54px;padding:0 4px}.mode-rotary .mode-city{top:-7px}.mode-rotary .mode-eco,.mode-rotary .mode-perf{top:7px}.mode-rotary .mode-eco{left:27%}.mode-rotary .mode-perf{left:73%}}
+html[data-theme="light"] .mode-rotary{--mode-dim:#606562}
+/* mode-dial:end */
+
 
 
 
@@ -538,11 +557,36 @@ const pages=['drive','engine','session','dynamics','school'];
 let dynamicsAvailability='all',miniAvailability='all',ringPreview='live',ringCueActive=false,ringCueMode='',ringPreviewStarted=0;
 let warnSample=new URLSearchParams(location.search).get('warn');if(!['coolant','voltage'].includes(warnSample))warnSample='none';
 const requestedPage=(new URLSearchParams(location.search).get('page')||window.frameElement?.dataset.page);if(pages.includes(requestedPage)){page=requestedPage;if(page==='dynamics')t=35.5;}
-const profile=[[0,0],[3.5,0],[6.5,22],[9.5,35],[13.5,58],[18.5,82],[24,104],[29,108],[34,76],[37,46],[42,54],[46,78],[51,96],[56,96],[61,64],[66,28],[70,0],[78,0]];
-const gearTop=[0,37,63,87,121,145,168];
+/* demo-runs:start */
+// One scripted demo run per driving mode: [seconds, mph] points joined with eased ramps, 78 s each.
+// Illustrative mock data, shaped so each run shifts inside its mode's shift window. Not measured on the car.
+const DEMO_RUNS={
+ eco:[[0,0],[3.5,0],[8.5,13.2],[13,22.3],[18.5,30.7],[25.5,42.6],[33,51],[37,51],[45,47],[51,47],[59,34],[65,20],[70,0],[78,0]],
+ city:[[0,0],[3.5,0],[6.5,13],[8,15.7],[12,26.5],[16.5,36.5],[20.5,36.5],[25.5,22],[28.5,0],[32,0],[35,13],[36.5,15.7],[40.5,26.5],[45,36.5],[51,50.7],[56.5,50.7],[62,40],[66,24],[70,0],[78,0]],
+ perf:[[0,0],[3.5,0],[7,33],[9,36.8],[12,58],[13.8,62.4],[18.5,86],[24,105],[28.5,58],[33,86],[38,104],[42.5,45],[45,58],[46.8,62.4],[51,86],[55,98],[58,98],[63.5,60],[67,30],[70,0],[78,0]]
+};
+const DEMO_GEAR_TOP=[0,37,63,87,121,145,168]; // mock road speed in mph at 6,800 rpm in each gear
+function demoSpeedAt(run,time){for(let i=1;i<run.length;i++)if(time<=run[i][0]){const [a,x]=run[i-1],[b,y]=run[i];let f=(time-a)/(b-a);f=f*f*(3-2*f);return x+(y-x)*f}return 0}
+// Where the demo driver shifts for a shift window [low, high]. Up: three quarters of the way through the
+// window, so the cue is lit before every upshift. Down: once revs fall to the floor and the lower gear
+// would still land below the window, so a downshift never lights the cue.
+function demoShiftPoints(band){const up=band[0]+(band[1]-band[0])*.75;return {up,floor:up*.65,landing:band[0]-100}}
+// The gear for every step of a run, worked out once so any moment of the run can be shown directly.
+function demoGearPlan(run,band,gearTop=DEMO_GEAR_TOP,step=.05){
+ const p=demoShiftPoints(band),rpm=(speed,gear)=>speed/gearTop[gear]*6800,plan=[];let gear=0;
+ for(let i=0;i<=Math.round(78/step);i++){const time=i*step,speed=demoSpeedAt(run,time),rising=demoSpeedAt(run,Math.min(78,time+step))>speed;
+  if(speed<1)gear=0;else{if(!gear)gear=1;
+   if(rising&&gear<6&&rpm(speed,gear)>=p.up)gear++;
+   while(gear>1&&rpm(speed,gear)<p.floor&&rpm(speed,gear-1)<=p.landing)gear--}
+  plan.push(gear)}
+ return plan}
+function demoGearAt(plan,time,step=.05){return plan[Math.max(0,Math.min(plan.length-1,Math.round(time/step)))]}
+/* demo-runs:end */
+const gearTop=DEMO_GEAR_TOP;
 let logs=[{stamp:'12:42',from:4,to:3,target:3810,actual:3790,delta:-20,score:100},{stamp:'11:56',from:3,to:2,target:4220,actual:4055,delta:-165,score:86},{stamp:'10:31',from:4,to:3,target:3560,actual:3595,delta:35,score:99}];
 try{const v=localStorage.getItem('mx5-study-mode');if(['eco','city','perf'].includes(v))mode=v}catch{}
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const demoPlans=Object.fromEntries(Object.keys(DEMO_RUNS).map(m=>[m,demoGearPlan(DEMO_RUNS[m],shiftCueBand(m))]));
 const polar=(r,a)=>({x:150+r*Math.sin(a*Math.PI/180),y:150-r*Math.cos(a*Math.PI/180)});
 function line(a,r1,r2,color,width=1){let p=polar(r1,a),q=polar(r2,a);return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${color}" stroke-width="${width}"/>`}
 function arc(r,a,b){const p=polar(r,a),q=polar(r,b);return `M${p.x},${p.y} A${r},${r} 0 ${Math.abs(b-a)>180?1:0} ${b>a?1:0} ${q.x},${q.y}`}
@@ -794,7 +838,7 @@ function updateDynamics(){
   document.querySelector('[data-dynamics-panel="Air fuel feedback"]')?.setAttribute('aria-label','Air fuel feedback lambda '+fmt(d.lambda,2));document.querySelector('[data-dynamics-panel="Downstream oxygen"]')?.setAttribute('aria-label','Downstream oxygen '+fmt(d.o2Volts,2)+' volts');
 }
 
-function modeSelector(){const next=cycleDriveMode(mode),angle={eco:-55,city:0,perf:55}[mode],names={eco:'Eco',city:'City',perf:'Performance'};return `<div class="mode-rotary" role="group" aria-label="Drive School mode selector"><button class="mode-label mode-eco ${mode==='eco'?'selected':''}" data-mode="eco" aria-pressed="${mode==='eco'}">ECO</button><button class="mode-label mode-city ${mode==='city'?'selected':''}" data-mode="city" aria-pressed="${mode==='city'}">CITY</button><button class="mode-label mode-perf ${mode==='perf'?'selected':''}" data-mode="perf" aria-pressed="${mode==='perf'}">PERF</button><button class="mode-knob" data-mode="${next}" aria-label="Select next driving mode: ${names[next]}" title="Current: ${names[mode]} · tap to select ${names[next]}"><svg viewBox="0 0 60 60" aria-hidden="true"><defs><radialGradient id="mode-knob-paint" cx=".35" cy=".2"><stop stop-color="#c45b4e"/><stop offset=".55" stop-color="#9f302a"/><stop offset="1" stop-color="#541d1b"/></radialGradient></defs><circle cx="30" cy="30" r="29" fill="#141a1b" stroke="#69716c" stroke-width="1"/><circle cx="30" cy="30" r="24" fill="url(#mode-knob-paint)" stroke="#b96456" stroke-width=".6"/><g transform="rotate(${angle} 30 30)"><path d="M23 35L27 9Q30 6 33 9L37 35Z" fill="#c34a3d" stroke="#e78a7e" stroke-width=".6"/><path d="M29 10V17" stroke="#f1ded3" stroke-width="2" stroke-linecap="round"/></g></svg></button></div>`}
+function modeSelector(){const next=cycleDriveMode(mode),angle={eco:-55,city:0,perf:55}[mode],names={eco:'Eco',city:'City',perf:'Performance'};return `<div class="mode-rotary" role="group" aria-label="Drive School mode selector"><button class="mode-label mode-eco ${mode==='eco'?'selected':''}" data-mode="eco" aria-pressed="${mode==='eco'}">ECO</button><button class="mode-label mode-city ${mode==='city'?'selected':''}" data-mode="city" aria-pressed="${mode==='city'}">CITY</button><button class="mode-label mode-perf ${mode==='perf'?'selected':''}" data-mode="perf" aria-pressed="${mode==='perf'}">PERF</button><button class="mode-knob" data-mode="${next}" aria-label="Select next driving mode: ${names[next]}" title="Current: ${names[mode]} · tap to select ${names[next]}"><svg viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="mk-bezel" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#9aa6a1"/><stop offset=".35" stop-color="#2b3535"/><stop offset=".7" stop-color="#101819"/><stop offset="1" stop-color="#5f6e69"/></linearGradient><radialGradient id="mk-well" cx=".5" cy=".45" r=".55"><stop offset=".7" stop-color="#070b0c"/><stop offset="1" stop-color="#1c2526"/></radialGradient><radialGradient id="mk-light" cx=".36" cy=".24" r=".8"><stop stop-color="#fff" stop-opacity=".4"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient><linearGradient id="mk-edge" x1=".2" y1=".1" x2=".8" y2=".9"><stop stop-color="#ffb5a6"/><stop offset=".5" stop-color="#b3463b" stop-opacity=".3"/><stop offset="1" stop-color="#2a0c0b"/></linearGradient><filter id="mk-drop" x="-30%" y="-30%" width="160%" height="175%"><feDropShadow dx="0" dy="2.4" stdDeviation="1.7" flood-color="#000" flood-opacity=".75"/></filter><filter id="mk-cast" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx=".8" dy="1.4" stdDeviation=".8" flood-color="#000" flood-opacity=".6"/></filter></defs><circle class="mode-well" cx="30" cy="30" r="28.6" fill="url(#mk-well)" stroke="url(#mk-bezel)" stroke-width="1.6"/><path class="mode-tick ${mode==='eco'?'on':''}" data-tick="eco" d="M30 3.2V6.2" transform="rotate(-55 30 30)"/><path class="mode-tick ${mode==='city'?'on':''}" data-tick="city" d="M30 3.2V6.2"/><path class="mode-tick ${mode==='perf'?'on':''}" data-tick="perf" d="M30 3.2V6.2" transform="rotate(55 30 30)"/><g filter="url(#mk-drop)"><g class="mode-rotor" style="transform:rotate(${angle}deg)"><circle cx="30" cy="30" r="21.6" fill="#4a1614"/><circle cx="30" cy="30" r="20.3" fill="none" stroke="#1d0807" stroke-width="2.6" stroke-dasharray="1 1.126"/><circle cx="30" cy="30" r="17.6" fill="#a9362e"/></g></g><g filter="url(#mk-cast)"><g class="mode-rotor" style="transform:rotate(${angle}deg)"><path d="M30 34.5L24.2 33.2L27.4 11.6Q28.2 9 30 9Z" fill="#d86a5c"/><path d="M30 34.5L35.8 33.2L32.6 11.6Q31.8 9 30 9Z" fill="#8c2a25"/><path d="M30 12.2V19" stroke="#f6e9df" stroke-width="1.7" stroke-linecap="round"/></g></g><circle cx="30" cy="30" r="21.6" fill="url(#mk-light)"/><circle cx="30" cy="30" r="17.6" fill="none" stroke="url(#mk-edge)" stroke-width=".7"/></svg></button></div>`}
 
 
 /* detail-motion:start */
@@ -918,10 +962,10 @@ function updateWarning(){
  setText('battery-status',readings.batt<12.2?'LOW VOLTAGE':'CHARGING');setAttr('battery-status','style','fill:'+(readings.batt<12.2?'#e7584f':C.green));
 }
 function timeFormat(s,full=false){s=Math.floor(s);return (full?String(Math.floor(s/3600)).padStart(2,'0')+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function profileAt(t){for(let i=1;i<profile.length;i++)if(t<=profile[i][0]){let [a,x]=profile[i-1],[b,y]=profile[i],f=(t-a)/(b-a);f=f*f*(3-2*f);return x+(y-x)*f}return 0}
+function profileAt(t){return demoSpeedAt(DEMO_RUNS[mode]||DEMO_RUNS.city,t)}
 // Scripted gear-display states for the mockup; no vehicle inference implementation.
 function mockGearLabel(){if(readings.clutch)return '—';if(readings.neutralConfirmed)return 'N';if(elapsed<gearPendingUntil)return '—';return readings.gear?String(readings.gear):'—'}
-function compute(){let speed=profileAt(t),dv=(profileAt(Math.min(78,t+.08))-profileAt(Math.max(0,t-.08)))/.16;let gear=speed<1?0:speed<25?1:speed<48?2:speed<76?3:speed<104?4:5;if(manualOutcome&&elapsed<manualOutcome.until&&speed/gearTop[manualOutcome.gear]*6800<6600)gear=manualOutcome.gear;else manualOutcome=null;let rpm=gear?Math.max(850,speed/gearTop[gear]*6800):850;let thr=speed<1?0:clamp(20+dv*9+Math.sin(t)*3,0,96),brake=clamp(-dv*6,0,65),clutch=false;
+function compute(){let speed=profileAt(t),dv=(profileAt(Math.min(78,t+.08))-profileAt(Math.max(0,t-.08)))/.16;let gear=demoGearAt(demoPlans[mode]||demoPlans.city,t);if(manualOutcome&&elapsed<manualOutcome.until&&speed/gearTop[manualOutcome.gear]*6800<6600)gear=manualOutcome.gear;else manualOutcome=null;let rpm=gear?Math.max(850,speed/gearTop[gear]*6800):850;let thr=speed<1?0:clamp(20+dv*9+Math.sin(t)*3,0,96),brake=clamp(-dv*6,0,65),clutch=false;
 // Simulated automatic shifts also expose a pedal-down interval for the needle cue.
 if(profileGear!==null&&profileGear!==gear&&profileGear>0&&gear>0&&!manual)autoShift={from:profileGear,to:gear,start:elapsed};
 profileGear=gear;
@@ -944,7 +988,32 @@ function toast(msg){clearTimeout(toastTimer);$('toast').textContent=msg;$('toast
 function syncPlay(){$('play').innerHTML=ico(running?'pause':'play')+(running?'Pause':'Play');$('play').setAttribute('aria-label',(running?'Pause':'Play')+' simulated drive');$('pause-badge').hidden=running;$('pause-badge').textContent=ringPreview==='rising'?'RPM SWEEP':'PAUSED';}
 function setPage(p){clearGaugeMove();arrangeMode=false;page=p;syncArrangeMode();render()}function shiftPage(n){setPage(pages[(pages.indexOf(page)+n+pages.length)%pages.length])}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));document.querySelector('.prev').onclick=()=>shiftPage(-1);document.querySelector('.next').onclick=()=>shiftPage(1);
-function selectDriveMode(next){if(!['eco','city','perf'].includes(next)||next===mode)return;mode=next;modeEvents=0;ringCueActive=false;try{localStorage.setItem('mx5-study-mode',mode)}catch{}compute();render();toast({eco:'Eco · earlier shifts, more coasting.',city:'City · smoothness and clean engagements.',perf:'Performance · precision, never pace.'}[mode])}
+/* mode-knob-motion:start */
+// A detented turn: load up against the spring, snap over the cam, overshoot, settle.
+// A move of more than one stop clicks through each stop on the way.
+function modeKnobTurn(from,to,stop=55){
+ const dir=Math.sign(to-from),stops=Math.max(1,Math.round(Math.abs(to-from)/stop)),segs=[];let at=from;
+ for(let i=1;i<=stops;i++){const next=at+dir*stop,last=i===stops;
+  segs.push({angle:at+dir*9,ms:i===1?130:80,easing:'cubic-bezier(.2,.7,.4,1)'});
+  segs.push({angle:next+dir*(last?7:4),ms:last?70:60,easing:'cubic-bezier(.6,0,1,.7)',land:true});
+  if(last)segs.push({angle:next-dir*3,ms:75,easing:'ease-in-out'},{angle:next+dir*1.2,ms:65,easing:'ease-in-out'},{angle:next,ms:60,easing:'ease-out'});
+  else segs.push({angle:next,ms:45,easing:'ease-out'});
+  at=next}
+ const total=segs.reduce((n,s)=>n+s.ms,0),frames=[{offset:0,angle:from,easing:segs[0].easing}],lands=[];let t=0;
+ segs.forEach((s,i)=>{t+=s.ms;if(s.land)lands.push(t);frames.push({offset:i===segs.length-1?1:Number((t/total).toFixed(4)),angle:s.angle,easing:segs[i+1]?.easing||'linear'})});
+ return {total,lands,frames}
+}
+/* mode-knob-motion:end */
+function turnModeKnob(previous,current){
+ const angles={eco:-55,city:0,perf:55},rotary=document.querySelector('.mode-rotary');
+ if(!rotary||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const turn=modeKnobTurn(angles[previous],angles[current]);
+ rotary.style.setProperty('--mode-land',turn.lands.at(-1)+'ms');rotary.classList.add('mode-turning');
+ rotary.querySelectorAll('.mode-rotor').forEach(el=>el.animate(turn.frames.map(f=>({offset:f.offset,transform:`rotate(${f.angle}deg)`,easing:f.easing})),{duration:turn.total}));
+ turn.lands.forEach(ms=>setTimeout(()=>{try{if(navigator.userActivation?.hasBeenActive)navigator.vibrate?.(10)}catch{}},ms));
+ setTimeout(()=>rotary.classList.remove('mode-turning'),turn.total+250);
+}
+function selectDriveMode(next){if(!['eco','city','perf'].includes(next)||next===mode)return;const previous=mode;mode=next;modeEvents=0;ringCueActive=false;try{localStorage.setItem('mx5-study-mode',mode)}catch{}t=0;manual=null;profileGear=null;autoShift=null;manualOutcome=null;gearPendingUntil=0;wasClutch=false;gHistory=[];$('blip').disabled=false;$('blip').querySelector('span').textContent='Blip downshift';compute();render();turnModeKnob(previous,mode);toast({eco:'Eco · earlier shifts, more coasting.',city:'City · smoothness and clean engagements.',perf:'Performance · precision, never pace.'}[mode])}
 let knobGesture=null,suppressKnobClickUntil=0;
 $('instruments').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;if(b.matches('.mode-knob')&&e.detail!==0&&performance.now()<suppressKnobClickUntil){e.preventDefault();return}selectDriveMode(b.dataset.mode)});
 $('instruments').addEventListener('pointerdown',e=>{const b=e.target.closest('.mode-knob');if(!b||e.button!==0)return;knobGesture={x:e.clientX,y:e.clientY,id:e.pointerId};suppressKnobClickUntil=0;b.setPointerCapture?.(e.pointerId)});
@@ -1199,9 +1268,9 @@ function sunPosition(date,lat,lon){
 }
 // Mock heading: the 78-second demo drive is treated as one loop of a circuit, so the car
 // faces every direction once. Heading advances with distance and holds while stopped.
-const routeDistance=(()=>{const a=[0];for(let i=1;i<=780;i++)a.push(a[i-1]+profileAt(i/10)*.1);return a})();
+const routeDistances=Object.fromEntries(Object.keys(DEMO_RUNS).map(m=>{const a=[0];for(let i=1;i<=780;i++)a.push(a[i-1]+demoSpeedAt(DEMO_RUNS[m],i/10)*.1);return [m,a]}));
 function routeHeading(time){
- const i=clamp(time*10,0,780),lo=Math.floor(i),hi=Math.min(780,lo+1),travelled=routeDistance[lo]+(routeDistance[hi]-routeDistance[lo])*(i-lo);
+ const routeDistance=routeDistances[mode]||routeDistances.city,i=clamp(time*10,0,780),lo=Math.floor(i),hi=Math.min(780,lo+1),travelled=routeDistance[lo]+(routeDistance[hi]-routeDistance[lo])*(i-lo);
  return ((70+360*travelled/routeDistance[780]+14*Math.sin(time*.39)*Math.min(1,profileAt(time)/35))%360+360)%360;
 }
 function sunDate(){

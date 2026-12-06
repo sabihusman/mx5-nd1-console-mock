@@ -1,4 +1,6 @@
-"""Build the "mode dial" design variant from the current dashboard.
+"""ARCHIVED: this variant was accepted and applied to dist/dashboard.html; the script no longer runs against the current source.
+
+Build the "mode dial" design variant from the current dashboard.
 
 dist/dashboard.html (revision 33) is never modified. This script applies a list
 of source patches plus a CSS block and writes dist/variant-mode-dial.html.

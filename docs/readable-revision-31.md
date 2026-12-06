@@ -184,6 +184,44 @@ a medium or large slot.
 - Not converted: RPM, speed, G-force, brake, steering and yaw, and wheel speeds still draw
   their full face when placed in a small slot.
 
+## 11. Drive School mode dial
+
+The mode selector is a larger knob (62 px, was 49 px) in a recessed well with the same metal
+rim as the corner buttons. It has a knurled skirt, a raised two-sided pointer that casts a
+shadow, lighting that stays fixed while the knob turns, and three detent marks on the well.
+The active mark lights in its mode colour. ECO, CITY and PERF sit in an arc on the pointer's
+line.
+
+Turning is detented, not gradual. The knob creeps 9 degrees as if loading a spring, snaps to
+the next stop in 70 ms, overshoots by 7 degrees and settles; about 0.4 s for one stop. A move
+of two stops (ECO to PERF, or the wrap from PERF to ECO) clicks through CITY, about 0.6 s.
+No label is lit while the knob moves; the label and its mark light when it lands. Phones
+that support web vibration tick at each stop. With the reduced-motion setting on, the knob
+jumps to the new position.
+
+- The well stays dark in the Light theme.
+- The variant script is archived at `scripts/archive/build-variant-mode-dial.py`.
+
+## 12. A demo run for each mode
+
+The simulated drive used one speed profile whose shifts fell between 4,600 and 5,900 RPM,
+outside every mode's shift window, so the shift cue was rarely seen. There is now one
+78-second run per mode, and choosing a mode restarts the demo on that mode's run.
+
+| Mode | Run | Top speed | Highest gear | Upshift at |
+|---|---|---|---|---|
+| ECO | One gentle pull through all six gears, a steady cruise, then a long coast down | 51 mph | 6th | 2,375 RPM |
+| CITY | Two stop-start legs with a full stop between them | 51 mph | 5th | 2,825 RPM |
+| PERF | Hard launch, then three braking zones with pulls back up through the gears | 105 mph | 4th | 6,675 RPM |
+
+- Upshifts happen three quarters of the way through the mode's window, so the ring, number
+  and needle are green for about 0.7 to 6 seconds before each one.
+- Downshifts happen when revs fall to 65% of the upshift point, and only once the lower gear
+  would land below the window, so a downshift never lights the cue.
+- The speed profiles, the per-gear speeds and the shift points are mock values chosen to show
+  the cue. They are not measurements of the car and must not be carried into the vehicle app
+  as facts.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.
