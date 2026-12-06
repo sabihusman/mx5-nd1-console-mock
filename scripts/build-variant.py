@@ -8,6 +8,8 @@ Variant changes (proposal, not accepted design):
   Road speed and engine speed dials
     Window  the centred number sits in a rounded window cut into the dial face:
             a dark recess with a shadow under its upper edge and a light lower lip.
+            The window is only as wide as the number showing, plus a small margin,
+            so it narrows and widens as the number gains or loses a digit.
     Pivot   the open ring hub becomes a physical pivot that comes up through the
             window: a dark seat on the glass, the needle's root widening into a
             collar that clamps round the spindle, and a metal cap on top. The
@@ -42,7 +44,15 @@ out = out[:start] + pivot + out[end:]
 
 # ---------------------------------------------------------------- windows
 window = r'''// A rounded window cut into the dial face: dark recess, shadow under the upper edge, light lower lip.
-function luceWindow(key,x,y,w,h,r){return `<defs><linearGradient id="${key}-lip" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000"/><stop offset=".5" stop-color="#11171a"/><stop offset="1" stop-color="#7d8884"/></linearGradient><linearGradient id="${key}-shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".85"/><stop offset=".32" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect class="luce-window" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#040607"/><rect class="luce-window-shade" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#${key}-shade)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="url(#${key}-lip)" stroke-width="1.3"/>`}
+function luceWindow(key,x,y,w,h,r){return `<defs><linearGradient id="${key}-lip" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000"/><stop offset=".5" stop-color="#11171a"/><stop offset="1" stop-color="#7d8884"/></linearGradient><linearGradient id="${key}-shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".85"/><stop offset=".32" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect id="${key}-a" class="luce-window" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#040607"/><rect id="${key}-b" class="luce-window-shade" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#${key}-shade)"/><rect id="${key}-c" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="url(#${key}-lip)" stroke-width="1.3"/>`}
+// The window is only as wide as the number in it: the measured text plus a margin each side,
+// centred on the dial. Measured once per digit count, since the digits are fixed-width.
+const luceWidths={};
+function fitLuceWindow(key,textId,value,margin=9){
+ const text=String(value),cacheKey=textId+':'+text.length;let width=luceWidths[cacheKey];
+ if(!width){const el=signalElements(textId)[0],measured=el&&el.getComputedTextLength?el.getComputedTextLength():0;if(!(measured>0))return;width=luceWidths[cacheKey]=Math.round((measured+margin*2)*10)/10}
+ for(const part of ['a','b','c']){setAttr(key+'-'+part,'x',(150-width/2).toFixed(1));setAttr(key+'-'+part,'width',width)}
+}
 function needle('''
 out = patch(out, "function needle(", window)
 out = patch(out,
@@ -51,6 +61,9 @@ out = patch(out,
 out = patch(out,
     "text(150,179.9,'46',83.2,C.ink,'id=\"speed-number\" class=\"luce-number\" style=\"font-weight:300\"')",
     "luceWindow('speed-window',70,110,160,80,14)+text(150,179.9,'46',83.2,C.ink,'id=\"speed-number\" class=\"luce-number\" style=\"font-weight:300\"')")
+
+out = patch(out, "setText('speed-number',sv);", "setText('speed-number',sv);fitLuceWindow('speed-window','speed-number',sv);")
+out = patch(out, "setText('tach-number',Math.round(r.rpm/10)*10);", "setText('tach-number',Math.round(r.rpm/10)*10);fitLuceWindow('tach-window','tach-number',Math.round(r.rpm/10)*10);")
 
 # ---------------------------------------------------------------- brightness option
 out = patch(out,
