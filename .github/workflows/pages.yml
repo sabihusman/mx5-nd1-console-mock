@@ -30,6 +30,8 @@ jobs:
           node-version: 22
       - name: Rebuild the standalone preview from dist/dashboard.html
         run: python scripts/build-preview.py
+      - name: Build the number window design variant
+        run: python scripts/build-variant.py
       - name: Run prototype tests
         run: node --test tests/*.test.cjs
       - uses: actions/configure-pages@v5
