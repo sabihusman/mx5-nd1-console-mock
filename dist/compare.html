@@ -11,7 +11,7 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
 @media(max-height:520px){.toolbar{padding:4px 8px 2px;gap:4px 12px}button{min-height:30px;padding:0 10px;font-size:12px}.hint{display:none}#phone{border-radius:12px}}
 </style></head><body>
 <div class="toolbar">
- <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="current" aria-pressed="true">Current · rev 33</button><button data-design="previous" aria-pressed="false">Previous · rev 32</button><button data-design="rev31" aria-pressed="false">Rev 31</button><button data-design="rev30" aria-pressed="false">Rev 30</button></div>
+ <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="needles" aria-pressed="false">Variant · needles</button><button data-design="current" aria-pressed="true">Current · rev 33</button><button data-design="previous" aria-pressed="false">Previous · rev 32</button><button data-design="rev31" aria-pressed="false">Rev 31</button><button data-design="rev30" aria-pressed="false">Rev 30</button></div>
  <div class="group" role="group" aria-label="Window"><span>WINDOW</span><button data-page="drive" aria-pressed="true">Driving</button><button data-page="engine" aria-pressed="false">Engine</button><button data-page="session" aria-pressed="false">Session</button><button data-page="dynamics" aria-pressed="false">Dynamics</button><button data-page="school" aria-pressed="false">School</button></div>
  <div class="group" role="group" aria-label="Theme"><span>THEME</span><button data-theme="dark" aria-pressed="true">Dark</button><button data-theme="light" aria-pressed="false">Light</button></div>
  <div class="group" role="group" aria-label="Warning sample"><span>WARNING</span><button data-warn="none" aria-pressed="true">None</button><button data-warn="coolant" aria-pressed="false">Coolant</button><button data-warn="voltage" aria-pressed="false">Voltage</button></div>
@@ -20,12 +20,14 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
 <p class="hint" id="hint"></p>
 <script>
 const designs={
+ needles:{file:'variant-needles.html',warn:true,hint:'Variant · sprung needles on road speed, engine speed and engine load (Engine window) · switch to Current to compare'},
  current:{file:'dashboard.html',warn:true,hint:'Current design · revision 33 · each driving mode has its own demo run; change mode on the School window'},
  previous:{file:'dashboard-rev32.html',warn:true,hint:'Previous design · revision 32 · kept for reference'},
  rev31:{file:'dashboard-rev31.html',warn:true,hint:'Revision 31 · kept for reference'},
  rev30:{file:'dashboard-rev30.html',warn:false,hint:'Revision 30 · the original handoff design · kept for reference'}
 };
 const state={design:'current',page:'drive',warn:'none',theme:'dark'};
+if(new URLSearchParams(location.search).get('design')==='needles')state.design='needles';
 const THEME_KEY='mx5-study-theme-v1';
 const frame=document.getElementById('frame');
 // The compare page owns the theme: every load starts in the theme chosen here, Dark by default,
