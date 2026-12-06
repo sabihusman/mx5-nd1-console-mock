@@ -355,6 +355,29 @@ Things to know
 - The sun model that drives the reflection is still the mock described in section 5.
 - The variant script is archived at `scripts/archive/build-variant-number-window.py`.
 
+## 18. Smoother dial enlargement (revision 34)
+
+Tapping a dial still enlarges it to the same place at the same size. How it gets there
+changed.
+
+| | Before | Now |
+|---|---|---|
+| Opening curve | Two eased segments: 3.5% past full size, stop, reverse | One spring curve: about 1% past full size, then settled |
+| Closing curve | Plain eased return, 0.32 s | Spring with no bounce, 0.34 s |
+| Shadow | A filter on the moving dial, re-applied every frame | A separate layer that fades in as the dial lifts and out as it returns |
+| Backdrop | Dimming appears and disappears instantly | Fades in and out |
+| Work on the tap | 736 values rewritten to copy the tachometer | 7 |
+| Work while enlarged | About 1,700 values rewritten per second | Only values that changed |
+
+- Opening takes 0.56 s, as before. The spring ends within 0.14% of its target.
+- If a dial is closed while it is still opening, it returns along the earlier eased curve
+  from wherever it is.
+- A small dial still switches from its one-figure face to its full face as it starts to
+  enlarge.
+- With the reduced-motion setting on there is no motion, as before.
+- `detailOpeningFrames` is no longer used by the dashboard; it and its tests are kept.
+- The variant script is archived at `scripts/archive/build-variant-smoother-enlarge.py`.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.

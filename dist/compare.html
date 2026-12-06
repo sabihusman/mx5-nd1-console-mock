@@ -11,7 +11,7 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
 @media(max-height:520px){.toolbar{padding:4px 8px 2px;gap:4px 12px}button{min-height:30px;padding:0 10px;font-size:12px}.hint{display:none}#phone{border-radius:12px}}
 </style></head><body>
 <div class="toolbar">
- <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="enlarge" aria-pressed="false">Variant · smoother enlarge</button><button data-design="current" aria-pressed="true">Current · rev 34</button><button data-design="previous" aria-pressed="false">Previous · rev 33</button><button data-design="rev32" aria-pressed="false">Rev 32</button><button data-design="rev31" aria-pressed="false">Rev 31</button><button data-design="rev30" aria-pressed="false">Rev 30</button></div>
+ <div class="group" role="group" aria-label="Design"><span>DESIGN</span><button data-design="current" aria-pressed="true">Current · rev 34</button><button data-design="previous" aria-pressed="false">Previous · rev 33</button><button data-design="rev32" aria-pressed="false">Rev 32</button><button data-design="rev31" aria-pressed="false">Rev 31</button><button data-design="rev30" aria-pressed="false">Rev 30</button></div>
  <div class="group" role="group" aria-label="Window"><span>WINDOW</span><button data-page="drive" aria-pressed="true">Driving</button><button data-page="engine" aria-pressed="false">Engine</button><button data-page="session" aria-pressed="false">Session</button><button data-page="dynamics" aria-pressed="false">Dynamics</button><button data-page="school" aria-pressed="false">School</button></div>
  <div class="group" role="group" aria-label="Theme"><span>THEME</span><button data-theme="dark" aria-pressed="true">Dark</button><button data-theme="light" aria-pressed="false">Light</button></div>
  <div class="group" role="group" aria-label="Warning sample"><span>WARNING</span><button data-warn="none" aria-pressed="true">None</button><button data-warn="coolant" aria-pressed="false">Coolant</button><button data-warn="voltage" aria-pressed="false">Voltage</button></div>
@@ -20,7 +20,6 @@ iframe{position:absolute;inset:0;width:874px;height:402px;border:0;border-radius
 <p class="hint" id="hint"></p>
 <script>
 const designs={
- enlarge:{file:'variant-enlarge.html',warn:true,hint:'Variant · tap any dial to enlarge it: one continuous spring motion, a shadow that fades in as the dial lifts, and less work per frame · switch to Current and tap a dial to compare'},
  current:{file:'dashboard.html',warn:true,hint:'Current design · revision 34 · speed and RPM numbers in windows cut into the dial, a glossy needle pivot, and back-lit shift lights above the tachometer'},
  previous:{file:'dashboard-rev33.html',warn:true,hint:'Previous design · revision 33 · kept for reference'},
  rev32:{file:'dashboard-rev32.html',warn:true,hint:'Revision 32 · kept for reference'},
@@ -28,10 +27,9 @@ const designs={
  rev30:{file:'dashboard-rev30.html',warn:false,hint:'Revision 30 · the original handoff design · kept for reference'}
 };
 const state={design:'current',page:'drive',warn:'none',theme:'dark'};
-if(new URLSearchParams(location.search).get('design')==='enlarge')state.design='enlarge';
 const THEME_KEY='mx5-study-theme-v1';
 // Bump when a design file changes, so a browser never shows a stale copy of it inside the frame.
-const BUILD='rev34-enlarge-1';
+const BUILD='rev34-enlarge-main';
 const frame=document.getElementById('frame');
 // The compare page owns the theme: every load starts in the theme chosen here, Dark by default,
 // whatever was last saved by a dashboard on this site.

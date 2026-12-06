@@ -514,6 +514,21 @@ html[data-theme="light"] .mode-rotary{--mode-dim:#606562}
 html[data-theme="light"] .luce-window{fill:#eceee6}
 html[data-theme="light"] .luce-window-shade{opacity:.25}
 /* number-window:end */
+/* smoother-enlarge:start */
+/* The shadow is its own layer under the enlarged dial, so it can fade without the dial being re-filtered. */
+.gauge-detail:not([data-transition="classic"]) .detail-face{filter:none;border-radius:50%}
+.gauge-detail:not([data-transition="classic"]) .detail-face::before{content:"";position:absolute;inset:1.5%;border-radius:50%;box-shadow:0 11px 20px 1px #0008;z-index:-1;pointer-events:none}
+.detail-face.is-opening::before{animation:detail-shadow-in .45s ease-out both}
+.detail-face.is-closing::before{animation:detail-shadow-out .3s ease-in both}
+.gauge-detail[open]::backdrop{animation:detail-dim-in .3s ease-out both}
+.gauge-detail.is-closing::backdrop{animation:detail-dim-out .3s ease-in both}
+@keyframes detail-shadow-in{from{opacity:0}}
+@keyframes detail-shadow-out{to{opacity:0}}
+@keyframes detail-dim-in{from{opacity:0}}
+@keyframes detail-dim-out{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.detail-face::before,.gauge-detail::backdrop{animation:none!important}}
+/* smoother-enlarge:end */
+
 
 
 
@@ -942,6 +957,22 @@ function detailOpeningFrames(source,target,mode){
  const start={transform:detailFlight(source,target),offset:0,easing:'cubic-bezier(.2,.8,.24,1)'};
  return mode==='balloon'?[start,{transform:'translate(0px,0px) scale(1.035)',offset:.8,easing:'cubic-bezier(.4,0,.4,1)'},{transform:'translate(0px,0px) scale(1)',offset:1}]:[start,{transform:'translate(0px,0px) scale(1)',offset:1}];
 }
+// Position 0..1 of a sprung mass t seconds after release, for damping ratio z and natural frequency w.
+function detailSpring(t,z,w){
+ if(!(t>0))return 0;
+ if(z>=1)return 1-(1+w*t)*Math.exp(-w*t);
+ const wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t));
+}
+// Keyframes that carry the enlarged dial between the small dial (source) and its enlarged place (target)
+// along one spring curve. Opening runs source to target; closing runs target to source.
+function detailSpringFrames(source,target,seconds,z,w,closing=false,steps=36){
+ const dx=source.x-target.x,dy=source.y-target.y,s=source.size/target.size,frames=[];
+ for(let i=0;i<=steps;i++){
+  const p=i===steps?1:detailSpring(seconds*i/steps,z,w),k=closing?p:1-p;
+  frames.push({offset:i/steps,transform:`translate(${(dx*k).toFixed(2)}px,${(dy*k).toFixed(2)}px) scale(${(1+(s-1)*k).toFixed(4)})`});
+ }
+ return frames;
+}
 /* detail-motion:end */
 
 // Tap-to-enlarge is a transient view: source readings and reflection state stay live.
@@ -951,7 +982,7 @@ function detailAttr(name,value){let v=value.replace(/url\(#([^)]+)\)/g,'url(#det
 function finishGaugeDetail(old,restoreFocus){
  detailAnimation?.cancel();detailAnimation=null;detailClosing=false;
  if(old)old.classList.remove('detail-source-lifted');
- const dlg=$('gauge-detail');if(dlg.open)dlg.close();const face=$('gauge-detail-face');face.replaceChildren();face.style.cssText='';
+ const dlg=$('gauge-detail');if(dlg.open)dlg.close();dlg.classList.remove('is-closing');const face=$('gauge-detail-face');face.classList.remove('is-opening','is-closing');face.replaceChildren();face.style.cssText='';
  if(restoreFocus&&old?.isConnected)old.focus({preventScroll:true});
 }
 function closeGaugeDetail(restoreFocus=true){
@@ -961,7 +992,8 @@ function closeGaugeDetail(restoreFocus=true){
   detailClosing=true;const current=getComputedStyle(face).transform;detailAnimation?.cancel();face.style.transform=current;
   const r=old.querySelector('.bezel').getBoundingClientRect(),size=face.offsetWidth;
   const source={x:r.x+r.width/2,y:r.y+r.height/2,size:r.width},target={x:parseFloat(face.style.left)+size/2,y:parseFloat(face.style.top)+size/2,size};
-  detailAnimation=face.animate([{transform:current},{transform:detailFlight(source,target)}],{duration:320,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'});
+  const settled=current==='none'||/^matrix\(1, 0, 0, 1, 0, 0\)$/.test(current);face.classList.remove('is-opening');face.classList.add('is-closing');dlg.classList.add('is-closing');
+  detailAnimation=settled?face.animate(detailSpringFrames(source,target,.34,1,26,true),{duration:340,easing:'linear',fill:'both'}):face.animate([{transform:current},{transform:detailFlight(source,target)}],{duration:320,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'});
   for(const el of [$('gauge-detail-title'),$('gauge-detail').querySelector('.detail-shell p')])el.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'});
   const active=detailAnimation;active.finished.then(()=>{if(detailAnimation===active){finishGaugeDetail(old,true);gaugeDetailSource=null}}).catch(()=>{});return;
  }
@@ -975,8 +1007,8 @@ function animateGaugeDetail(source){
  dlg.style.setProperty('--detail-center-x',target.x+'px');dlg.style.setProperty('--detail-title-y',(target.top-26)+'px');dlg.style.setProperty('--detail-footer-y',(target.top+size+8)+'px');
  face.firstElementChild.style.padding=(parseFloat(getComputedStyle(source.querySelector('.bezel')).paddingTop)*size/r.width)+'px';
  source.classList.add('detail-source-lifted');
- const duration=detailTransition==='balloon'?560:460;
- if(!reduced&&face.animate)detailAnimation=face.animate(detailOpeningFrames(from,target,detailTransition),{duration,easing:'linear',fill:'both'});
+ const duration=560;
+ if(!reduced&&face.animate){face.classList.add('is-opening');dlg.classList.remove('is-closing');detailAnimation=face.animate(detailSpringFrames(from,target,duration/1000,.82,15),{duration,easing:'linear',fill:'both'})}
  for(const el of [$('gauge-detail-title'),$('gauge-detail').querySelector('.detail-shell p')]){
   el.getAnimations?.().forEach(a=>a.cancel());if(!reduced)el.animate([{opacity:0},{opacity:1}],{duration:180,delay:duration*.5,fill:'both'});
  }
@@ -986,14 +1018,14 @@ function openGaugeDetail(source){
  closeGaugeDetail(false);gaugeDetailSource=source;source.focus({preventScroll:true});
  const face=$('gauge-detail-face');face.className='detail-face '+[...source.classList].filter(x=>x!=='instrument').join(' ');
  const clone=source.querySelector('.bezel').cloneNode(true);
- for(const el of [clone,...clone.querySelectorAll('*')]){if(el.id){el.dataset.liveId=el.id;el.id='detail-'+el.id}for(const a of [...el.attributes])if(a.name!=='id'&&a.name!=='data-live-id')el.setAttribute(a.name,detailAttr(a.name,a.value))}
+ for(const el of [clone,...clone.querySelectorAll('*')]){if(el.id){el.dataset.liveId=el.id;el.id='detail-'+el.id}for(const a of [...el.attributes])if(a.name!=='id'&&a.name!=='data-live-id'){const v=detailAttr(a.name,a.value);if(v!==a.value)el.setAttribute(a.name,v)}}
  face.append(clone);setText('gauge-detail-title',source.dataset.gauge.replace(/\b\w/g,c=>c.toUpperCase()));setText('gauge-detail-seconds','5');
  detailEndsAt=performance.now()+5000;$('gauge-detail').dataset.transition=detailTransition;$('gauge-detail').showModal();if(detailTransition!=='classic')animateGaugeDetail(source);$('gauge-detail-face').focus({preventScroll:true});
  detailTimeout=setTimeout(()=>closeGaugeDetail(),5000);detailInterval=setInterval(()=>setText('gauge-detail-seconds',Math.max(0,Math.ceil((detailEndsAt-performance.now())/1000))),100);
 }
 function syncGaugeDetail(){
  if(!gaugeDetailSource||!$('gauge-detail').open||detailClosing)return;$('gauge-detail-face').setAttribute('aria-label','Enlarged '+gaugeDetailSource.getAttribute('aria-label')+'; tap to close');
- for(const el of $('gauge-detail-face').querySelectorAll('[data-live-id]')){const source=$(el.dataset.liveId);if(!source)continue;for(const a of [...source.attributes])if(a.name!=='id')el.setAttribute(a.name,detailAttr(a.name,a.value));if(!source.children.length)el.textContent=source.textContent}
+ for(const el of $('gauge-detail-face').querySelectorAll('[data-live-id]')){const source=$(el.dataset.liveId);if(!source)continue;for(const a of [...source.attributes])if(a.name!=='id'){const v=detailAttr(a.name,a.value);if(el.getAttribute(a.name)!==v)el.setAttribute(a.name,v)}if(!source.children.length&&el.textContent!==source.textContent)el.textContent=source.textContent}
 }
 $('gauge-detail-face').onclick=()=>closeGaugeDetail();
 $('gauge-detail-face').addEventListener('keydown',e=>{if(e.key==='Enter'||e.code==='Space'){e.preventDefault();closeGaugeDetail()}});
