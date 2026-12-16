@@ -393,6 +393,25 @@ into the dash, matching the shift lights.
 - Light theme: darker holes on the pale dash, and a deeper amber (`#d2901f`) for the lit one.
   These rules live in `assets/themes/light.css`.
 
+## 20. Number windows on four more dials (revision 34)
+
+Engine load, coolant temperature, fuel reserve and brake pressure now show their reading the
+same way as road speed and engine speed: in a window cut into the dial, in the same number
+face, with the unit after the digits.
+
+| Dial | Before | Now |
+|---|---|---|
+| Engine load | 52 with PERCENT under it | 52% |
+| Coolant temperature | 93 with °C under it | 93°C |
+| Fuel reserve | 68 with PERCENT under it | 68% |
+| Brake pressure | 34 with bar under it | 34 bar |
+
+- The unit is smaller and slightly dimmer than the digits.
+- Each window has one fixed width, sized for three digits plus the unit, measured from the
+  font in use.
+- These dials keep their own needles and markers; only the reading changed.
+- The small-slot faces are unchanged: they still show one large figure with the unit below.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.
