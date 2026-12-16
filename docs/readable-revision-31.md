@@ -412,6 +412,37 @@ face, with the unit after the digits.
 - These dials keep their own needles and markers; only the reading changed.
 - The small-slot faces are unchanged: they still show one large figure with the unit below.
 
+## 21. Dials turn like a drum when switched (revision 34)
+
+Each Driving slot holds a short list of dials. Switching between them used to be a sideways
+swipe that swapped the dial with no motion. Now the dial turns.
+
+- The rim and glass stay fixed. Behind them the faces sit on the sides of a drum, so the old
+  face turns away to one side while the next turns in from the other. Part-way through, both
+  show, angled away from each other.
+- Drag a dial left or right. One dial width is a full switch. On release it settles on the
+  nearest face; past halfway, or on a quick flick, it carries on to the next dial.
+- The drum has weight: it is a sprung, damped mass that trails the finger slightly, keeps its
+  speed when released and comes to rest without a bounce. From halfway it settles in about
+  0.86 s; a full turn takes about 0.96 s. It sinks about 12% deeper into the dial mid-turn.
+- Fixed curved shading and a soft band of light cross the face while it turns.
+- Needles and numbers on both faces keep updating during the turn.
+- A tap still enlarges the dial; holding still moves it; dragging up or down does nothing.
+- With the reduced-motion setting on, the dial switches instantly.
+
+Not done, from the "Rolling dial spec" this came from: arrows, face-name buttons and arrow
+keys; an Engine Start sweep and Idle, Cruise and Sport modes; reliable screen-reader
+announcement of the new dial.
+
+Known rough edges: while a face is on the drum, the shift-cue green and the Light theme
+recolouring can drop out on it, because the face is briefly moved out of its usual place in
+the page.
+
+Four other transitions were mocked up and not chosen: a ball roll, a coin flip, an iris and a
+needle sweep, and a drum turning over the top with a vertical drag. Their code is still in
+the dashboard and can be seen with `?fx=sphere`, `flip`, `iris` or `sweep`, and `?roll=x`.
+The variant script is archived at `scripts/archive/build-variant-rolling-dials.py`.
+
 The patch script that first produced this revision from revision 30 is archived at
 `scripts/archive/build-variant-rev31.py` for reference. It no longer runs against the
 current source.

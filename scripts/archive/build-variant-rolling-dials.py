@@ -1,4 +1,6 @@
-"""Build the "rolling dials" design variant from the current dashboard.
+"""ARCHIVED: this variant was accepted (drum, dragged left or right) and applied to dist/dashboard.html; the script no longer runs against the current source.
+
+Build the "rolling dials" design variant from the current dashboard.
 
 dist/dashboard.html (revision 34) is never modified. This script applies a list
 of source patches plus a CSS block and writes dist/variant-roll.html.
