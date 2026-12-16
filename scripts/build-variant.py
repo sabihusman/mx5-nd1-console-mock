@@ -10,6 +10,10 @@ dial follows the finger, and on release it settles on the nearest face (a quick
 flick carries to the next). A full switch takes 900 ms on
 cubic-bezier(.65,0,.25,1) with no bounce. Needles and numbers keep updating.
 
+  Chosen: drum, dragged left or right. The drum is a sprung, damped mass, so it lags the
+  finger slightly, keeps its speed when released and settles without a bounce, and it sinks
+  back a little mid-turn.
+
   ?fx=  chooses the transition:
     sphere  (default) each face is cut into 14 bands that bend round a ball as it
             turns, so the face curves away over the edge instead of tilting as a
@@ -57,12 +61,12 @@ function dialRollEase(x,x1,y1,x2,y2){
 }
 /* dial-roll:end */
 const ROLL_QUERY=new URLSearchParams(location.search);
-const ROLL_AXIS=ROLL_QUERY.get('roll')==='y'?'y':'x',ROLL_FX=['sphere','drum','flip','iris','sweep'].includes(ROLL_QUERY.get('fx'))?ROLL_QUERY.get('fx'):'sphere',ROLL_BANDS=14;
+const ROLL_AXIS=ROLL_QUERY.get('roll')==='x'?'x':'y',ROLL_FX=['sphere','drum','flip','iris','sweep'].includes(ROLL_QUERY.get('fx'))?ROLL_QUERY.get('fx'):'drum',ROLL_BANDS=14;
 const rollTurn=a=>`rotate${ROLL_AXIS.toUpperCase()}(${a.toFixed(2)}deg)`;
 let dialRoll=null;
 function rollPaint(r,a){
  r.angle=a;const p=a/90,m=Math.abs(p),R=r.radius;
- if(ROLL_FX==='drum')r.stage.style.transform=`translateZ(${-R}px) ${rollTurn(a)}`;
+ if(ROLL_FX==='drum')r.stage.style.transform=`translateZ(${(-R*(1+.12*Math.sin(Math.PI*Math.min(1,m)))).toFixed(2)}px) ${rollTurn(a)}`;
  else if(ROLL_FX==='flip')r.stage.style.transform=rollTurn(a*2);
  else if(ROLL_FX==='iris'){r.newFace.style.clipPath=`circle(${(m*72).toFixed(2)}% at 50% 50%)`;r.oldFace.style.transform=`scale(${(1-.08*m).toFixed(4)})`;r.oldFace.style.opacity=(1-.55*m).toFixed(3)}
  else if(ROLL_FX==='sweep'){const deg=(m*360).toFixed(1),img=p>=0?`conic-gradient(from 180deg,#000 ${deg}deg,#0000 0)`:`conic-gradient(from 180deg,#0000 ${(360-m*360).toFixed(1)}deg,#000 0)`;r.newFace.style.webkitMaskImage=img;r.newFace.style.maskImage=img}
@@ -114,24 +118,34 @@ function rollEnd(r,keep){
   const inst=r.lens.closest('.instrument');$('toast').textContent=(inst?.dataset.gauge||'dial').replace(/\b\w/g,c=>c.toUpperCase())+' selected';}
  else{drivingSlots=r.prev;render()}
 }
-// Turn the rest of the way to `to` (0 puts the old face back). A whole switch takes 900 ms.
-function rollFinish(r,to,curve=[.65,0,.25,1]){
- const from=r.angle,ms=Math.max(160,900*Math.abs(to-from)/90),start=performance.now();r.settling=true;
+// The drum has weight. It is a sprung, damped mass that chases a target angle: the finger while
+// dragging, then the face it is settling on. Because it carries its own speed, letting go continues
+// the motion smoothly instead of restarting it, and it comes to rest without bouncing.
+function rollTick(r,now){
+ if(r.done)return;const dt=Math.min(.05,Math.max(0,(now-r.last)/1000));r.last=now;
+ const w=r.settling?9:22,n=Math.max(1,Math.ceil(dt/.004)),h=dt/n;let a=r.angle,v=r.vel;
+ for(let i=0;i<n;i++){v+=(w*w*(r.target-a)-2*w*v)*h;a+=v*h}
+ r.vel=v;rollPaint(r,Math.max(-90,Math.min(90,a)));
+ if(r.settling&&Math.abs(r.target-a)<.2&&Math.abs(v)<3){rollPaint(r,r.target);rollEnd(r,r.target!==0);return}
+ r.frame=requestAnimationFrame(t=>rollTick(r,t));
+}
+function rollFinish(r,to){
+ r.settling=true;r.target=to;
  if(reduced){rollPaint(r,to);rollEnd(r,to!==0);return}
- const step=now=>{if(r.done)return;const x=Math.min(1,(now-start)/ms);rollPaint(r,from+(to-from)*dialRollEase(x,...curve));if(x<1)r.frame=requestAnimationFrame(step);else rollEnd(r,to!==0)};
- r.frame=requestAnimationFrame(step);r.timer=setTimeout(()=>{if(!r.done){rollPaint(r,to);rollEnd(r,to!==0)}},ms+600);
+ r.timer=setTimeout(()=>{if(!r.done){rollPaint(r,to);rollEnd(r,to!==0)}},2600);
 }
 // Follow the finger. `along` is how far it has moved on the drag axis since the drag began.
 function rollDrag(g,along){
- if(dialRoll?.settling){rollPaint(dialRoll,dialRoll.angle);return}
+ if(dialRoll?.settling)return;
  const direction=along<0?1:-1;
  if(dialRoll&&(dialRoll.slot!==g.slot||dialRoll.direction!==direction)){rollEnd(dialRoll,false);dialRoll=null}
- if(!dialRoll){dialRoll=rollBegin(g.slot,direction);if(!dialRoll)return}
- rollPaint(dialRoll,dialRollAngle(along,dialRoll.size,ROLL_AXIS));
+ if(!dialRoll){dialRoll=rollBegin(g.slot,direction);if(!dialRoll)return;const r=dialRoll;r.vel=0;r.target=0;r.last=performance.now();r.frame=requestAnimationFrame(t=>rollTick(r,t))}
+ dialRoll.target=dialRollAngle(along,dialRoll.size,ROLL_AXIS);
+ cancelAnimationFrame(dialRoll.frame);rollTick(dialRoll,performance.now());
 }
 function rollRelease(g,along,velocity){
  const r=dialRoll;if(!r||r.settling)return;
- rollFinish(r,dialRollSettle(r.angle,velocity,ROLL_AXIS),Math.abs(r.angle)<1?[.65,0,.25,1]:[.3,.7,.25,1]);
+ rollFinish(r,dialRollSettle(r.target,velocity,ROLL_AXIS));
 }
 function rollAbort(){const r=dialRoll;if(r&&!r.settling)rollEnd(r,false)}
 '''
