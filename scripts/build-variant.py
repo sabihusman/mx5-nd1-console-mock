@@ -4,25 +4,21 @@ dist/dashboard.html (revision 34) is never modified. This script applies a list
 of source patches plus a CSS block and writes dist/variant-roll.html.
 dist/compare.html flips between the variant and the accepted revisions.
 
-Variant changes (proposal, not accepted design), following the user's
-"Rolling dial spec":
-  Switching a dial in a Driving slot
-    Today   a sideways swipe on a dial swaps it for the next one in that slot
-            with no motion.
-    Variant the faces sit on the sides of a drum inside the fixed rim and glass.
-            Dragging the dial turns the drum, so the old face rolls away over
-            one edge while the next rolls in from the other, and mid-roll both
-            show, curved away from each other. The dial follows the finger; on
-            release it settles on the nearest face, and a quick flick carries
-            to the next. A full roll takes 900 ms on cubic-bezier(.65,0,.25,1)
-            with no bounce.
-    Axis    ?roll=x (default) rolls over the top or bottom with a vertical drag,
-            as the spec asks. ?roll=y rolls sideways with a horizontal drag,
-            which matches today's sideways swipe.
-    Depth   fixed curved shading over the dial during the roll, and a soft band
-            of light that crosses the face as it turns.
-    Live    needles and numbers on both faces keep updating during the roll.
-    Reduced motion switches instantly with no roll.
+Variant changes (proposal, not accepted design). Dragging a dial in a Driving
+slot switches it to the next dial in that slot. The rim and glass stay fixed, the
+dial follows the finger, and on release it settles on the nearest face (a quick
+flick carries to the next). A full switch takes 900 ms on
+cubic-bezier(.65,0,.25,1) with no bounce. Needles and numbers keep updating.
+
+  ?fx=  chooses the transition:
+    sphere  (default) each face is cut into 14 bands that bend round a ball as it
+            turns, so the face curves away over the edge instead of tilting as a
+            flat card. Flat again at rest.
+    drum    the first mock-up: flat faces on the sides of a four-sided drum.
+    flip    the dial turns over like a coin; the next dial is on its back.
+    iris    the next dial opens from the centre like a camera aperture.
+    sweep   the next dial is wiped in round the face, like a needle sweeping.
+  ?roll= chooses the drag direction: x (default) up or down, y left or right.
 """
 from pathlib import Path
 
@@ -39,30 +35,49 @@ def patch(text, old, new, count=1):
 
 out = src
 
-# ---------------------------------------------------------------- the roll
 roll = r'''/* dial-roll:start */
-// Angle of the drum, in degrees, for a drag of `along` pixels across a dial `size` pixels wide.
-// A drag of one dial width is a quarter turn. axis 'x' is a vertical drag, 'y' a sideways one.
+// Angle of the turn, in degrees, for a drag of `along` pixels across a dial `size` pixels wide.
+// A drag of one dial width is a full switch (90). axis 'x' is a vertical drag, 'y' a sideways one.
 function dialRollAngle(along,size,axis){const a=Math.max(-90,Math.min(90,along/size*90));return axis==='x'?-a:a}
-// Where a released roll should go: on to the next face (90 or -90) or back to the face it left (0).
+// Where a released switch should go: on to the next face (90 or -90) or back to the face it left (0).
 // It carries on past halfway, or on a flick of at least 0.45 px/ms in the direction of travel.
 function dialRollSettle(angle,velocity,axis){
  const flick=axis==='x'?-velocity:velocity,side=Math.sign(angle);
  if(!side)return 0;
  return Math.abs(angle)>=45||flick*side>=.45?side*90:0;
 }
-/* dial-roll:end */
-const ROLL_AXIS=new URLSearchParams(location.search).get('roll')==='y'?'y':'x';
-let dialRoll=null;
-const rollTransform=(r,a)=>`translateZ(${-r.radius}px) rotate${ROLL_AXIS.toUpperCase()}(${a.toFixed(2)}deg)`;
-function rollPaint(r,a){
- r.angle=a;r.drum.style.transform=rollTransform(r,a);
- const p=a/90,shift=(ROLL_AXIS==='x'?-p:p)*r.radius*1.5;
- r.sheen.style.transform=ROLL_AXIS==='x'?`translateY(${shift.toFixed(1)}px)`:`translateX(${shift.toFixed(1)}px)`;
- r.sheen.style.opacity=Math.sin(Math.min(1,Math.abs(p))*Math.PI).toFixed(3);
+// How strongly the faces bend round the ball, in degrees of half-angle, for progress p (-1..1).
+// Zero at rest and on arrival, so a settled dial is flat; fullest in the middle of the turn.
+function dialRollBend(p,max=84){const k=Math.sin(Math.PI*Math.min(1,Math.abs(p)));return Math.max(.6,max*Math.pow(Math.max(0,k),.6))}
+// y for x on a CSS cubic-bezier(x1,y1,x2,y2) curve.
+function dialRollEase(x,x1,y1,x2,y2){
+ if(x<=0)return 0;if(x>=1)return 1;let lo=0,hi=1,t=x;
+ for(let i=0;i<24;i++){t=(lo+hi)/2;const bx=3*(1-t)*(1-t)*t*x1+3*(1-t)*t*t*x2+t*t*t;if(bx<x)lo=t;else hi=t}
+ return 3*(1-t)*(1-t)*t*y1+3*(1-t)*t*t*y2+t*t*t;
 }
-// Start a roll in one slot. The layout is switched straight away so the incoming dial is the real one,
-// drawn in place with its own styling; the outgoing face is carried over and placed on the drum beside it.
+/* dial-roll:end */
+const ROLL_QUERY=new URLSearchParams(location.search);
+const ROLL_AXIS=ROLL_QUERY.get('roll')==='y'?'y':'x',ROLL_FX=['sphere','drum','flip','iris','sweep'].includes(ROLL_QUERY.get('fx'))?ROLL_QUERY.get('fx'):'sphere',ROLL_BANDS=14;
+const rollTurn=a=>`rotate${ROLL_AXIS.toUpperCase()}(${a.toFixed(2)}deg)`;
+let dialRoll=null;
+function rollPaint(r,a){
+ r.angle=a;const p=a/90,m=Math.abs(p),R=r.radius;
+ if(ROLL_FX==='drum')r.stage.style.transform=`translateZ(${-R}px) ${rollTurn(a)}`;
+ else if(ROLL_FX==='flip')r.stage.style.transform=rollTurn(a*2);
+ else if(ROLL_FX==='iris'){r.newFace.style.clipPath=`circle(${(m*72).toFixed(2)}% at 50% 50%)`;r.oldFace.style.transform=`scale(${(1-.08*m).toFixed(4)})`;r.oldFace.style.opacity=(1-.55*m).toFixed(3)}
+ else if(ROLL_FX==='sweep'){const deg=(m*360).toFixed(1),img=p>=0?`conic-gradient(from 180deg,#000 ${deg}deg,#0000 0)`:`conic-gradient(from 180deg,#0000 ${(360-m*360).toFixed(1)}deg,#000 0)`;r.newFace.style.webkitMaskImage=img;r.newFace.style.maskImage=img}
+ else{ // sphere: every band sits on a ball of radius Rc at its own angle
+  const bend=dialRollBend(p),rad=Math.PI/180,Rc=R/Math.sin(bend*rad),stretch=bend*rad/Math.sin(bend*rad),side=Math.sign(p)||1;
+  for(const f of r.faces){const base=p*2*bend-(f.incoming?side*2*bend:0);
+   for(const b of f.bands){const t=base+(ROLL_AXIS==='x'?-1:1)*b.offset/R*bend,c=Math.cos(t*rad),narrow=(.22+.78*Math.max(0,c)).toFixed(4);
+    b.el.style.transform=`translateZ(${-Rc.toFixed(2)}px) ${rollTurn(t)} translateZ(${Rc.toFixed(2)}px) `+(ROLL_AXIS==='x'?`scale(${narrow},${stretch.toFixed(4)})`:`scale(${stretch.toFixed(4)},${narrow})`);
+    b.dim.style.opacity=Math.min(.85,(1-Math.max(0,c))*1.15).toFixed(3)}}
+ }
+ const lit=ROLL_FX==='iris'||ROLL_FX==='sweep'?0:Math.sin(Math.min(1,m)*Math.PI),shift=(ROLL_AXIS==='x'?-p:p)*R*1.5;
+ r.sheen.style.transform=ROLL_AXIS==='x'?`translateY(${shift.toFixed(1)}px)`:`translateX(${shift.toFixed(1)}px)`;r.sheen.style.opacity=lit.toFixed(3);r.shade.style.opacity=lit.toFixed(3);
+}
+// Start a switch in one slot. The layout changes straight away so the incoming dial is the real one,
+// drawn in place with its own styling; the outgoing face is carried over and shown beside it.
 function rollBegin(slot,direction){
  const oldInst=document.querySelector(`.driving-layout>.instrument[data-slot="${slot}"]`),oldLens=oldInst?.querySelector('.lens'),oldSvg=oldLens?.querySelector(':scope>svg');
  if(!oldSvg)return null;
@@ -70,32 +85,45 @@ function rollBegin(slot,direction){
  const oldBg=getComputedStyle(oldLens).background,prev={...drivingSlots};
  drivingSlots=next;render();
  const lens=document.querySelector(`.driving-layout>.instrument[data-slot="${slot}"] .lens`),newSvg=lens.querySelector(':scope>svg'),newBg=getComputedStyle(lens).background;
- const radius=lens.clientWidth/2,turn=direction>0?(ROLL_AXIS==='x'?-90:90):(ROLL_AXIS==='x'?90:-90);
- const drum=document.createElement('div');drum.className='roll-drum';
- const face=(svg,bg,a)=>{const f=document.createElement('div');f.className='roll-face';f.style.background=bg;f.style.transform=`rotate${ROLL_AXIS.toUpperCase()}(${a}deg) translateZ(${radius}px)`;f.append(svg);drum.append(f);return f};
- face(oldSvg,oldBg,0);face(newSvg,newBg,turn);
- const shade=document.createElement('div');shade.className='roll-shade';
- const sheen=document.createElement('div');sheen.className='roll-sheen roll-sheen-'+ROLL_AXIS;
- lens.prepend(drum,shade,sheen);lens.classList.add('is-rolling');lens.style.perspective=(radius*4.4)+'px';
- const r={slot,direction,prev,lens,drum,shade,sheen,newSvg,radius,size:radius*2,angle:0,target:-turn};rollPaint(r,0);return r;
+ const radius=lens.clientWidth/2,size=radius*2,turn=direction>0?(ROLL_AXIS==='x'?-90:90):(ROLL_AXIS==='x'?90:-90);
+ const stage=document.createElement('div');stage.className='roll-stage roll-'+ROLL_FX;
+ const r={slot,direction,prev,lens,stage,newSvg,radius,size,angle:0,faces:[]};
+ if(ROLL_FX==='sphere'){
+  const bands=(svg,bg,incoming)=>{const list=[],h=size/ROLL_BANDS;
+   for(let i=0;i<ROLL_BANDS;i++){const el=document.createElement('div'),copy=svg.cloneNode(true),dim=document.createElement('i');el.className='roll-band';
+    el.style.cssText=ROLL_AXIS==='x'?`left:0;width:${size}px;top:${(radius-h/2-.4).toFixed(2)}px;height:${(h+.8).toFixed(2)}px`:`top:0;height:${size}px;left:${(radius-h/2-.4).toFixed(2)}px;width:${(h+.8).toFixed(2)}px`;
+    el.style.background=bg;el.style.backgroundRepeat='no-repeat';el.style.backgroundSize=`${size}px ${size}px`;el.style.backgroundPosition=ROLL_AXIS==='x'?`0 ${(-i*h).toFixed(2)}px`:`${(-i*h).toFixed(2)}px 0`;
+    copy.style.cssText=`position:absolute;width:${size}px;height:${size}px;`+(ROLL_AXIS==='x'?`left:0;top:${(-i*h).toFixed(2)}px`:`top:0;left:${(-i*h).toFixed(2)}px`);
+    el.append(copy,dim);stage.append(el);list.push({el,dim,offset:(i+.5)*h-radius})}
+   r.faces.push({incoming,bands:list})};
+  bands(oldSvg,oldBg,false);bands(newSvg,newBg,true);newSvg.remove();
+ }else{
+  const face=(svg,bg)=>{const f=document.createElement('div');f.className='roll-face';f.style.background=bg;f.append(svg);stage.append(f);return f};
+  r.oldFace=face(oldSvg,oldBg);r.newFace=face(newSvg,newBg);
+  if(ROLL_FX==='drum'){r.oldFace.style.transform=`translateZ(${radius}px)`;r.newFace.style.transform=`${rollTurn(turn)} translateZ(${radius}px)`}
+  if(ROLL_FX==='flip')r.newFace.style.transform=rollTurn(180);
+ }
+ r.shade=document.createElement('div');r.shade.className='roll-shade';
+ r.sheen=document.createElement('div');r.sheen.className='roll-sheen roll-sheen-'+ROLL_AXIS;
+ lens.prepend(stage,r.shade,r.sheen);lens.classList.add('is-rolling');lens.style.perspective=(radius*(ROLL_FX==='sphere'?7:4.4))+'px';
+ rollPaint(r,0);return r;
 }
 function rollEnd(r,keep){
- if(dialRoll===r)dialRoll=null;
- if(keep){r.lens.prepend(r.newSvg);r.drum.remove();r.shade.remove();r.sheen.remove();r.lens.classList.remove('is-rolling');r.lens.style.perspective='';saveDrivingLayout();
+ if(r.done)return;r.done=true;cancelAnimationFrame(r.frame);clearTimeout(r.timer);if(dialRoll===r)dialRoll=null;
+ if(keep){r.lens.prepend(r.newSvg);r.stage.remove();r.shade.remove();r.sheen.remove();r.lens.classList.remove('is-rolling');r.lens.style.perspective='';saveDrivingLayout();
   const inst=r.lens.closest('.instrument');$('toast').textContent=(inst?.dataset.gauge||'dial').replace(/\b\w/g,c=>c.toUpperCase())+' selected';}
  else{drivingSlots=r.prev;render()}
 }
-// Turn the rest of the way to `to` (0 puts the old face back). A whole turn takes 900 ms.
-function rollFinish(r,to,easing='cubic-bezier(.65,0,.25,1)'){
- const ms=Math.max(160,900*Math.abs(to-r.angle)/90),from=r.angle;r.settling=true;
- if(reduced||!r.drum.animate){rollPaint(r,to);rollEnd(r,to!==0);return}
- const a=r.drum.animate([{transform:rollTransform(r,from)},{transform:rollTransform(r,to)}],{duration:ms,easing,fill:'forwards'});
- r.sheen.animate([{opacity:r.sheen.style.opacity,transform:r.sheen.style.transform},{opacity:0,transform:r.sheen.style.transform}],{duration:ms,easing:'ease-in',fill:'forwards'});
- r.anim=a;a.finished.then(()=>rollEnd(r,to!==0)).catch(()=>{});
+// Turn the rest of the way to `to` (0 puts the old face back). A whole switch takes 900 ms.
+function rollFinish(r,to,curve=[.65,0,.25,1]){
+ const from=r.angle,ms=Math.max(160,900*Math.abs(to-from)/90),start=performance.now();r.settling=true;
+ if(reduced){rollPaint(r,to);rollEnd(r,to!==0);return}
+ const step=now=>{if(r.done)return;const x=Math.min(1,(now-start)/ms);rollPaint(r,from+(to-from)*dialRollEase(x,...curve));if(x<1)r.frame=requestAnimationFrame(step);else rollEnd(r,to!==0)};
+ r.frame=requestAnimationFrame(step);r.timer=setTimeout(()=>{if(!r.done){rollPaint(r,to);rollEnd(r,to!==0)}},ms+600);
 }
-// Follow the finger. `along` is how far it has moved on the roll axis since the drag began.
+// Follow the finger. `along` is how far it has moved on the drag axis since the drag began.
 function rollDrag(g,along){
- if(dialRoll?.settling){dialRoll.anim?.finish();return}
+ if(dialRoll?.settling){rollPaint(dialRoll,dialRoll.angle);return}
  const direction=along<0?1:-1;
  if(dialRoll&&(dialRoll.slot!==g.slot||dialRoll.direction!==direction)){rollEnd(dialRoll,false);dialRoll=null}
  if(!dialRoll){dialRoll=rollBegin(g.slot,direction);if(!dialRoll)return}
@@ -103,19 +131,19 @@ function rollDrag(g,along){
 }
 function rollRelease(g,along,velocity){
  const r=dialRoll;if(!r||r.settling)return;
- const to=dialRollSettle(r.angle,velocity,ROLL_AXIS);rollFinish(r,to,Math.abs(r.angle)<1?'cubic-bezier(.65,0,.25,1)':'cubic-bezier(.3,.7,.25,1)');
+ rollFinish(r,dialRollSettle(r.angle,velocity,ROLL_AXIS),Math.abs(r.angle)<1?[.65,0,.25,1]:[.3,.7,.25,1]);
 }
 function rollAbort(){const r=dialRoll;if(r&&!r.settling)rollEnd(r,false)}
 '''
 out = patch(out, "function commitDrivingLayout(", roll + "function commitDrivingLayout(")
 
-# ---------------------------------------------------------------- gestures: drag on the roll axis
+# ---------------------------------------------------------------- gestures: drag on the chosen axis
 out = patch(out,
     "  if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.25){clearGaugeMove();if(gaugeGesture)gaugeGesture.cancelled=true;return}\n"
     "  if(Math.abs(dx)>=12&&Math.abs(dx)>Math.abs(dy)*1.25){g.swiping=true;cancelDashboardSwipe();if(gaugeGesture)gaugeGesture.cancelled=true;moveSurface.setPointerCapture?.(g.id)}",
     "  const along=ROLL_AXIS==='x'?dy:dx,across=ROLL_AXIS==='x'?dx:dy;\n"
     "  if(Math.abs(across)>12&&Math.abs(across)>Math.abs(along)*1.25){clearGaugeMove();if(gaugeGesture)gaugeGesture.cancelled=true;return}\n"
-    "  if(Math.abs(along)>=12&&Math.abs(along)>Math.abs(across)*1.25){g.swiping=true;g.origin=along;cancelDashboardSwipe();if(gaugeGesture)gaugeGesture.cancelled=true;moveSurface.setPointerCapture?.(g.id)}")
+    "  if(Math.abs(along)>=12&&Math.abs(along)>Math.abs(across)*1.25){g.swiping=true;cancelDashboardSwipe();if(gaugeGesture)gaugeGesture.cancelled=true;moveSurface.setPointerCapture?.(g.id)}")
 out = patch(out,
     " if(g.active||g.swiping){e.preventDefault();e.stopImmediatePropagation();if(g.active)moveGaugeTarget(e.clientX,e.clientY)}",
     " if(g.active||g.swiping){e.preventDefault();e.stopImmediatePropagation();if(g.active)moveGaugeTarget(e.clientX,e.clientY);"
@@ -130,13 +158,16 @@ out = patch(out,
 
 css = '''
 /* dial-roll-variant:start */
-/* The lens is the fixed window; the drum behind it carries one face per side. */
-.lens.is-rolling{overflow:hidden;border-radius:50%;perspective-origin:50% 50%}
-.roll-drum{position:absolute;inset:0;z-index:1;transform-style:preserve-3d;will-change:transform}
+/* The lens is the fixed window; the faces move behind it. */
+.lens.is-rolling{overflow:hidden;border-radius:50%;perspective-origin:50% 50%;background:#050708!important}
+.roll-stage{position:absolute;inset:0;z-index:1;transform-style:preserve-3d;will-change:transform}
 .roll-face{position:absolute;inset:0;border-radius:50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .roll-face>svg{display:block;position:relative;width:100%;height:100%;overflow:visible}
-/* Fixed curved shading: the face darkens towards the rim, as a ball does. */
-.roll-shade{position:absolute;inset:0;z-index:2;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 50% 50%,#0000 46%,#0005 76%,#000c 100%)}
+.roll-band{position:absolute;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
+.roll-band>svg{display:block;overflow:visible}
+.roll-band>i{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+/* Curved shading: the face darkens towards the rim while it turns, as a ball does. */
+.roll-shade{position:absolute;inset:0;z-index:2;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#0000 40%,#0006 72%,#000d 100%)}
 /* A soft band of light that crosses the face while it turns. */
 .roll-sheen{position:absolute;z-index:2;pointer-events:none;opacity:0;will-change:transform,opacity}
 .roll-sheen-x{inset:-25% 0;background:linear-gradient(180deg,#0000 34%,rgba(var(--light-color),.10) 45%,rgba(var(--light-color),.26) 50%,rgba(var(--light-color),.10) 55%,#0000 66%)}
