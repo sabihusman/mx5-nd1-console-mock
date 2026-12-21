@@ -1,0 +1,4 @@
+CODE_SIGN_STYLE = Automatic
+SWIFT_VERSION = 5.0
+// Optional and git-ignored: put `DEVELOPMENT_TEAM = XXXXXXXXXX` in Local.xcconfig to run on a phone.
+#include? "Local.xcconfig"

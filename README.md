@@ -13,6 +13,7 @@ Current vs previous design: https://sabihusman.github.io/mx5-nd1-console-mock/co
 - `assets/` holds the light theme, navigation icons and the car artwork that the build inlines.
 - `tests/` holds the prototype regression tests. `docs/` and `screenshots/` hold the behavior specs and reference captures.
 - `artifact/index.html` is the shell used by the claude.ai artifact copy.
+- `ios/` is a demo iPhone app that shows the same dashboard. See `ios/README.md`.
 
 ## Working on it
 

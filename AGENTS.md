@@ -41,3 +41,8 @@ UI mock of an instrument console for a 2016 MX-5 ND1 six-speed manual, with synt
 - A dial's enlarged view is a clone synced by element id. State kept only in a CSS class on the source dial does not reach the clone.
 
 <!-- /bmad:context -->
+
+## iOS demo app
+
+- `ios/` holds a demo iPhone app that bundles `dist/dashboard.html` unchanged. It has no vehicle connection; the vehicle app described above is still not started. See `ios/README.md`.
+- `ios/App/ConsolePage.swift` replaces the page's viewport tag and stands in for its orientation and geolocation APIs. If `dist/dashboard.html` changes any of those, run the app's tests.

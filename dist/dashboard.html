@@ -1536,8 +1536,20 @@ $('recenter-light').onclick=()=>{
   toast(motionOn?'Reflections centered at the current phone angle.':'Reflections centered.');
 };
 $('reset').onclick=()=>{clearRingPreview();miniAvailability='all';$('mini-availability').value='all';dynamicsAvailability='all';$('dynamics-availability').value='all';t=12;elapsed=0;dist=18.4;tripMaxSpeed=72;peak=.52;peakAt=[.36,-.375];blips=0;manual=null;profileGear=null;autoShift=null;manualOutcome=null;gearPendingUntil=0;wasClutch=false;modeEvents=3;gHistory=[];$('blip').disabled=false;$('blip').querySelector('span').textContent='Blip downshift';logs=[{stamp:'12:42',from:4,to:3,target:3810,actual:3790,delta:-20,score:100},{stamp:'11:56',from:3,to:2,target:4220,actual:4055,delta:-165,score:86},{stamp:'10:31',from:4,to:3,target:3560,actual:3595,delta:35,score:99}];setPreset('day');intensity=.45;$('reflection').value=45;lightDir=-34;orientationBaseline=null;applyLight(-34,.25,-.25);lightSettings();compute();render();toast('Demo reset. Instruments ready.');};
+/* real-sun:start */
+// Real phone orientation, supplied only by the iPhone app as window.mx5Sun. Each axis is a unit
+// vector [east, north, up]: the screen's right edge, its top edge, and straight out of the glass.
+// Returns the sun's direction as seen on the screen, plus the way the viewer is facing.
+function sunOnScreen(az,el,axes){
+ const rad=Math.PI/180,sun=[Math.sin(az*rad)*Math.cos(el*rad),Math.cos(az*rad)*Math.cos(el*rad),Math.sin(el*rad)];
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ // Top edge minus outward normal points ahead whether the phone is upright or lying flat.
+ const e=axes.up[0]-axes.out[0],n=axes.up[1]-axes.out[1];
+ return {right:dot(sun,axes.right),up:dot(sun,axes.up),facing:Math.max(0,dot(sun,axes.out)),heading:(Math.atan2(e,n)/rad+360)%360};
+}
+/* real-sun:end */
 /* sun-reflection:start (variant) */
-const SUN={on:new URLSearchParams(location.search).get('sun')!=='off',live:false,lat:40,lon:-95,located:false,compass:true,tiltX:0,tiltY:0,az:180,el:45,heading:0,rel:0,last:-1e9};
+const SUN={on:new URLSearchParams(location.search).get('sun')!=='off',live:!!window.mx5Sun,lat:40,lon:-95,located:false,compass:true,tiltX:0,tiltY:0,az:180,el:45,heading:0,rel:0,last:-1e9};
 // Solar azimuth (degrees clockwise from north) and elevation from UTC time and position. Low-precision almanac formula.
 function sunPosition(date,lat,lon){
  const rad=Math.PI/180,d=date.getTime()/86400000-10957.5;
@@ -1561,22 +1573,27 @@ function sunDate(){
  const now=new Date();return new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())+(lightHour-SUN.lon/15)*3600000);
 }
 function paintSunReadout(){
- const rel=SUN.rel,side=Math.abs(rel)<35?'ahead':Math.abs(rel)>145?'behind':rel>0?'to the right':'to the left',place=SUN.located?'your location':'default 40°N 95°W';
+ const rel=SUN.rel,side=Math.abs(rel)<35?'ahead':Math.abs(rel)>145?'behind':rel>0?'to the right':'to the left',place=(SUN.located?'your location':'default 40°N 95°W')+(window.mx5Sun?.axes?' · phone compass':'');
  setText('sun-readout',SUN.el<-5?`Sun below horizon · reflections off · ${place}`:`Sun az ${Math.round(SUN.az)}° el ${Math.round(SUN.el)}° · heading ${Math.round(SUN.heading)}° · sun ${side} · ${place}`);
 }
 function updateSunLight(now){
  if(!SUN.on)return;
+ const real=window.mx5Sun;
+ if(real?.location&&(SUN.lat!==real.location.lat||SUN.lon!==real.location.lon)){SUN.lat=real.location.lat;SUN.lon=real.location.lon;SUN.located=true;SUN.last=-1e9;$('sun-locate').textContent='Using your location'}
  if(now-SUN.last>400){
   SUN.last=now;const p=sunPosition(sunDate(),SUN.lat,SUN.lon);SUN.az=p.az;SUN.el=p.el;
   root.style.setProperty('--light-color',SUN.el<-2?'190,212,255':SUN.el<12?'255,189,113':'255,245,224');paintSunReadout();
  }
- SUN.heading=routeHeading(t);
+ const seen=real?.axes?sunOnScreen(SUN.az,Math.max(SUN.el,0),real.axes):null;
+ SUN.heading=seen?seen.heading:routeHeading(t);
  const rad=Math.PI/180,rel=ReflectionMotion.delta(SUN.az,SUN.heading),el=Math.max(SUN.el,0)*rad,tilt=20*rad;SUN.rel=rel;
  // Car frame: x right, y forward, z up. The screen faces the driver, leaning back by `tilt`.
- const sx=Math.sin(rel*rad)*Math.cos(el),sy=Math.cos(rel*rad)*Math.cos(el),sz=Math.sin(el);
- const up=sy*Math.sin(tilt)+sz*Math.cos(tilt),facing=clamp(-sy*Math.cos(tilt)+sz*Math.sin(tilt),0,1);
+ const sx=seen?seen.right:Math.sin(rel*rad)*Math.cos(el),sy=Math.cos(rel*rad)*Math.cos(el),sz=Math.sin(el);
+ const up=seen?seen.up:sy*Math.sin(tilt)+sz*Math.cos(tilt),facing=seen?seen.facing:clamp(-sy*Math.cos(tilt)+sz*Math.sin(tilt),0,1);
  const phi=Math.atan2(sx,Math.max(up,.12))/rad,day=ReflectionMotion.smooth(-5,7,SUN.el);
- applyLight(-66+phi+SUN.tiltX*16,clamp(Math.sin(phi*rad)*.6+SUN.tiltX*.15,-.7,.7),clamp(.35-Math.sin(el)*.85+SUN.tiltY*.15,-.6,.45));
+ // Measured orientation already includes the tilt, so the simulated tilt offset is left out.
+ const tx=seen?0:SUN.tiltX,ty=seen?0:SUN.tiltY,height=seen?Math.max(seen.up,0):Math.sin(el);
+ applyLight(-66+phi+tx*16,clamp(Math.sin(phi*rad)*.6+tx*.15,-.7,.7),clamp(.35-height*.85+ty*.15,-.6,.45));
  reflectionMotion.setPower(intensity*day*(.5+.5*facing)*(SUN.el<10?.85:1)*1.25);
  // Sun compass: car points up, sun dot sits at its relative bearing, nearer the centre when higher.
  const r=16.5*(1-Math.max(SUN.el,0)/90);
@@ -1601,7 +1618,7 @@ $('sun-locate').onclick=()=>{
  if(!navigator.geolocation){toast('Location is unavailable in this browser.');return}
  navigator.geolocation.getCurrentPosition(p=>{SUN.lat=p.coords.latitude;SUN.lon=p.coords.longitude;SUN.located=true;SUN.last=-1e9;$('sun-locate').textContent='Using your location';toast('Sun position now uses your location. It stays in this page.')},()=>toast('Location was not shared. Using the default location.'),{maximumAge:600000,timeout:10000});
 };
-setSunMode(SUN.on);
+setSunMode(SUN.on);$('sun-live').checked=SUN.live;
 $('warning-sample').value=warnSample;$('warning-sample').onchange=e=>{warnSample=e.target.value;compute();updateGauges()};
 if(window.frameElement?.dataset.transitionPreview==='true'){running=false;t=14;}compute();render();syncPlay();lightSettings();requestAnimationFrame(frame);
 })();

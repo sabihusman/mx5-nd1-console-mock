@@ -1,0 +1,46 @@
+# Source of truth for the Xcode project. Run `xcodegen` in this folder after editing.
+name: MX5Console
+options:
+  bundleIdPrefix: com.sabihusman
+  deploymentTarget: {iOS: "17.0"}
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+targets:
+  MX5Console:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      # The approved design, bundled straight from the web build. Never copy it here.
+      - path: ../dist/dashboard.html
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sabihusman.mx5console
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: MX-5 Console
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {UIColorName: ConsoleBackground}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationLandscapeLeft]
+        UIStatusBarHidden: true
+        NSLocationWhenInUseUsageDescription: Places the sun correctly for the glass reflections. Your location stays on this iPhone.
+        ITSAppUsesNonExemptEncryption: false
+  MX5ConsoleTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{target: MX5Console}]
+    settings:
+      base: {GENERATE_INFOPLIST_FILE: YES}
+schemes:
+  MX5Console:
+    build: {targets: {MX5Console: all}}
+    test: {targets: [MX5ConsoleTests]}
