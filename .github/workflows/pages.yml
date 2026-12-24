@@ -3,6 +3,9 @@ name: Deploy mock dashboard to GitHub Pages
 on:
   push:
     branches: [main]
+    # The iPhone app is not part of the website, so app-only changes do not redeploy it.
+    paths-ignore:
+      - 'ios/**'
   workflow_dispatch:
 
 permissions:

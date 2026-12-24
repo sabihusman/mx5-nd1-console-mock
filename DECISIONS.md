@@ -1,0 +1,20 @@
+# Decisions
+
+Decisions about the iPhone app, newest last. Design decisions stay in `docs/readable-revision-31.md`.
+
+## 2026-12-23 · Native app plan
+
+- **Native SwiftUI app** in `ios/`, replacing the web view that shows `dist/dashboard.html`. The web view stays until the native screens match the design, then goes.
+- **Still a demo.** Gauge readings are simulated. Real car data waits for an OBDLink and a check in the car.
+- **Real sun reflections stay:** the phone's location, compass, tilt and clock drive them.
+- **Build order:** 1 project setup; 2 simulation and rules; 3 Driving window's main dials; 4 other dials and windows; 5 gestures; 6 reflections; 7 settings, Light theme and accessibility; 8 TestFlight.
+- **No SwiftData yet.** The web app saves only theme, driving mode and dial layout, so `UserDefaults` is enough, using the web app's names and values. SwiftData comes in when there are trips to record.
+- **Settings do not transfer from the website.** An app cannot read a browser's saved data.
+- **Design-review controls** (sample warnings, unavailable readings, shift samples) are for debug builds only.
+- **Bundle ID** is `com.sabihusman.mx5console`. The public name is still open; choose it before TestFlight and avoid leading with Mazda's "MX-5".
+- **TestFlight waits** until the paid developer membership is active.
+
+## 2026-12-23 · Website deploy skips app-only changes
+
+`pages.yml` ignores pushes that touch only `ios/`. It is the repo's only workflow, so the app is built and tested on the Mac, not in CI.
+
