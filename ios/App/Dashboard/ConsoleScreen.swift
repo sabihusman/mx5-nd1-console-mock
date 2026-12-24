@@ -54,6 +54,11 @@ struct ConsoleScreen: View {
         .background { if runs { CameraSide(isRight: $cameraIsRight) } }
         .onChange(of: reducesMotion, initial: true) { model.reducesMotion = reducesMotion }
         .onChange(of: scenePhase, initial: true) { runs && scenePhase == .active ? start() : stop() }
+        // Not when merely inactive: that also happens while iOS asks to pair with the adapter.
+        .onChange(of: scenePhase) {
+            if scenePhase == .background { model.car.pause() }
+            if scenePhase == .active { model.car.resume() }
+        }
         .onChange(of: model.window) { AccessibilityNotification.Announcement("\(model.window.name) window").post() }
         .onDisappear { stop() }
     }

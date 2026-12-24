@@ -15,6 +15,7 @@ final class DashboardModel {
     private(set) var knobHasLanded = true
     private(set) var notice: String?
     let stage: DialStage
+    let car = CarLink()
     var layout: GaugeLayout { stage.layout }
     var window: ConsoleWindow {
         get { stage.window }

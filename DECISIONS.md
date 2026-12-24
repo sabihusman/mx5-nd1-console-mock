@@ -105,3 +105,16 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - Pressing again part way carries on from where the windows are. Dials cannot be touched while they slide.
 - With Reduce Motion on, windows still switch at once.
 - Judge the smoothness on a phone: an iPhone 17 Pro holds 60 frames a second, while the simulator drops most of them.
+
+## 2026-12-24 · Listening to the car
+
+- **The adapter is an OBDLink CX**, chosen over the WiCAN PRO, whose raw Bluetooth mode is still beta. It is ordered, not yet tried. The OBDLink MX+ was ruled out: a home-made iPhone app would need the maker's permission.
+- **Settings → Car connection** connects, shows each reading as it arrives, and measures how well the adapter keeps up. This is the first test in the car. The gauges still show the simulated drive.
+- **The app only listens.** `STCMM 0` stops the adapter acknowledging the car's messages, and no command asks the car for anything. A test holds the app to its list of commands.
+- **The adapter works in its raw CAN mode (`STP 31`)**, because the ordinary diagnostic mode can alter raw messages. Commands come from the maker's reference manual, revision F.
+- **Only 11 kinds of message are let through**, to spare Bluetooth. The one carrying the VIN is not among them, and "Share these results" contains nothing personal.
+- **The readings' formulas come from other cars** and are unproven on the 2016 one: github.com/gitgc/mx5-miata-nd2-obd-can (MIT, 2020-2021 cars) and github.com/takakka/CAN_DBC_MAZDA_MX-5_2015 (CC BY 4.0, a 2015 car). Both clutch signals and both gear signals are shown, to find out which this car has.
+- **"Keeping up"** means that over 20 seconds or more at least 90 of the 100 RPM messages a second arrived, with no pause above 0.15 seconds and nothing lost or damaged. It cannot measure the delay from car to phone.
+- **Leaving the app disconnects**, after telling the adapter to stop, so that it can sleep and spare the car's battery. Coming back connects again.
+- Readings the car does not broadcast, such as battery voltage, are left for later: asking for them interrupts listening.
+- Bluetooth cannot run in the simulator; debug builds accept `-MX5Car pretend`, which makes up a car.

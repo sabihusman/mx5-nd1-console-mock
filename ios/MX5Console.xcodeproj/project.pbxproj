@@ -13,6 +13,7 @@
 		14A4794CC12F06B3402D24EF /* ConsoleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C8FF3EAA3937AB56EDCB90 /* ConsoleTests.swift */; };
 		16FB0377332D6B1F4D509197 /* DialFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DCDF7B3892249F55BC4EDD0 /* DialFrame.swift */; };
 		174BB6F5EEEF23FAF4D16B4A /* WebPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25803E811C8AC233E46E00C6 /* WebPage.swift */; };
+		1B9A89BE887F7D0D36E0BE90 /* AdapterPipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1601110D9D769EC2BCAC2C39 /* AdapterPipe.swift */; };
 		1DE558AC755F2EE78B5A0686 /* OtherDials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77E45ACF756A1334AB0CCE17 /* OtherDials.swift */; };
 		22A15A4D8004803CF9D03AB8 /* DialStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A45FF24E2441B5820329C510 /* DialStage.swift */; };
 		27707BAAE28EFC680C0BB6B3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D8FACF6F648E627F9B7A1BE3 /* Assets.xcassets */; };
@@ -20,23 +21,29 @@
 		2BC530B12324F967E2F471CB /* TouchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C5EDD666846F19C2D2D8333 /* TouchTests.swift */; };
 		2E9E0C7000D1AC3936CF233B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C407209F096C573A8143C486 /* PrivacyInfo.xcprivacy */; };
 		3A3E528BAADBC468F519CA08 /* ConsoleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6099E4BFB1D2905CA0912A27 /* ConsoleApp.swift */; };
+		401053CAACB2B7E0B786B8A5 /* LinkCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = B60ABB2CEB49FC51B1080B66 /* LinkCheck.swift */; };
 		474694AC640A88DC7054B026 /* DemoRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320169745149D7F932C2AE6D /* DemoRun.swift */; };
 		4D495781A0598486B586BCC7 /* DriveSimulation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9CAEBF066D1F8F314EA4AF3 /* DriveSimulation.swift */; };
 		5A0A78C9729602149AE99696 /* DriveMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08614DDF815F32462A20E20E /* DriveMode.swift */; };
 		5E70C0F52B107F7079F154E2 /* DashboardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67B928E67FCA9F7A603673E3 /* DashboardModel.swift */; };
 		5F1BCD922777CEC329C452A7 /* PhoneSky.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18AB92F972E8DC53A7889D3 /* PhoneSky.swift */; };
 		65BDAAC544E1302DA25566B9 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33FA036ECE4E4E2E8419706B /* SettingsTests.swift */; };
+		69C3B4B7F72A4CB826142875 /* CarSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFC156B445C03EAF32C8AE08 /* CarSettings.swift */; };
 		6B69F1EFC5BE779603AF45F9 /* WebMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB4997FA5EFB116F7D07964 /* WebMath.swift */; };
 		6FE26C2026B92E437E56200B /* GaugeLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F58DA09152A3A4F4038876E /* GaugeLayout.swift */; };
 		779304F9695AB6095DDC41DD /* SchoolPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B78D1B7E8FC807DF202ED278 /* SchoolPanel.swift */; };
 		79343F448A6EE3C139A48A3A /* SunLight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77FFC55D38F456DF06E15D74 /* SunLight.swift */; };
+		7AB07E7D1435C8E33526C86F /* PretendAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB79AF783B11A5D7E329A28 /* PretendAdapter.swift */; };
+		7F6E28A30B2518856FBFFFC3 /* CXBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B4F75DB2B9CBF453C6F9768 /* CXBluetooth.swift */; };
 		7F992683087A46BFCC2FCC11 /* LookComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C474ED803E6BAFDF9897A5 /* LookComparison.swift */; };
+		81E10F167A4C219D9685CC37 /* CarReadings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CC46C84C34D6A7F51F2FC83 /* CarReadings.swift */; };
 		82AD7ADE9C4BFA069D5B3DFD /* PhoneTilt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F904630F273E824FB1155D7D /* PhoneTilt.swift */; };
 		851213D549D491F299A2C70E /* DriveRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C3CB4C8FEFD1D4641A3F6AF /* DriveRules.swift */; };
 		887A7963548596476EB107E2 /* DialMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC100BEDE236D599DFA85CB9 /* DialMap.swift */; };
 		93BBC26A17765F6EBB84ED5D /* DesignCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37DE7B74D4056A8D4094E799 /* DesignCanvas.swift */; };
 		9E2FDC7A9CEDAA1806ECDC79 /* CornerButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6688411C19758416EA745211 /* CornerButtons.swift */; };
 		A2C8CB27CB9B6D0B62EDB4BA /* ConsoleScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08975562D49626070E158055 /* ConsoleScreen.swift */; };
+		AD52AFD7F262CC243C62FC18 /* AdapterSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB4CE74D97E75D896B658A2D /* AdapterSession.swift */; };
 		B2A28240B04A41023E21C4AC /* DialMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC1C710EADE727AABCA7AEB /* DialMotion.swift */; };
 		B459F99EAF4271E50D1B3B2D /* DialViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349033307997A5146AE9EEFA /* DialViews.swift */; };
 		B4B16E89E52EF5EE225CEA27 /* dashboard.html in Resources */ = {isa = PBXBuildFile; fileRef = 1851283C31A0012E4DCA6E1A /* dashboard.html */; };
@@ -44,10 +51,13 @@
 		C6C6A05CF3CBE0A7D85B19E1 /* ReadingText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27FACDFE53B9BC8FA7B94B5C /* ReadingText.swift */; };
 		CC9229A52D369F39A1A9A423 /* Luce.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56F8C8820C13161D2E96CEBA /* Luce.swift */; };
 		D6B8C2589ECD94E2324407C5 /* KnobTurn.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2A1988869BD90BEAC8648A8 /* KnobTurn.swift */; };
+		D73D796BC54482ABE41B8D52 /* CarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62DE69229B7A8A3D14795148 /* CarTests.swift */; };
 		DC9DA0444DB89B469555FDAA /* LookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C7AD2CA54FBB94598BAF80F /* LookTests.swift */; };
 		E31662B6F0C0D8845B3E4C0F /* OneShotLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B66FC68D67DDA0A8EEEBFDE8 /* OneShotLocation.swift */; };
+		E6F1CC69354A9BB9329372F7 /* CarLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9B9404938B609CC3FB921F8 /* CarLink.swift */; };
 		EB766BA5BEC62EDA6173F9A3 /* SettingsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D4BCE4505432D5A3F6C0035 /* SettingsPanel.swift */; };
 		F445439AB0515D5E569D1867 /* Footer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B837BFB5E6328CA3D5E3E8 /* Footer.swift */; };
+		F6904CC5F3D34F9C58FF626E /* CarMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E445578582C6E85B729B73 /* CarMessage.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -61,11 +71,14 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		03E445578582C6E85B729B73 /* CarMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarMessage.swift; sourceTree = "<group>"; };
 		04B837BFB5E6328CA3D5E3E8 /* Footer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Footer.swift; sourceTree = "<group>"; };
 		08614DDF815F32462A20E20E /* DriveMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveMode.swift; sourceTree = "<group>"; };
 		08975562D49626070E158055 /* ConsoleScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleScreen.swift; sourceTree = "<group>"; };
+		0B4F75DB2B9CBF453C6F9768 /* CXBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CXBluetooth.swift; sourceTree = "<group>"; };
 		0C3CB4C8FEFD1D4641A3F6AF /* DriveRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveRules.swift; sourceTree = "<group>"; };
 		0D4BCE4505432D5A3F6C0035 /* SettingsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPanel.swift; sourceTree = "<group>"; };
+		1601110D9D769EC2BCAC2C39 /* AdapterPipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdapterPipe.swift; sourceTree = "<group>"; };
 		1851283C31A0012E4DCA6E1A /* dashboard.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = dashboard.html; sourceTree = "<group>"; };
 		1BE35343EDD60938D92BA111 /* MX5ConsoleTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MX5ConsoleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C5EDD666846F19C2D2D8333 /* TouchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchTests.swift; sourceTree = "<group>"; };
@@ -85,17 +98,22 @@
 		4F053EB150DA34BFC29ACDBF /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
 		54F7BAA09C96E5A6D0C2403F /* NeedleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeedleView.swift; sourceTree = "<group>"; };
 		56F8C8820C13161D2E96CEBA /* Luce.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Luce.swift; sourceTree = "<group>"; };
+		5DB79AF783B11A5D7E329A28 /* PretendAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PretendAdapter.swift; sourceTree = "<group>"; };
 		6099E4BFB1D2905CA0912A27 /* ConsoleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleApp.swift; sourceTree = "<group>"; };
 		61ED62CD93AEF9195AC6D979 /* web-logic.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "web-logic.json"; sourceTree = "<group>"; };
+		62DE69229B7A8A3D14795148 /* CarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarTests.swift; sourceTree = "<group>"; };
 		6688411C19758416EA745211 /* CornerButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CornerButtons.swift; sourceTree = "<group>"; };
 		67B928E67FCA9F7A603673E3 /* DashboardModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardModel.swift; sourceTree = "<group>"; };
 		77E45ACF756A1334AB0CCE17 /* OtherDials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtherDials.swift; sourceTree = "<group>"; };
 		77FFC55D38F456DF06E15D74 /* SunLight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SunLight.swift; sourceTree = "<group>"; };
 		89C474ED803E6BAFDF9897A5 /* LookComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookComparison.swift; sourceTree = "<group>"; };
+		8CC46C84C34D6A7F51F2FC83 /* CarReadings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarReadings.swift; sourceTree = "<group>"; };
 		A2A1988869BD90BEAC8648A8 /* KnobTurn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnobTurn.swift; sourceTree = "<group>"; };
 		A2C8FF3EAA3937AB56EDCB90 /* ConsoleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleTests.swift; sourceTree = "<group>"; };
 		A45FF24E2441B5820329C510 /* DialStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialStage.swift; sourceTree = "<group>"; };
 		A4729C49E43262755EC72641 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		AFC156B445C03EAF32C8AE08 /* CarSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarSettings.swift; sourceTree = "<group>"; };
+		B60ABB2CEB49FC51B1080B66 /* LinkCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkCheck.swift; sourceTree = "<group>"; };
 		B66FC68D67DDA0A8EEEBFDE8 /* OneShotLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneShotLocation.swift; sourceTree = "<group>"; };
 		B78D1B7E8FC807DF202ED278 /* SchoolPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchoolPanel.swift; sourceTree = "<group>"; };
 		B94D6D36723D9564CDCFCCF6 /* MainDials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainDials.swift; sourceTree = "<group>"; };
@@ -103,6 +121,8 @@
 		D38914BB70DD2B5EA8DA798C /* WebParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebParityTests.swift; sourceTree = "<group>"; };
 		D8FACF6F648E627F9B7A1BE3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DC100BEDE236D599DFA85CB9 /* DialMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialMap.swift; sourceTree = "<group>"; };
+		E9B9404938B609CC3FB921F8 /* CarLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarLink.swift; sourceTree = "<group>"; };
+		EB4CE74D97E75D896B658A2D /* AdapterSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdapterSession.swift; sourceTree = "<group>"; };
 		F18AB92F972E8DC53A7889D3 /* PhoneSky.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneSky.swift; sourceTree = "<group>"; };
 		F904630F273E824FB1155D7D /* PhoneTilt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneTilt.swift; sourceTree = "<group>"; };
 		F9CAEBF066D1F8F314EA4AF3 /* DriveSimulation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveSimulation.swift; sourceTree = "<group>"; };
@@ -112,6 +132,7 @@
 		02F512E54CE87916E3C086FB /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				62DE69229B7A8A3D14795148 /* CarTests.swift */,
 				A2C8FF3EAA3937AB56EDCB90 /* ConsoleTests.swift */,
 				89C474ED803E6BAFDF9897A5 /* LookComparison.swift */,
 				3C7AD2CA54FBB94598BAF80F /* LookTests.swift */,
@@ -134,6 +155,7 @@
 				F18AB92F972E8DC53A7889D3 /* PhoneSky.swift */,
 				F904630F273E824FB1155D7D /* PhoneTilt.swift */,
 				C407209F096C573A8143C486 /* PrivacyInfo.xcprivacy */,
+				A28CAD42D7C5B3B61C6CBAF1 /* Car */,
 				A9E827D8E060E0491BA822A3 /* Core */,
 				7470918F7465BA94140E31EB /* Dashboard */,
 			);
@@ -163,6 +185,7 @@
 		7470918F7465BA94140E31EB /* Dashboard */ = {
 			isa = PBXGroup;
 			children = (
+				AFC156B445C03EAF32C8AE08 /* CarSettings.swift */,
 				08975562D49626070E158055 /* ConsoleScreen.swift */,
 				6688411C19758416EA745211 /* CornerButtons.swift */,
 				67B928E67FCA9F7A603673E3 /* DashboardModel.swift */,
@@ -188,9 +211,23 @@
 			path = Fixtures;
 			sourceTree = "<group>";
 		};
+		A28CAD42D7C5B3B61C6CBAF1 /* Car */ = {
+			isa = PBXGroup;
+			children = (
+				1601110D9D769EC2BCAC2C39 /* AdapterPipe.swift */,
+				E9B9404938B609CC3FB921F8 /* CarLink.swift */,
+				0B4F75DB2B9CBF453C6F9768 /* CXBluetooth.swift */,
+				5DB79AF783B11A5D7E329A28 /* PretendAdapter.swift */,
+			);
+			path = Car;
+			sourceTree = "<group>";
+		};
 		A9E827D8E060E0491BA822A3 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				EB4CE74D97E75D896B658A2D /* AdapterSession.swift */,
+				03E445578582C6E85B729B73 /* CarMessage.swift */,
+				8CC46C84C34D6A7F51F2FC83 /* CarReadings.swift */,
 				46800DEBFDFFD4A54DC11C57 /* ConsoleWindow.swift */,
 				320169745149D7F932C2AE6D /* DemoRun.swift */,
 				37DE7B74D4056A8D4094E799 /* DesignCanvas.swift */,
@@ -201,6 +238,7 @@
 				F9CAEBF066D1F8F314EA4AF3 /* DriveSimulation.swift */,
 				3F58DA09152A3A4F4038876E /* GaugeLayout.swift */,
 				A2A1988869BD90BEAC8648A8 /* KnobTurn.swift */,
+				B60ABB2CEB49FC51B1080B66 /* LinkCheck.swift */,
 				27FACDFE53B9BC8FA7B94B5C /* ReadingText.swift */,
 				77FFC55D38F456DF06E15D74 /* SunLight.swift */,
 				2DB4997FA5EFB116F7D07964 /* WebMath.swift */,
@@ -328,6 +366,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D73D796BC54482ABE41B8D52 /* CarTests.swift in Sources */,
 				14A4794CC12F06B3402D24EF /* ConsoleTests.swift in Sources */,
 				7F992683087A46BFCC2FCC11 /* LookComparison.swift in Sources */,
 				DC9DA0444DB89B469555FDAA /* LookTests.swift in Sources */,
@@ -342,6 +381,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1B9A89BE887F7D0D36E0BE90 /* AdapterPipe.swift in Sources */,
+				AD52AFD7F262CC243C62FC18 /* AdapterSession.swift in Sources */,
+				7F6E28A30B2518856FBFFFC3 /* CXBluetooth.swift in Sources */,
+				E6F1CC69354A9BB9329372F7 /* CarLink.swift in Sources */,
+				F6904CC5F3D34F9C58FF626E /* CarMessage.swift in Sources */,
+				81E10F167A4C219D9685CC37 /* CarReadings.swift in Sources */,
+				69C3B4B7F72A4CB826142875 /* CarSettings.swift in Sources */,
 				3A3E528BAADBC468F519CA08 /* ConsoleApp.swift in Sources */,
 				A2C8CB27CB9B6D0B62EDB4BA /* ConsoleScreen.swift in Sources */,
 				BF524B58311BD748204BE836 /* ConsoleWindow.swift in Sources */,
@@ -360,6 +406,7 @@
 				F445439AB0515D5E569D1867 /* Footer.swift in Sources */,
 				6FE26C2026B92E437E56200B /* GaugeLayout.swift in Sources */,
 				D6B8C2589ECD94E2324407C5 /* KnobTurn.swift in Sources */,
+				401053CAACB2B7E0B786B8A5 /* LinkCheck.swift in Sources */,
 				CC9229A52D369F39A1A9A423 /* Luce.swift in Sources */,
 				101FD1D9ED33AF87CC7F77DA /* MainDials.swift in Sources */,
 				2990254CA5D34F482045A8E7 /* NeedleView.swift in Sources */,
@@ -367,6 +414,7 @@
 				1DE558AC755F2EE78B5A0686 /* OtherDials.swift in Sources */,
 				5F1BCD922777CEC329C452A7 /* PhoneSky.swift in Sources */,
 				82AD7ADE9C4BFA069D5B3DFD /* PhoneTilt.swift in Sources */,
+				7AB07E7D1435C8E33526C86F /* PretendAdapter.swift in Sources */,
 				C6C6A05CF3CBE0A7D85B19E1 /* ReadingText.swift in Sources */,
 				779304F9695AB6095DDC41DD /* SchoolPanel.swift in Sources */,
 				EB766BA5BEC62EDA6173F9A3 /* SettingsPanel.swift in Sources */,

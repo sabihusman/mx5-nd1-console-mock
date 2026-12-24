@@ -17,13 +17,17 @@ struct SettingsPanel: View {
                     choice("Speed units", $model.unit, [("MPH", .mph), ("KM/H", .kmh)])
                 } header: { heading("Display") }
                 .listRowBackground(Self.row)
+                Section {
+                    NavigationLink { CarSettings(car: model.car) } label: { LabeledContent("Car connection", value: model.car.isOn ? "On" : "Off") }
+                } header: { heading("Car") }
+                .listRowBackground(Self.row)
                 dials
                 reflections
                 Section {
                     Button("Try a downshift") { dismiss(); model.blip() }
                     Button("Restart the drive") { dismiss(); model.restart() }
                 } header: { heading("Simulated drive") } footer: {
-                    note("Every reading is simulated and nothing is connected to a car. Horsepower and torque are illustrations, not measurements.")
+                    note("Every gauge shows a simulated drive, even while the car is connected. Horsepower and torque are illustrations, not measurements.")
                 }
                 .listRowBackground(Self.row)
                 #if DEBUG
@@ -143,5 +147,5 @@ extension GaugeSlot {
 }
 
 /// The iPhone's own grey is hard to read on these backgrounds.
-private func heading(_ text: String) -> some View { Text(text).foregroundStyle(Luce.muted) }
-private func note(_ text: String) -> some View { Text(text).foregroundStyle(Luce.muted) }
+func heading(_ text: String) -> some View { Text(text).foregroundStyle(Luce.muted) }
+func note(_ text: String) -> some View { Text(text).foregroundStyle(Luce.muted) }

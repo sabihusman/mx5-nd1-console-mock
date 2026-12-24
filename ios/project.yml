@@ -29,6 +29,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationLandscapeLeft]
         UIStatusBarHidden: true
         NSLocationWhenInUseUsageDescription: Places the sun correctly for the glass reflections. Your location stays on this iPhone.
+        NSBluetoothAlwaysUsageDescription: Connects to the OBDLink adapter in your car to read its live data. The data stays on this iPhone.
         ITSAppUsesNonExemptEncryption: false
   MX5ConsoleTests:
     type: bundle.unit-test

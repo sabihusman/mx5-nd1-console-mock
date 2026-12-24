@@ -3,7 +3,7 @@
 
 ## Miata Telemetry App
 
-UI mock of an instrument console for a 2016 MX-5 ND1 six-speed manual, with synthetic telemetry. Plain HTML, CSS, SVG and JavaScript in one file, no npm dependencies; Python build script, Node test runner. The iPhone app in `ios/` is a simulated demo; the vehicle connection is not started. Required function is in `archive/ORIGINAL-FUNCTIONAL-SCOPE.html`; current design (revision 34) is `dist/dashboard.html` plus `docs/readable-revision-31.md`, which covers revisions 31 to 34; planning output goes to `_bmad-output/`.
+UI mock of an instrument console for a 2016 MX-5 ND1 six-speed manual, with synthetic telemetry. Plain HTML, CSS, SVG and JavaScript in one file, no npm dependencies; Python build script, Node test runner. The iPhone app in `ios/` shows a simulated drive; its car connection can be tested from its settings but does not drive the gauges yet. Required function is in `archive/ORIGINAL-FUNCTIONAL-SCOPE.html`; current design (revision 34) is `dist/dashboard.html` plus `docs/readable-revision-31.md`, which covers revisions 31 to 34; planning output goes to `_bmad-output/`.
 
 ## Policy
 
@@ -44,7 +44,7 @@ UI mock of an instrument console for a 2016 MX-5 ND1 six-speed manual, with synt
 
 ## iPhone app
 
-- `ios/` is the iPhone app. It is a native SwiftUI app, built in the order set out in `DECISIONS.md`, and contains no web page; `dist/dashboard.html` is bundled with its tests only (`ios/Tests/WebPage.swift`). It is a demo: gauge readings are simulated and there is no vehicle connection.
+- `ios/` is the iPhone app. It is a native SwiftUI app, built in the order set out in `DECISIONS.md`, and contains no web page; `dist/dashboard.html` is bundled with its tests only (`ios/Tests/WebPage.swift`). Gauge readings are simulated.
 - Record every app decision in `DECISIONS.md`, newest last.
 - `ios/App/Core/` is the web app's logic ported to Swift, with no UI code. The web app stays the reference. After changing that logic in `dist/dashboard.html`, run `node ios/Tools/make-fixtures.cjs`, then make `ios/App/Core/` pass the app's tests against the new fixture. `--check` reports whether the fixture is out of date.
 - `ios/App/Dashboard/` is the native SwiftUI drawing. `ios/Tests/LookTests.swift` (with `LookComparison.swift`) compares it with the web page picture for picture; set `TEST_RUNNER_MX5_LOOKS` to a folder to keep the pictures, and look at them, since a small average difference can hide a visible flaw. Debug builds take the launch argument `-MX5Window <drive|engine|session|dynamics|school>` to pick the window.
@@ -52,5 +52,6 @@ UI mock of an instrument console for a 2016 MX-5 ND1 six-speed manual, with synt
 - Colours that change with the theme are written `Color(dark:light:)` in `ios/App/Dashboard/`. When a rule in `assets/themes/light.css` changes, change the matching pair; `LightLookTests` compares the two. Launch with `-MX5Theme light` to see it.
 - Never read `DashboardModel.shown` in `ios/App/Dashboard/SettingsPanel.swift`: it changes 20 times a second, and the redrawing makes open menus ignore taps.
 - `ios/App/PhoneSky.swift` feeds the real time, place and phone direction to `ios/App/Core/SunLight.swift`. The simulator has no compass, so check any change to directions on a phone; launch with `-MX5Date <ISO time>` to see another time of day.
+- `ios/App/Car/` is the car connection: `CXBluetooth` carries text to and from an OBDLink CX, and `ios/App/Core/AdapterSession.swift` holds the conversation. It must only ever listen; never add a command that sends to the car without the owner's say-so. `ios/Tests/CarTests.swift` uses `PretendAdapter`; launch with `-MX5Car pretend` to see it in the simulator.
 - `ios/project.yml` is the source of the Xcode project; run `xcodegen` in `ios/` after adding, removing or renaming a file.
 - Pushes that touch only `ios/` do not redeploy the website. Changes elsewhere on `main` still do.

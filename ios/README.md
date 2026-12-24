@@ -1,7 +1,8 @@
 # Roadster Console for iPhone
 
 A demo app that shows the approved dashboard full screen in landscape, with the simulated
-drive from the web mock. It does not connect to a car: every reading is synthetic.
+drive from the web mock. Every gauge is synthetic. Settings → Car connection can listen to the car
+through an OBDLink CX, to test the link; the gauges do not use it yet.
 
 The dashboard is drawn natively in SwiftUI and the app contains no web page. The approved web
 design, `../dist/dashboard.html`, stays the reference: the tests compare the two picture for

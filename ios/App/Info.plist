@@ -22,6 +22,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Connects to the OBDLink adapter in your car to read its live data. The data stays on this iPhone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Places the sun correctly for the glass reflections. Your location stays on this iPhone.</string>
 	<key>UILaunchScreen</key>
