@@ -2,13 +2,13 @@ import SwiftUI
 
 /// One dial in its place in a window, with whatever a finger is doing to it.
 struct PlacedDial: View {
-    let model: DashboardModel
+    let feed: DialFeed
     let spot: DialSpot
     let px: CGFloat
 
     var body: some View {
-        let stage = model.stage, id = spot.id, flight = slot.flatMap(stage.flight)
-        DialBody(model: model, id: id, diameter: spot.d, rim: spot.rim, shift: (spot.centre.x / DesignCanvas.size.width - 0.5) * 2, small: spot.rim == 4, roll: stage.roll.flatMap { $0.slot == slot ? $0 : nil })
+        let stage = feed.stage, id = spot.id, flight = slot.flatMap(stage.flight)
+        DialBody(feed: feed, id: id, diameter: spot.d, rim: spot.rim, shift: (spot.centre.x / DesignCanvas.size.width - 0.5) * 2, small: spot.rim == 4, roll: stage.roll.flatMap { $0.slot == slot ? $0 : nil })
             .environment(\.designPixel, px * DialSpot.enlarged)
             // The reflections reach far past the dial; VoiceOver should only outline the dial.
             .contentShape(.accessibility, .circle)
@@ -29,9 +29,9 @@ struct PlacedDial: View {
 
     /// While dials can be rearranged: dashes round the places it can go, solid round the one it is over.
     @ViewBuilder private var outline: some View {
-        if let slot, model.stage.lift != nil || model.stage.isArranging {
+        if let slot, feed.stage.lift != nil || feed.stage.isArranging {
             let unit = px * DialSpot.enlarged
-            if model.stage.lift?.target == slot {
+            if feed.stage.lift?.target == slot {
                 Circle().inset(by: -6 * unit).stroke(Luce.Lamp.ice, lineWidth: 2 * unit).shadow(color: Luce.Lamp.ice.opacity(0.6), radius: 9 * unit)
             } else if slot != .center {
                 Circle().inset(by: -5.5 * unit).stroke(Color(dark: 0xcadbd0, light: 0x525b54, opacity: 0.53, lightOpacity: 0.8), style: StrokeStyle(lineWidth: unit, dash: [3 * unit, 3 * unit]))
@@ -74,7 +74,7 @@ struct PlacedDial: View {
 
 /// Any dial's rim, glass and face at any size.
 struct DialBody: View {
-    let model: DashboardModel
+    let feed: DialFeed
     let id: DialID
     let diameter, rim, shift: Double
     let small: Bool
@@ -82,32 +82,32 @@ struct DialBody: View {
 
     var body: some View {
         let kind = roll?.to ?? kind
-        DialFrame(diameter: diameter, light: model.light, shift: shift, isMoving: model.isMoving, style: style(kind), rim: rim,
-                  isAlert: kind != nil && model.warning?.gauge == kind,
-                  drum: roll.map { roll in AnyView(Drum(roll: roll, light: model.light, from: (style(roll.from), face(roll.from)), to: (style(roll.to), face(roll.to)))) }) {
+        DialFrame(diameter: diameter, light: feed.light, shift: shift, isMoving: feed.isMoving, style: style(kind), rim: rim,
+                  isAlert: kind != nil && feed.warning?.gauge == kind,
+                  drum: roll.map { roll in AnyView(Drum(roll: roll, light: feed.light, from: (style(roll.from), face(roll.from)), to: (style(roll.to), face(roll.to)))) }) {
             face(kind)
         }
     }
 
     private var kind: GaugeKind? {
         switch id {
-        case .slot(let slot): model.layout[slot]
+        case .slot(let slot): feed.layout[slot]
         case .gauge(let kind): kind
         case .tripComputer, .score: nil
         }
     }
 
     private func style(_ kind: GaugeKind?) -> GlassStyle {
-        if small, kind == .trip, model.warning != nil { return .warning }
+        if small, kind == .trip, feed.warning != nil { return .warning }
         return kind?.glass ?? (id == .score ? .score : .dark)
     }
 
     private func face(_ kind: GaugeKind?) -> AnyView {
-        guard let kind else { return id == .score ? AnyView(ScoreFace(text: model.text)) : AnyView(TripComputerFace(text: model.text)) }
-        guard case .slot(let slot) = id else { return AnyView(GaugeFace(kind: kind, model: model)) }
-        let deck = model.layout.deck(slot)
+        guard let kind else { return id == .score ? AnyView(ScoreFace(text: feed.text)) : AnyView(TripComputerFace(text: feed.text)) }
+        guard case .slot(let slot) = id else { return AnyView(GaugeFace(kind: kind, feed: feed)) }
+        let deck = feed.layout.deck(slot)
         return AnyView(ZStack {
-            GaugeFace(kind: kind, model: model, small: small)
+            GaugeFace(kind: kind, feed: feed, small: small)
             DeckDots(count: deck.count, current: deck.firstIndex(of: kind) ?? 0, small: small).equatable()
         })
     }
@@ -188,7 +188,7 @@ struct EnlargedDial: View {
         let size = DialDetail.size, source = detail.source, centre = DialDetail.centre(for: source.centre), k = 1 - detail.progress
         ZStack(alignment: .topLeading) {
             Color.black.opacity(0.08 * detail.presence).padding(-200 * px)
-            DialBody(model: model, id: detail.id, diameter: size, rim: source.rim * size / source.width, shift: 0, small: false)
+            DialBody(feed: model.feeds(model.window).dials[detail.id]!, id: detail.id, diameter: size, rim: source.rim * size / source.width, shift: 0, small: false)
                 .environment(\.designPixel, px)
                 .background { Circle().fill(.black.opacity(0.53)).padding(3.5 * px).blur(radius: 10 * px).offset(y: 11 * px).opacity(detail.presence) }
                 .contentShape(.accessibility, .circle)
@@ -254,7 +254,7 @@ struct CarriedDial: View {
         if let lift = model.stage.lift {
             let spot = DialSpot.slot(lift.slot)
             ZStack(alignment: .topLeading) {
-                DialBody(model: model, id: spot.id, diameter: spot.d, rim: spot.rim, shift: (spot.centre.x / DesignCanvas.size.width - 0.5) * 2, small: spot.rim == 4)
+                DialBody(feed: model.feeds(.drive).dials[spot.id]!, id: spot.id, diameter: spot.d, rim: spot.rim, shift: (spot.centre.x / DesignCanvas.size.width - 0.5) * 2, small: spot.rim == 4)
                     .environment(\.designPixel, px * DialSpot.enlarged)
                     .background { Circle().fill(.black.opacity(0.6)).blur(radius: 16 * px).offset(y: 12 * px) }
                     .compositingGroup()

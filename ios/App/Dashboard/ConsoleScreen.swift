@@ -17,31 +17,19 @@ struct ConsoleScreen: View {
             ZStack(alignment: .topLeading) {
                 Faceplate(px: px, isLight: model.theme == .light).equatable()
                 ZStack(alignment: .topLeading) {
-                    SlidingWindows(stage: model.stage, px: px) { dials(in: $0, px) }
+                    SlidingWindows(stage: model.stage, prepares: runs) { WindowPage(window: $0, model: model, px: px) }
                     if let warning = model.warning {
                         WarningBanner(warning: warning, px: px).frame(width: area.width, height: area.height - 22 * px, alignment: .bottom)
                     } else if model.isMissingCar {
                         NoCarBanner(text: model.car.waitingText, px: px).frame(width: area.width, height: area.height - 22 * px, alignment: .bottom)
-                    } else {
-                        SlidingWindows(stage: model.stage, px: px) {
-                            Footer(window: $0, text: model.text)
-                                .frame(width: Footer.frame.width * px, height: Footer.frame.height * px)
-                                .offset(x: Footer.frame.minX * px, y: Footer.frame.minY * px)
-                        }
                     }
-                    if !model.isMissingCar { SourceLabel(source: model.shown.source, px: px).equatable().frame(width: area.width, height: area.height - 6 * px, alignment: .bottom) }
+                    if !model.isMissingCar { SourceLabel(source: model.source, px: px).equatable().frame(width: area.width, height: area.height - 6 * px, alignment: .bottom) }
                     // Everything above takes its touches through this; everything below has its own.
                     TouchSurface(stage: model.stage, px: px, origin: area.origin)
                         .frame(width: screen.size.width, height: screen.size.height)
                         .offset(x: -area.minX, y: -area.minY)
                         .accessibilityHidden(true)
-                    SlidingWindows(stage: model.stage, px: px) {
-                        if $0 == .school {
-                            SchoolPanel(model: model)
-                                .environment(\.designPixel, px * DialSpot.enlarged)
-                                .offset(x: SchoolPanel.origin.x * px, y: SchoolPanel.origin.y * px)
-                        }
-                    }
+                    SchoolPage(feed: model.feeds(.school).panel, px: px)
                     controls(px)
                     if let detail = model.stage.detail { EnlargedDial(model: model, detail: detail, px: px) }
                     CarriedDial(model: model, px: px)
@@ -82,17 +70,6 @@ struct ConsoleScreen: View {
         UIApplication.shared.isIdleTimerDisabled = false
     }
 
-    @ViewBuilder private func dials(in window: ConsoleWindow, _ px: CGFloat) -> some View {
-        if window == .drive {
-            let centre = DialSpot.slot(.center), width = centre.width * px
-            ShiftLights(lamps: model.shown.lamps)
-                .equatable()
-                .frame(width: width)
-                .offset(x: centre.x * px, y: centre.y * px - width * ShiftLights.rise / 300)
-        }
-        ForEach(DialSpot.all(in: window), id: \.id) { PlacedDial(model: model, spot: $0, px: px) }
-    }
-
     // MARK: Controls
 
     /// How far the corner buttons sit from the screen's edges, to clear its rounded corners.
@@ -101,7 +78,7 @@ struct ConsoleScreen: View {
     private func controls(_ px: CGFloat) -> some View {
         let size = DesignCanvas.size, inset = Self.cornerInset, d = CornerFace.size
         return ZStack(alignment: .topLeading) {
-            if model.showsCompass { SunCompass(reading: model.compass).equatable().offset(x: inset * px, y: inset * px) }
+            if model.showsCompass { LiveCompass(model: model).offset(x: inset * px, y: inset * px) }
             SettingsButton { model.stage.touchCancelled(); showsSettings = true }.offset(x: (size.width - inset - d) * px, y: inset * px)
             WindowButton(destination: model.window.previous, isNext: false) { model.stage.go(by: -1) }
                 .offset(x: inset * px, y: (size.height - inset - d) * px)
@@ -120,19 +97,57 @@ struct ConsoleScreen: View {
     }
 }
 
-/// Draws the window in view, and its neighbour while one slides in for the other.
-/// The faceplate and the controls round the edge stay still.
-private struct SlidingWindows<Content: View>: View {
-    let stage: DialStage
+/// The compass turns with the car, so it reads its own direction: otherwise every turn would check the whole screen for changes.
+private struct LiveCompass: View {
+    let model: DashboardModel
+    var body: some View { SunCompass(reading: model.compass).equatable() }
+}
+
+/// One window's dials and the readings below them.
+private struct WindowPage: View, Equatable {
+    let window: ConsoleWindow
+    let model: DashboardModel
     let px: CGFloat
-    @ViewBuilder let content: (ConsoleWindow) -> Content
+
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.window == b.window && a.model === b.model && a.px == b.px }
 
     var body: some View {
-        ForEach(stage.windowsInView, id: \.window) { item in
-            ZStack(alignment: .topLeading) { content(item.window) }
-                .offset(x: item.shift * DesignCanvas.size.width * px)
-                .accessibilityHidden(item.window != stage.window)
+        let feeds = model.feeds(window)
+        ZStack(alignment: .topLeading) {
+            if window == .drive {
+                let centre = DialSpot.slot(.center), width = centre.width * px
+                LiveShiftLights(feed: feeds.line)
+                    .frame(width: width)
+                    .offset(x: centre.x * px, y: centre.y * px - width * ShiftLights.rise / 300)
+            }
+            ForEach(DialSpot.all(in: window), id: \.id) { PlacedDial(feed: feeds.dials[$0.id]!, spot: $0, px: px) }
+            // A message about the car or a warning takes its place.
+            if model.warning == nil, !model.isMissingCar {
+                Footer(window: window, feed: feeds.line)
+                    .frame(width: Footer.frame.width * px, height: Footer.frame.height * px)
+                    .offset(x: Footer.frame.minX * px, y: Footer.frame.minY * px)
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private struct LiveShiftLights: View {
+        let feed: DialFeed
+        var body: some View { ShiftLights(lamps: feed.shown.lamps, isBoosted: feed.model.isBright).equatable() }
+    }
+}
+
+/// The part of Drive School that has buttons, so it sits above the surface that takes the dials' touches. Also kept ready.
+private struct SchoolPage: View {
+    let feed: DialFeed
+    let px: CGFloat
+    var body: some View {
+        let stage = feed.stage, shift = stage.windowsInView.first { $0.window == .school }?.shift
+        SchoolPanel(feed: feed)
+            .environment(\.designPixel, px * DialSpot.enlarged)
+            .offset(x: (SchoolPanel.origin.x + (shift ?? 2) * DesignCanvas.size.width) * px, y: SchoolPanel.origin.y * px)
+            .allowsHitTesting(shift != nil)
+            .accessibilityHidden(stage.window != .school)
     }
 }
 
@@ -275,17 +290,18 @@ private struct CameraSide: UIViewRepresentable {
 private struct Faceplate: View, Equatable {
     let px: CGFloat
     let isLight: Bool
+    @Environment(\.displayScale) private var scale
+
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.px == b.px && a.isLight == b.isLight }
+
     var body: some View {
         Canvas(opaque: true) { c, size in
             let all = Path(CGRect(origin: .zero, size: size)), w = size.width, h = size.height
             c.fill(all, with: .color(Color(dark: 0x25282a, light: 0xd8d8d3)))
-            // The brushing: fine lines, repeated from the bottom up.
-            let lines: [(Double, Double, Color)] = isLight ? [(0, 0.5, .white.opacity(0.039)), (0.5, 1.3, .black.opacity(0.02))]
-                : [(0, 0.5, .white.opacity(0.022)), (0.5, 1.3, .black.opacity(0.03)), (1.3, 2.9, .white.opacity(0.008))]
-            var y = h
-            while y > 0 {
-                for (from, to, color) in lines { c.fill(Path(CGRect(x: 0, y: y - to * px, width: w, height: (to - from) * px)), with: .color(color)) }
-                y -= lines.last!.1 * px
+            if let grain = BrushedMetal.grain {
+                var brushed = c
+                brushed.opacity = isLight ? 0.09 : 0.1
+                brushed.fill(all, with: .tiledImage(Image(decorative: grain, scale: scale)))
             }
             func stops(_ base: Color, _ list: [(Double, Double)]) -> Gradient { Gradient(stops: list.map { .init(color: base.opacity($0.0), location: $0.1) }) }
             if isLight {

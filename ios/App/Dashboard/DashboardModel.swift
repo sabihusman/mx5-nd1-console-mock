@@ -5,11 +5,23 @@ enum Theme: String { case dark, light }
 /// Holds what the dials show, from the simulated drive or from the car.
 @MainActor @Observable
 final class DashboardModel {
-    /// Readings refresh about 20 times a second, so digits stay readable; needles move every frame.
-    private(set) var shown: DriveSnapshot
-    private(set) var tachAngle = Needle.tach.rest
-    private(set) var speedAngle = Needle.speed.rest
-    private(set) var loadAngle = Needle.load.rest
+    /// Readings refresh about 20 times a second, so digits stay readable; needles move every frame. The dials read these from
+    /// their own feeds: nothing here tells SwiftUI that it changed.
+    @ObservationIgnored private(set) var shown: DriveSnapshot
+    @ObservationIgnored private(set) var tachAngle = Needle.tach.rest
+    @ObservationIgnored private(set) var speedAngle = Needle.speed.rest
+    @ObservationIgnored private(set) var loadAngle = Needle.load.rest
+    @ObservationIgnored private var feeds: [ConsoleWindow: WindowFeeds] = [:]
+    /// On while the app runs by itself; a test that steps it wants every dial up to date at once.
+    @ObservationIgnored var takesTurns = false
+    /// Dials yet to take in the newest readings.
+    @ObservationIgnored private var waiting: ArraySlice<DialFeed> = []
+    private(set) var warning: DriveWarning?
+    /// The car is chosen but its engine messages are not arriving.
+    private(set) var isMissingCar = false
+    private(set) var isMoving = false
+    /// The shift lights shine brighter only when it is certainly daylight, so that they never dazzle at night, and not while the phone is hot.
+    private(set) var isBright = false
     private(set) var knobAngle: Double
     /// False while the mode knob is turning; its label lights once it drops into place.
     private(set) var knobHasLanded = true
@@ -30,13 +42,13 @@ final class DashboardModel {
         get { stage.window }
         set { stage.window = newValue }
     }
-    private(set) var trail: [CGPoint] = []
+    @ObservationIgnored private(set) var trail: [CGPoint] = []
     var unit: SpeedUnit { didSet { defaults?.set(unit.rawValue, forKey: Self.unitKey) } }
     var theme: Theme { didSet { defaults?.set(theme.rawValue, forKey: Self.themeKey) } }
     /// How bright the reflections on the glass are, 0 to 0.8.
     var reflection: Double { didSet { sun.strength = reflection; defaults?.set(reflection, forKey: Self.reflectionKey) } }
     var showsCompass: Bool { didSet { defaults?.set(showsCompass, forKey: Self.compassKey) } }
-    private(set) var light = GlassLight()
+    @ObservationIgnored private(set) var light = GlassLight()
     private(set) var compass = SunCompass.Reading()
     /// Supplies the time, place and the way the phone is held. Without it the light stays at early afternoon.
     @ObservationIgnored var sky: (() -> SunLight.Sky)?
@@ -44,6 +56,7 @@ final class DashboardModel {
     @ObservationIgnored var push: (() -> CarPush?)?
     @ObservationIgnored private(set) var sun = SunLight()
     @ObservationIgnored private var clock = 0.0
+    @ObservationIgnored private var isDaylight = false
 
     @ObservationIgnored var reducesMotion = false { didSet { stage.reducesMotion = reducesMotion } }
     @ObservationIgnored private var drive: DriveSimulation
@@ -61,6 +74,8 @@ final class DashboardModel {
     @ObservationIgnored private var lastFrame: CFTimeInterval?
 
     static let trailLength = 45
+    /// Seconds between new readings.
+    private static let refreshTime = 0.045
 
     /// The web app's name for the saved driving mode.
     private static let modeKey = "mx5-study-mode"
@@ -148,6 +163,29 @@ final class DashboardModel {
 
     private func refresh() {
         shown = source == .demo ? drive.snapshot : carDrive.snapshot(car.latest, push: easedPush, mode: drive.mode)
+        let warning = shown.warning, isMissingCar = shown.source == .car && shown.rpm == nil, isMoving = shown.speed ?? 0 > 3
+        if warning != self.warning { self.warning = warning }
+        if isMissingCar != self.isMissingCar { self.isMissingCar = isMissingCar }
+        if isMoving != self.isMoving { self.isMoving = isMoving }
+        waiting = feedsInView[...]
+        if !takesTurns { deal(turns: 1) }
+    }
+
+    func feeds(_ window: ConsoleWindow) -> WindowFeeds {
+        if let known = feeds[window] { return known }
+        let new = WindowFeeds(self, window: window)
+        feeds[window] = new
+        return new
+    }
+
+    /// Only windows in view are fed, so the others can be kept ready without costing anything.
+    private var feedsInView: [DialFeed] { stage.windowsInView.flatMap { feeds($0.window).all } }
+
+    /// Hands the newest readings to the next few dials, so that all have them when this many turns are over.
+    private func deal(turns: Int) {
+        let count = (waiting.count + turns - 1) / turns
+        waiting.prefix(count).forEach { $0.read() }
+        waiting = waiting.dropFirst(count)
     }
 
     private func stepPush(_ dt: Double) {
@@ -159,7 +197,9 @@ final class DashboardModel {
 
     private func stepSun(_ dt: Double) {
         guard let sky else { return }
-        sun.step(dt, now: clock, sky: sky(), routeHeading: RouteHeading.route(for: drive.mode).heading(at: drive.time))
+        let now = sky()
+        sun.step(dt, now: clock, sky: now, routeHeading: RouteHeading.route(for: drive.mode).heading(at: drive.time))
+        isDaylight = now.isPlaceKnown && sun.tone == .day
         let light = GlassLight(sun), compass = SunCompass.Reading(sun)
         if !light.looksLike(self.light) { self.light = light }
         if compass != self.compass { self.compass = compass }
@@ -174,16 +214,13 @@ final class DashboardModel {
         turn = after < now.path.duration ? (now.path, after) : nil
     }
 
-    var warning: DriveWarning? { shown.warning }
     /// Design review only.
     func show(_ sample: DriveSimulation.WarningSample?) { warningSample = sample; drive.warningSample = sample }
     /// Kept apart from `shown`, which changes 20 times a second and would keep redrawing the settings.
     private(set) var warningSample: DriveSimulation.WarningSample?
 
+    /// For tests; the dials ask their feed.
     var text: ReadingText { ReadingText(drive: shown, unit: unit) }
-    var isMoving: Bool { shown.speed ?? 0 > 3 }
-    /// The car is chosen but its engine messages are not arriving.
-    var isMissingCar: Bool { shown.source == .car && shown.rpm == nil }
 
     /// The simulated needles chase the readings on show, as in the web design. With the car they chase the newest message
     /// instead, up to a twentieth of a second sooner than the numbers. Without a reading they rest.
@@ -211,8 +248,9 @@ final class DashboardModel {
             if noticeLeft <= 0 { notice = nil }
         }
         sinceRefresh += seconds
-        if sinceRefresh > 0.045 {
+        if sinceRefresh > Self.refreshTime {
             sinceRefresh = 0
+            restIfHot()
             refresh()
             if let x = shown.gx, let y = shown.gy { trail.append(CGPoint(x: x, y: y)) } else { trail = [] }
             if trail.count > Self.trailLength { trail.removeFirst() }
@@ -226,6 +264,18 @@ final class DashboardModel {
         tachAngle = tach.angle
         speedAngle = speed.angle
         loadAngle = load.angle
+        feedsInView.forEach { $0.move() }
+        if !waiting.isEmpty { deal(turns: !takesTurns ? 1 : max(1, Int((Self.refreshTime - sinceRefresh) / max(dt, 0.004)))) }
+    }
+
+    /// As fast as the newest iPhones go. A phone that is getting hot, on a sunny dash say, drops back to 60.
+    private static let fastest = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120), cool = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
+
+    private func restIfHot() {
+        let state = ProcessInfo.processInfo.thermalState, isHot = state == .serious || state == .critical
+        let rate = isHot ? Self.cool : Self.fastest, isBright = isDaylight && !isHot
+        if let link, link.preferredFrameRateRange != rate { link.preferredFrameRateRange = rate }
+        if isBright != self.isBright { self.isBright = isBright }
     }
 
     func start() {
@@ -233,13 +283,16 @@ final class DashboardModel {
         guard link == nil else { return }
         lastFrame = nil
         let link = CADisplayLink(target: FrameTarget(self), selector: #selector(FrameTarget.frame))
+        link.preferredFrameRateRange = Self.fastest
         link.add(to: .main, forMode: .common)
         self.link = link
+        takesTurns = true
     }
 
     func stop() {
         link?.invalidate()
         link = nil
+        takesTurns = false
     }
 
     /// A display link keeps its target alive, so it holds this instead of the model.

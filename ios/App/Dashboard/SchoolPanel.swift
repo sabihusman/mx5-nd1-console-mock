@@ -2,19 +2,19 @@ import SwiftUI
 
 /// The right half of Drive School: the mode knob, the last three downshifts and a tip.
 struct SchoolPanel: View {
-    let model: DashboardModel
+    let feed: DialFeed
     @Environment(\.designPixel) private var px   // already includes the design's 1.035 enlargement
 
     static let origin = CGPoint(x: 402.59, y: 20.36)
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            ModeSelector(model: model)
-            Downshifts(shifts: Array(model.shown.downshifts.prefix(3)))
+            ModeSelector(feed: feed)
+            Downshifts(shifts: Array(feed.shown.downshifts.prefix(3)))
                 .frame(width: 397.25 * px, height: 166 * px)
                 .offset(y: 92 * px)
                 .allowsHitTesting(false) // swipes here change window
-            (Text(tipTitle).foregroundStyle(Color(dark: 0xb5c0a7, light: 0x525b54)) + Text(" · " + model.shown.mode.tip))
+            (Text(tipTitle).foregroundStyle(Color(dark: 0xb5c0a7, light: 0x525b54)) + Text(" · " + feed.shown.mode.tip))
                 .font(.custom("Helvetica Neue", fixedSize: 12 * px))
                 .lineSpacing(3 * px)
                 .foregroundStyle(Color(dark: 0xb4c2a9, light: 0x525b54))
@@ -24,7 +24,7 @@ struct SchoolPanel: View {
         }
     }
 
-    private var tipTitle: String { model.shown.mode == .perf ? "Performance" : model.shown.mode.rawValue.capitalized }
+    private var tipTitle: String { feed.shown.mode == .perf ? "Performance" : feed.shown.mode.rawValue.capitalized }
 }
 
 private struct Downshifts: View, Equatable {
@@ -62,11 +62,11 @@ private struct Downshifts: View, Equatable {
 }
 
 private struct ModeSelector: View {
-    let model: DashboardModel
+    let feed: DialFeed
     @Environment(\.designPixel) private var px
 
     var body: some View {
-        let mode = model.shown.mode, lit = model.knobHasLanded
+        let model = feed.model, mode = feed.shown.mode, lit = model.knobHasLanded
         ZStack(alignment: .topLeading) {
             ForEach(DriveMode.allCases, id: \.self) { m in
                 let spot: (x: Double, y: Double) = [.eco: (63.18, 7), .city: (117, -7), .perf: (170.82, 7)][m]!
@@ -81,7 +81,7 @@ private struct ModeSelector: View {
                 .accessibilityAddTraits(m == mode ? .isSelected : [])
                 .offset(x: (spot.x - 27) * px, y: spot.y * px)
             }
-            ModeKnob(angle: model.knobAngle, lit: lit ? mode : nil)
+            ModeKnob(angle: model.knobAngle, lit: lit ? mode : nil).equatable()
                 .frame(width: 62 * px, height: 62 * px)
                 .contentShape(.circle)
                 .onTapGesture { model.select(mode.next) }
@@ -130,7 +130,7 @@ private struct ModeName: View {
     }
 }
 
-private struct ModeKnob: View {
+private struct ModeKnob: View, Equatable {
     let angle: Double
     let lit: DriveMode?
 
@@ -145,26 +145,10 @@ private struct ModeKnob: View {
                         .shadow(color: on ? mode.color : .clear, radius: 1.4 * k)
                         .rotationEffect(.degrees(KnobTurn.angle(for: mode)))
                 }
-                KnobCanvas { c in
-                    let middle = CGPoint(x: 30, y: 30)
-                    c.fill(Dial.circle(middle, 21.6), with: .color(Color(hex: 0x4a1614)))
-                    c.stroke(Dial.circle(middle, 20.3), with: .color(Color(hex: 0x1d0807)), style: StrokeStyle(lineWidth: 2.6, dash: [1, 1.126]))
-                    c.fill(Dial.circle(middle, 17.6), with: .color(Color(hex: 0xa9362e)))
-                }
+                Disc()
                 .rotationEffect(.degrees(angle))
                 .shadow(color: .black.opacity(0.75), radius: 1.7 * k, y: 2.4 * k)
-                KnobCanvas { c in
-                    for (side, color) in [(-1.0, Color(hex: 0xd86a5c)), (1, Color(hex: 0x8c2a25))] {
-                        c.fill(Path { p in
-                            p.move(to: CGPoint(x: 30, y: 34.5))
-                            p.addLine(to: CGPoint(x: 30 + side * 5.8, y: 33.2))
-                            p.addLine(to: CGPoint(x: 30 + side * 2.6, y: 11.6))
-                            p.addQuadCurve(to: CGPoint(x: 30, y: 9), control: CGPoint(x: 30 + side * 1.8, y: 9))
-                            p.closeSubpath()
-                        }, with: .color(color))
-                    }
-                    c.stroke(Dial.line(30, 12.2, 30, 19), with: .color(Color(hex: 0xf6e9df)), style: StrokeStyle(lineWidth: 1.7, lineCap: .round))
-                }
+                Pointer()
                 .rotationEffect(.degrees(angle))
                 .shadow(color: .black.opacity(0.6), radius: 0.8 * k, x: 0.8 * k, y: 1.4 * k)
                 Shine()
@@ -197,6 +181,35 @@ private struct ModeKnob: View {
                 c.fill(Dial.circle(middle, 21.6), with: .radialGradient(Gradient(stops: [.init(color: .white.opacity(0.4), location: 0), .init(color: .white.opacity(0), location: 0.45)]), center: light, startRadius: 0, endRadius: 34.56))
                 c.fill(Dial.circle(middle, 21.6), with: .radialGradient(Gradient(stops: [.init(color: .black.opacity(0), location: 0.62), .init(color: .black.opacity(0.5), location: 1)]), center: light, startRadius: 0, endRadius: 34.56))
                 c.stroke(Dial.circle(middle, 17.6), with: .linearGradient(Gradient(colors: [Color(hex: 0xffb5a6), Color(hex: 0xb3463b, opacity: 0.3), Color(hex: 0x2a0c0b)]), startPoint: CGPoint(x: 19.4, y: 15.9), endPoint: CGPoint(x: 40.6, y: 44.1)), lineWidth: 0.7)
+            }
+        }
+    }
+
+    // Drawn once each; only turned after that.
+    private struct Disc: View {
+        var body: some View {
+            KnobCanvas { c in
+                let middle = CGPoint(x: 30, y: 30)
+                c.fill(Dial.circle(middle, 21.6), with: .color(Color(hex: 0x4a1614)))
+                c.stroke(Dial.circle(middle, 20.3), with: .color(Color(hex: 0x1d0807)), style: StrokeStyle(lineWidth: 2.6, dash: [1, 1.126]))
+                c.fill(Dial.circle(middle, 17.6), with: .color(Color(hex: 0xa9362e)))
+            }
+        }
+    }
+
+    private struct Pointer: View {
+        var body: some View {
+            KnobCanvas { c in
+                for (side, color) in [(-1.0, Color(hex: 0xd86a5c)), (1, Color(hex: 0x8c2a25))] {
+                    c.fill(Path { p in
+                        p.move(to: CGPoint(x: 30, y: 34.5))
+                        p.addLine(to: CGPoint(x: 30 + side * 5.8, y: 33.2))
+                        p.addLine(to: CGPoint(x: 30 + side * 2.6, y: 11.6))
+                        p.addQuadCurve(to: CGPoint(x: 30, y: 9), control: CGPoint(x: 30 + side * 1.8, y: 9))
+                        p.closeSubpath()
+                    }, with: .color(color))
+                }
+                c.stroke(Dial.line(30, 12.2, 30, 19), with: .color(Color(hex: 0xf6e9df)), style: StrokeStyle(lineWidth: 1.7, lineCap: .round))
             }
         }
     }

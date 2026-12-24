@@ -3,26 +3,26 @@ import SwiftUI
 /// The face of any dial. Small slots show one large figure where the full face would be too fine to read.
 struct GaugeFace: View {
     let kind: GaugeKind
-    let model: DashboardModel
+    let feed: DialFeed
     var small = false
 
     var body: some View {
-        let text = model.text, r = model.shown
+        let text = feed.text, r = feed.shown
         switch kind {
-        case .speed: SpeedDial(model: model)
-        case .rpm: TachDial(model: model)
-        case .gforce: GForceDial(model: model, small: small)
-        case .load: labelled("Engine load", "\(text.load) percent") { small ? AnyView(CompactFace(title: "LOAD", value: text.load, unit: "%")) : AnyView(LoadDial(model: model)) }
+        case .speed: SpeedDial(feed: feed)
+        case .rpm: TachDial(feed: feed)
+        case .gforce: GForceDial(feed: feed, small: small)
+        case .load: labelled("Engine load", "\(text.load) percent") { small ? AnyView(CompactFace(title: "LOAD", value: text.load, unit: "%")) : AnyView(LoadDial(feed: feed)) }
         case .coolant: labelled("Coolant temperature", "\(text.coolant) degrees Celsius") { small ? AnyView(CompactFace(title: "COOLANT", value: text.coolant, unit: "°C")) : AnyView(CoolantFace(text: text, celsius: r.coolant)) }
         case .intake: labelled("Intake air temperature", "\(text.intake) degrees Celsius") { small ? AnyView(CompactFace(title: "INTAKE", value: text.intake, unit: "°C", color: Luce.clutch)) : AnyView(IntakeFace(text: text, celsius: r.intake)) }
         case .fuel: labelled("Fuel reserve", "\(text.fuel) percent") { small ? AnyView(CompactFace(title: "FUEL", value: text.fuel, unit: "%", color: Luce.green)) : AnyView(FuelFace(text: text, percent: r.fuel)) }
         case .battery: labelled("Battery voltage", "\(text.volts) volts") { small ? AnyView(CompactFace(title: "BATTERY", value: text.volts, unit: "V")) : AnyView(BatteryFace(text: text, volts: r.volts)) }
         case .brake: labelled("Brake pressure", "\(text.brake) bar") { BrakeFace(text: text, bar: r.chassis.brakeBar) }
         case .steer: labelled("Steering and yaw", "\(text.steering) steering, \(text.yaw) yaw") { SteeringFace(text: text, steering: r.chassis.steering, yaw: r.chassis.yaw) }
-        case .wheels: labelled("Individual wheel speeds", text.wheels.joined(separator: ", ") + " " + model.unit.rawValue) { WheelsFace(text: text) }
+        case .wheels: labelled("Individual wheel speeds", text.wheels.joined(separator: ", ") + " " + feed.unit.rawValue) { WheelsFace(text: text) }
         case .trip:
-            labelled("Trip summary", "\(text.distance) \(model.unit.distance), max \(text.maxSpeed) \(model.unit.rawValue), average \(text.averageSpeed) \(model.unit.rawValue), \(text.mpg) US MPG") {
-                small ? AnyView(model.warning.map { CompactFace(title: $0.short, value: $0.value, unit: $0.unit, color: .white, isWarning: true) } ?? CompactFace(title: "TRIP", value: text.shortDistance, unit: model.unit.distance)) : AnyView(TripFace(text: text))
+            labelled("Trip summary", "\(text.distance) \(feed.unit.distance), max \(text.maxSpeed) \(feed.unit.rawValue), average \(text.averageSpeed) \(feed.unit.rawValue), \(text.mpg) US MPG") {
+                small ? AnyView(feed.warning.map { CompactFace(title: $0.short, value: $0.value, unit: $0.unit, color: .white, isWarning: true) } ?? CompactFace(title: "TRIP", value: text.shortDistance, unit: feed.unit.distance)) : AnyView(TripFace(text: text))
             }
         case .rev: labelled("Rev match score", "\(text.revMatch) out of 100") { RevMatchFace(text: text) }
         case .power: labelled("Simulated estimated power", "\(text.horsepower) horsepower, torque \(text.torque) pound-feet") { PowerFace(text: text, power: r.illustration?.power).environment(\.colorScheme, .dark) }
@@ -68,9 +68,9 @@ private struct CompactFace: View {
 // MARK: Engine
 
 private struct LoadDial: View {
-    let model: DashboardModel
+    let feed: DialFeed
     var body: some View {
-        let text = model.text, load = model.shown.load ?? 0
+        let text = feed.text, load = feed.shown.load ?? 0
         ZStack {
             DialCanvas { c in
                 c.scale(.init(max: 100, step: 2, major: 20, radius: 129, labelRadius: 109, font: 21, color: Luce.orange, line: Luce.Lamp.orange, lettering: { .condensed($0) }), red: false)
@@ -85,30 +85,30 @@ private struct LoadDial: View {
                 }
                 c.label(text.airflow, x: 150, y: 281, .plain(17), color: Luce.ink)
             }
-            LoadNeedle(model: model)
+            LoadNeedle(feed: feed)
+            LoadHub()
         }
     }
 }
 
 private struct LoadNeedle: View {
-    let model: DashboardModel
+    let feed: DialFeed
+    private static let blade = Path {
+        $0.move(to: CGPoint(x: 148.05, y: 165))
+        for (x, y) in [(147.0, 140.0), (149, 34)] { $0.addLine(to: CGPoint(x: x, y: y)) }
+        $0.addQuadCurve(to: CGPoint(x: 151, y: 34), control: CGPoint(x: 150, y: 32))
+        for (x, y) in [(153.0, 140.0), (151.95, 165)] { $0.addLine(to: CGPoint(x: x, y: y)) }
+        $0.closeSubpath()
+    }
+    var body: some View { NeedleView(angle: feed.loadAngle, color: Color(hex: 0xe55518), light: feed.light, blade: Self.blade) }
+}
+
+private struct LoadHub: View {
     var body: some View {
-        GeometryReader { g in
-            let k = g.size.width / 300
-            DialCanvas { c in
-                c.fill(Path {
-                    $0.move(to: CGPoint(x: 148.05, y: 165))
-                    for (x, y) in [(147.0, 140.0), (149, 34)] { $0.addLine(to: CGPoint(x: x, y: y)) }
-                    $0.addQuadCurve(to: CGPoint(x: 151, y: 34), control: CGPoint(x: 150, y: 32))
-                    for (x, y) in [(153.0, 140.0), (151.95, 165)] { $0.addLine(to: CGPoint(x: x, y: y)) }
-                    $0.closeSubpath()
-                }, with: .color(Color(hex: 0xe55518)))
-                c.fill(Dial.circle(Dial.centre, 9), with: .color(Color(hex: 0x191d1b)))
-                c.stroke(Dial.circle(Dial.centre, 9), with: .color(Color(hex: 0x4d554c)), lineWidth: 0.9)
-                c.fill(Dial.circle(Dial.centre, 3), with: .color(Color(hex: 0xe55518)))
-            }
-            .shadow(color: .black.opacity(0.733), radius: k, x: k, y: 3 * k)
-            .rotationEffect(.degrees(model.loadAngle))
+        DialCanvas { c in
+            c.fill(Dial.circle(Dial.centre, 9), with: .color(Color(hex: 0x191d1b)))
+            c.stroke(Dial.circle(Dial.centre, 9), with: .color(Color(hex: 0x4d554c)), lineWidth: 0.9)
+            c.fill(Dial.circle(Dial.centre, 3), with: .color(Color(hex: 0xe55518)))
         }
     }
 }

@@ -93,6 +93,7 @@ struct SunLight {
     struct Sky {
         var date: Date
         var latitude = 40.0, longitude = -95.0
+        var isPlaceKnown = false
         /// Nil without a compass, as in the simulator; the simulated drive then supplies a heading.
         var axes: ScreenAxes?
     }

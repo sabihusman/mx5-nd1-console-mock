@@ -104,7 +104,7 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - **The slide has weight:** it gathers speed, glides and settles over about 0.7 seconds without a bounce, and a swipe passes on its speed. `DialStage.slidePull` sets it; lower is slower and heavier. The first version, 0.4 seconds from a running start, felt too light.
 - Pressing again part way carries on from where the windows are. Dials cannot be touched while they slide.
 - With Reduce Motion on, windows still switch at once.
-- Judge the smoothness on a phone: an iPhone 17 Pro holds 60 frames a second, while the simulator drops most of them.
+- Judge the smoothness on a phone, not in the simulator, which drops most frames.
 
 ## 2026-12-24 · Listening to the car
 
@@ -133,3 +133,15 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - **With the car, the Drive School dial shows the rev-match average**, with the latest score beside it. The mode score needs smoothness and coasting, which are not measured yet.
 - **G-force comes from the phone**, corrected for how far it leans. It assumes the screen faces straight back; a phone turned towards the driver mixes cornering with braking. The dot moves the way the car speeds up.
 - The trip lasts until the app is closed or a new trip is started. Trips are not saved.
+
+## 2026-12-24 · Smoother and richer graphics
+
+- **The owner asked for more texture, smoother motion and all five upgrades of the audit.** The web design is still the reference for layout, colours and readings, but its flat brushing, rims, needles and lamps are no longer matched line for line.
+- **The app runs at 120 frames a second** where the screen can. It drops to 60 while iOS reports the phone as hot.
+- **All five windows are drawn once and kept.** Sliding moves the finished pictures; before, both windows were drawn again on every frame of a slide.
+- **Dials take turns showing new readings**, a few in each frame, because drawing them all at once made that frame late. Every dial still changes about 20 times a second, and the needles and shift lights are not held back. Windows out of view are not fed at all.
+- **Shadows, rims and reflections are drawn once and then only moved or turned** as the light changes. Keep it that way: a blur or gradient that depends on the light or on a reading is worked out again every time.
+- **The faceplate has real brushed grain**, made by the app when it opens (`BrushedMetal.swift`), so no picture file is needed.
+- **Rims are turned metal** with fine grooves and a polished inner lip. **Needles have a ridge:** the side facing the sun shines and the other is shaded, and the shadow always falls down the dial.
+- **The glass reflection is brightest along its curved edge** and thins out towards the rim.
+- **Lit shift lights glow**, come on at once and fade over 0.12 seconds. In daylight they shine about two and a half times as bright as the rest of the screen can. That needs iOS 26 and the phone's location; at dusk, at night, without a location or while the phone is hot they stay at normal brightness, so that they never dazzle.

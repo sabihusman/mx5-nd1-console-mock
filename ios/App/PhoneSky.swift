@@ -17,7 +17,7 @@ final class PhoneSky {
 
     var sky: SunLight.Sky {
         var sky = SunLight.Sky(date: fixedDate ?? Date(), axes: axes)
-        if let coordinate { (sky.latitude, sky.longitude) = (coordinate.latitude, coordinate.longitude) }
+        if let coordinate { (sky.latitude, sky.longitude, sky.isPlaceKnown) = (coordinate.latitude, coordinate.longitude, true) }
         return sky
     }
 

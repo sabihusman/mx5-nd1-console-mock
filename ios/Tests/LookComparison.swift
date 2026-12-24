@@ -184,7 +184,14 @@ class LookComparison: XCTestCase {
             case .drag(let slot, _, let hold): hold || Self.partNames[slot] == dial ? 7.0 : 2.5
             case nil: dial == "score" || dial == "footer" && warning != nil ? 3.5 : theme == .light ? 3 : 2.5
             }
-            XCTAssertLessThan(difference, limit, "\(name): the \(dial) part no longer looks like the web design")
+            // The app's brushed metal alone scores about 1.4, and its lamps are drawn as lit lenses that glow onto what is near.
+            // Both are on purpose (DECISIONS.md, "Smoother and richer graphics"). A dial that is missing scores far more.
+            let finish = switch dial {
+            case "shift lights": 12.0
+            case "title": 3.5
+            default: 1.5
+            }
+            XCTAssertLessThan(difference, limit + finish, "\(name): the \(dial) part no longer looks like the web design")
         }
     }
 

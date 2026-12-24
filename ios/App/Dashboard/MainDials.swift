@@ -1,10 +1,10 @@
 import SwiftUI
 
 struct TachDial: View {
-    let model: DashboardModel
+    let feed: DialFeed
 
     var body: some View {
-        let shown = model.shown, cue = shown.shiftCue == .shift, text = model.text
+        let shown = feed.shown, cue = shown.shiftCue == .shift, text = feed.text
         ZStack {
             TachFace()
             CueFade(cue: cue) { TachScale(color: $0 ? Luce.cue : Luce.yellow, line: $0 ? Luce.cue : Luce.Line.yellow) }
@@ -14,8 +14,9 @@ struct TachDial: View {
             Reading(text: shown.gear, size: 36, baseline: 229, color: shown.clutch == true ? Luce.clutch : Luce.yellow, isMain: false)
             Reading(text: shown.gearCaption, size: 11, baseline: 257, color: Luce.muted, tracking: 1.4, isMain: false)
             if let target = shown.blipTarget { TargetMark(angle: -136 + Double(target) / 8000 * 272) }
-            TachNeedle(model: model, color: cue || shown.clutch == true ? Luce.clutch : TachNeedle.resting)
-            NeedleHub(light: model.light)
+            HubShadow()
+            TachNeedle(feed: feed, color: cue || shown.clutch == true ? Luce.clutch : TachNeedle.resting)
+            NeedleHub(light: feed.light)
         }
         .accessibilityElement()
         .accessibilityLabel("Engine speed")
@@ -24,16 +25,18 @@ struct TachDial: View {
 }
 
 struct SpeedDial: View {
-    let model: DashboardModel
+    let feed: DialFeed
 
     var body: some View {
-        let text = model.text, unit = model.unit
+        let text = feed.text, unit = feed.unit
         ZStack {
             SpeedFace(unit: unit)
             Reading(text: text.speed, size: 83.2, baseline: 179.9, color: Luce.ink)
-            FuelArc(percent: model.shown.fuel, label: text.fuelLabel)
-            SpeedNeedle(model: model)
-            NeedleHub(light: model.light)
+            // Fuel burns by less than can be seen between two readings.
+            FuelArc(percent: feed.shown.fuel.map { ($0 * 5).rounded() / 5 }, label: text.fuelLabel).equatable()
+            HubShadow()
+            SpeedNeedle(feed: feed)
+            NeedleHub(light: feed.light)
         }
         .accessibilityElement()
         .accessibilityLabel("Road speed")
@@ -42,12 +45,12 @@ struct SpeedDial: View {
 }
 
 struct GForceDial: View {
-    let model: DashboardModel
+    let feed: DialFeed
     /// Small slots use larger lettering.
     var small = false
 
     var body: some View {
-        let shown = model.shown, trail = model.trail, text = model.text
+        let shown = feed.shown, trail = feed.trail, text = feed.text
         ZStack {
             GForceFace(small: small)
             DialCanvas { c in
@@ -75,33 +78,84 @@ struct GForceDial: View {
 /// Nine lamps cut into the faceplate above the RPM dial.
 struct ShiftLights: View, Equatable {
     let lamps: [ShiftCue.Lamp]
+    /// Brighter than anything else on the screen, on phones that can do it, so they show in sunlight.
+    var isBoosted = false
     /// How far the row's top is above the dial's, in the dial's 300-space.
     static let rise = 26.0
+    private static let k = 1.25, middle = rise - 5.4 - 7.1 * k
 
     var body: some View {
-        // The row sits above the dial's 300-space, so the drawing starts higher.
-        Canvas { c, size in
-            let k = 1.25, pitch = 14.2 * k + 12, y = -5.4 - 7.1 * k
-            c.scaleBy(x: size.width / 300, y: size.width / 300)
-            c.translateBy(x: 0, y: Self.rise)
-            for (i, lamp) in lamps.enumerated() {
-                let x = 150 + (Double(i) - Double(lamps.count - 1) / 2) * pitch
-                func circle(_ r: Double, dy: Double = 0) -> Path { Path(ellipseIn: CGRect(x: x - r * k, y: y + dy * k - r * k, width: 2 * r * k, height: 2 * r * k)) }
-                func vertical(_ colors: [Color], _ r: Double) -> GraphicsContext.Shading {
-                    .linearGradient(Gradient(colors: colors), startPoint: CGPoint(x: x, y: y - r * k), endPoint: CGPoint(x: x, y: y + r * k))
+        GeometryReader { g in
+            let unit = g.size.width / 300
+            ZStack {
+                Holes(count: lamps.count).equatable()
+                ForEach(lamps.indices, id: \.self) { i in
+                    if let color = lamps[i].color {
+                        Lit(color: color, isBoosted: isBoosted).equatable()
+                            .frame(width: 2 * Lit.reach * unit, height: 2 * Lit.reach * unit)
+                            .position(x: Self.x(i, of: lamps.count) * unit, y: Self.middle * unit)
+                            // On at once, because it is a signal; off as quickly as a small lamp cools.
+                            .transition(.asymmetric(insertion: .identity, removal: .opacity))
+                    }
                 }
-                c.fill(circle(6.6), with: .color(Color(hex: 0x020405)))
-                if let color = lamp.color {
-                    c.fill(circle(6.6), with: .color(color))
-                } else {
-                    c.fill(circle(5.5, dy: 0.8), with: .radialGradient(Gradient(colors: [Color(hex: 0x1c2626), Color(hex: 0x090d0e)]), center: CGPoint(x: x, y: y + 0.8 * k + 1.1 * k), startRadius: 0, endRadius: 6.6 * k))
-                    c.fill(circle(6.6), with: vertical([.black.opacity(0.85), .black.opacity(0), .black.opacity(0)], 6.6))
-                }
-                c.stroke(circle(7.1), with: vertical([.black, Color(hex: 0x141a1a), Color(hex: 0x8a9591)], 7.1), lineWidth: 1.1 * k)
             }
+            .animation(.easeOut(duration: 0.12), value: lamps)
         }
         .aspectRatio(300 / 30, contentMode: .fit)
         .accessibilityHidden(true)
+    }
+
+    private static func x(_ i: Int, of count: Int) -> Double { 150 + (Double(i) - Double(count - 1) / 2) * (14.2 * k + 12) }
+
+    /// Unlit, and drawn only once.
+    private struct Holes: View, Equatable {
+        let count: Int
+        var body: some View {
+            Canvas { c, size in
+                let k = ShiftLights.k, y = ShiftLights.middle
+                c.scaleBy(x: size.width / 300, y: size.width / 300)
+                for i in 0..<count {
+                    let x = ShiftLights.x(i, of: count)
+                    func circle(_ r: Double, dy: Double = 0) -> Path { Dial.circle(CGPoint(x: x, y: y + dy * k), r * k) }
+                    func vertical(_ colors: [Color], _ r: Double) -> GraphicsContext.Shading {
+                        .linearGradient(Gradient(colors: colors), startPoint: CGPoint(x: x, y: y - r * k), endPoint: CGPoint(x: x, y: y + r * k))
+                    }
+                    c.fill(circle(6.6), with: .color(Color(hex: 0x020405)))
+                    c.fill(circle(5.5, dy: 0.8), with: .radialGradient(Gradient(colors: [Color(hex: 0x1c2626), Color(hex: 0x090d0e)]), center: CGPoint(x: x, y: y + 0.8 * k + 1.1 * k), startRadius: 0, endRadius: 6.6 * k))
+                    c.fill(circle(6.6), with: vertical([.black.opacity(0.85), .black.opacity(0), .black.opacity(0)], 6.6))
+                    c.stroke(circle(7.1), with: vertical([.black, Color(hex: 0x141a1a), Color(hex: 0x8a9591)], 7.1), lineWidth: 1.1 * k)
+                }
+            }
+        }
+    }
+
+    /// A lamp behind a small lens: hottest in the middle, with light spilling onto the metal round it.
+    private struct Lit: View, Equatable {
+        let color: Color
+        let isBoosted: Bool
+        static let reach = 21.0
+
+        var body: some View {
+            GeometryReader { g in
+                let unit = g.size.width / (2 * Self.reach), lamp = 6.6 * ShiftLights.k * unit
+                ZStack {
+                    RadialGradient(stops: [.init(color: color.opacity(0.42), location: 0.36), .init(color: color.opacity(0.13), location: 0.6), .init(color: color.opacity(0), location: 1)],
+                                   center: .center, startRadius: 0, endRadius: Self.reach * unit)
+                        .mask { Rectangle().overlay { Circle().frame(width: 2 * lamp, height: 2 * lamp).blendMode(.destinationOut) }.compositingGroup() }
+                    Circle().fill(color.boosted(isBoosted)).frame(width: 2 * lamp, height: 2 * lamp)
+                    Circle().fill(RadialGradient(stops: [.init(color: .white.opacity(0.62), location: 0), .init(color: .white.opacity(0.2), location: 0.5), .init(color: .white.opacity(0), location: 1)], center: UnitPoint(x: 0.5, y: 0.44), startRadius: 0, endRadius: lamp))
+                        .frame(width: 2 * lamp, height: 2 * lamp)
+                }
+                .allowedDynamicRange(isBoosted ? .high : .standard)
+            }
+        }
+    }
+}
+
+private extension Color {
+    /// Two and a half times as bright as white on the rest of the screen, where the phone allows it.
+    func boosted(_ isOn: Bool) -> Color {
+        if #available(iOS 26, *), isOn { exposureAdjust(1.3) } else { self }
     }
 }
 
@@ -122,8 +176,7 @@ private struct CueFade<Content: View>: View {
     @ViewBuilder let content: (Bool) -> Content
     var body: some View {
         ZStack {
-            content(false).opacity(cue ? 0 : 1)
-            content(true).opacity(cue ? 1 : 0)
+            if cue { content(true).transition(.opacity) } else { content(false).transition(.opacity) }
         }
         .animation(.linear(duration: 0.15), value: cue)
     }
@@ -182,15 +235,17 @@ private struct TargetMark: View {
 
 // The needles read their own angle, so only they redraw every frame.
 private struct TachNeedle: View {
-    let model: DashboardModel
+    let feed: DialFeed
     let color: Color
     static let resting = Color(dark: 0xfee678, light: 0x91062a)
-    var body: some View { NeedleView(angle: model.tachAngle, color: color, length: 116, width: 2.4, tail: 1) }
+    private static let blade = NeedleView.blade(length: 116, width: 2.4, tail: 1)
+    var body: some View { NeedleView(angle: feed.tachAngle, color: color, light: feed.light, blade: Self.blade) }
 }
 
 private struct SpeedNeedle: View {
-    let model: DashboardModel
-    var body: some View { NeedleView(angle: model.speedAngle, color: Luce.Lamp.orange, length: 124, width: 3.3, tail: 12) }
+    let feed: DialFeed
+    private static let blade = NeedleView.blade(length: 124, width: 3.3, tail: 12)
+    var body: some View { NeedleView(angle: feed.speedAngle, color: Luce.Lamp.orange, light: feed.light, blade: Self.blade) }
 }
 
 private struct SpeedFace: View, Equatable {
@@ -207,7 +262,7 @@ private struct SpeedFace: View, Equatable {
     }
 }
 
-private struct FuelArc: View {
+private struct FuelArc: View, Equatable {
     let percent: Double?
     let label: String
     var body: some View {

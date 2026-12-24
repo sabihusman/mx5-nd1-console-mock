@@ -1,31 +1,95 @@
 import SwiftUI
 
-/// A needle turning under a glossy black hub. Only the blade and its shadow turn.
+/// A needle with a ridge along its length: the side turned to the light shines and the other falls into shade.
+/// Its parts are drawn once; only turning, and the balance between the two sides, changes after that.
 struct NeedleView: View {
     let angle: Double
     let color: Color
-    let length, width, tail: Double
+    let light: GlassLight
+    /// Pointing straight up, in the dial's 300 × 300 space.
+    let blade: Path
+
+    /// Wide enough for the blade and its shadow; the rest of the dial is left out.
+    private static let strip = 40.0
 
     var body: some View {
         GeometryReader { g in
-            let k = g.size.width / 300
+            let k = g.size.width / 300, turned = Angle.degrees(angle)
+            // 1 when the light falls squarely on the right side, -1 on the left.
+            let side = sin((light.glossTurn - angle) * .pi / 180), shine = 0.5 + light.opacity * 0.7
             ZStack {
-                HubShadow()
-                Blade(length: length, width: width, tail: tail)
-                    .fill(color)
-                    .animation(.linear(duration: 0.15), value: color)
-                    .shadow(color: .black.opacity(0.733), radius: k, x: k, y: 3 * k)
-                    .rotationEffect(.degrees(angle))
+                // Falls down the dial whichever way the needle points.
+                part(k) { Shadow(blade: blade).equatable() }.rotationEffect(turned).offset(x: k, y: 3.2 * k)
+                ZStack {
+                    part(k) { Outline(blade: blade).fill(color).animation(.linear(duration: 0.15), value: color) }
+                    part(k) { Side(blade: blade, isRight: true, color: .white).equatable() }.opacity(max(0, side) * 0.42 * shine)
+                    part(k) { Side(blade: blade, isRight: false, color: .black).equatable() }.opacity(max(0, side) * 0.34)
+                    part(k) { Side(blade: blade, isRight: false, color: .white).equatable() }.opacity(max(0, -side) * 0.42 * shine)
+                    part(k) { Side(blade: blade, isRight: true, color: .black).equatable() }.opacity(max(0, -side) * 0.34)
+                }
+                .rotationEffect(turned)
+            }
+            .frame(width: g.size.width, height: g.size.width)
+        }
+    }
+
+    private func part(_ k: Double, @ViewBuilder _ content: () -> some View) -> some View { content().frame(width: Self.strip * k, height: 300 * k) }
+
+    /// Moves the drawing into the narrow strip.
+    private static func fit(_ blade: Path, _ size: CGSize) -> Path {
+        let k = size.height / 300
+        return blade.applying(CGAffineTransform(translationX: strip / 2 - 150, y: 0).concatenating(CGAffineTransform(scaleX: k, y: k)))
+    }
+
+    private struct Outline: Shape {
+        let blade: Path
+        func path(in rect: CGRect) -> Path { NeedleView.fit(blade, rect.size) }
+    }
+
+    private struct Shadow: View, Equatable {
+        let blade: Path
+        var body: some View {
+            Canvas { c, size in
+                c.addFilter(.blur(radius: 1.3 * size.height / 300))
+                c.fill(NeedleView.fit(blade, size), with: .color(.black.opacity(0.7)))
             }
         }
     }
 
-    private struct HubShadow: View {
+    private struct Side: View, Equatable {
+        let blade: Path
+        let isRight: Bool
+        let color: Color
         var body: some View {
-            DialCanvas { c in
-                let p = CGPoint(x: 151, y: 152.2)
-                c.fill(circle(p, 14.5), with: .radialGradient(Gradient(stops: [.init(color: .black.opacity(0.65), location: 0.5), .init(color: .black.opacity(0), location: 1)]), center: p, startRadius: 0, endRadius: 14.5))
+            Canvas { c, size in
+                c.clip(to: Path(CGRect(x: isRight ? size.width / 2 : 0, y: 0, width: size.width / 2, height: size.height)))
+                c.fill(NeedleView.fit(blade, size), with: .color(color))
             }
+        }
+    }
+
+    static func blade(length: Double, width: Double, tail: Double) -> Path {
+        let end = 150 + max(tail, 15), tip = 150 - length
+        return Path { p in
+            p.move(to: CGPoint(x: 150 - width * 0.65, y: end))
+            p.addLine(to: CGPoint(x: 144.6, y: 150))
+            p.addLine(to: CGPoint(x: 150 - width, y: 127))
+            p.addLine(to: CGPoint(x: 149, y: tip))
+            p.addQuadCurve(to: CGPoint(x: 151, y: tip), control: CGPoint(x: 150, y: tip - 2))
+            p.addLine(to: CGPoint(x: 150 + width, y: 127))
+            p.addLine(to: CGPoint(x: 155.4, y: 150))
+            p.addLine(to: CGPoint(x: 150 + width * 0.65, y: end))
+            p.closeSubpath()
+        }
+    }
+}
+
+/// The soft shadow round the hub of the speed and RPM needles.
+struct HubShadow: View {
+    var body: some View {
+        DialCanvas { c in
+            let p = CGPoint(x: 151, y: 152.2)
+            c.fill(circle(p, 14.5), with: .radialGradient(Gradient(stops: [.init(color: .black.opacity(0.65), location: 0.5), .init(color: .black.opacity(0), location: 1)]), center: p, startRadius: 0, endRadius: 14.5))
         }
     }
 }
@@ -57,22 +121,3 @@ struct NeedleHub: View {
 }
 
 private func circle(_ p: CGPoint, _ r: Double) -> Path { Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)) }
-
-private struct Blade: Shape {
-    let length, width, tail: Double
-
-    func path(in rect: CGRect) -> Path {
-        let end = 150 + max(tail, 15), tip = 150 - length
-        var p = Path()
-        p.move(to: CGPoint(x: 150 - width * 0.65, y: end))
-        p.addLine(to: CGPoint(x: 144.6, y: 150))
-        p.addLine(to: CGPoint(x: 150 - width, y: 127))
-        p.addLine(to: CGPoint(x: 149, y: tip))
-        p.addQuadCurve(to: CGPoint(x: 151, y: tip), control: CGPoint(x: 150, y: tip - 2))
-        p.addLine(to: CGPoint(x: 150 + width, y: 127))
-        p.addLine(to: CGPoint(x: 155.4, y: 150))
-        p.addLine(to: CGPoint(x: 150 + width * 0.65, y: end))
-        p.closeSubpath()
-        return p.applying(CGAffineTransform(scaleX: rect.width / 300, y: rect.width / 300))
-    }
-}

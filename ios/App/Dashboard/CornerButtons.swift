@@ -1,13 +1,17 @@
 import SwiftUI
 
 /// The round buttons in the corners: a metal rim, a dark recess, and an accent along the lower edge.
-struct CornerFace: View {
+struct CornerFace: View, Equatable {
     static let size = 51.52
+    /// Tells one picture from another: a face is drawn again only when this changes.
+    let name: String
     let accent: Color
     /// Draws the picture in a 168 × 168 space.
     let picture: (inout GraphicsContext) -> Void
     @Environment(\.designPixel) private var px
     @Environment(\.colorScheme) private var scheme
+
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.name == b.name }
 
     var body: some View {
         ZStack {
@@ -65,17 +69,25 @@ struct WindowButton: View {
     var body: some View {
         Button(action: action) {
             ZStack(alignment: isNext ? .trailing : .leading) {
-                CornerFace(accent: destination.accent, picture: destination.picture)
-                Canvas { c, size in
-                    c.scaleBy(x: px, y: px)
-                    c.label(isNext ? "›" : "‹", x: isNext ? 10.6 : 63, y: 43.6, Lettering(font: .custom("Arial", fixedSize: 13.8)), color: Color(dark: 0xd6d6d6, light: 0x242b26))
-                }
+                CornerFace(name: destination.name, accent: destination.accent, picture: destination.picture).equatable()
+                Arrow(isNext: isNext, px: px).equatable()
             }
             .frame(width: 73.6 * px, height: CornerFace.size * px)
         }
         .buttonStyle(CornerButtonStyle())
         .accessibilityLabel("\(isNext ? "Next" : "Previous") window: \(destination.name)")
         .accessibilityShowsLargeContentViewer { Label(destination.name, systemImage: isNext ? "chevron.right" : "chevron.left") }
+    }
+
+    private struct Arrow: View, Equatable {
+        let isNext: Bool
+        let px: CGFloat
+        var body: some View {
+            Canvas { c, size in
+                c.scaleBy(x: px, y: px)
+                c.label(isNext ? "›" : "‹", x: isNext ? 10.6 : 63, y: 43.6, Lettering(font: .custom("Arial", fixedSize: 13.8)), color: Color(dark: 0xd6d6d6, light: 0x242b26))
+            }
+        }
     }
 }
 
@@ -105,7 +117,7 @@ struct SunCompass: View, Equatable {
 
     var body: some View {
         let reading = reading
-        CornerFace(accent: Luce.Lamp.orange) { c in
+        CornerFace(name: "\(reading)", accent: Luce.Lamp.orange) { c in
             // Drawn in a 50 × 50 space centred on zero.
             c.translateBy(x: 84, y: 84)
             c.scaleBy(x: 168 / 50, y: 168 / 50)
@@ -136,7 +148,7 @@ struct SettingsButton: View {
             .accessibilityShowsLargeContentViewer { Label("Settings", systemImage: "slider.horizontal.3") }
     }
     private var face: some View {
-        CornerFace(accent: Luce.Lamp.ice) { c in
+        CornerFace(name: "settings", accent: Luce.Lamp.ice) { c in
             for y in [60.0, 84, 108] { c.stroke(Dial.line(46, y, 122, y), with: .color(.pale), style: StrokeStyle(lineWidth: 3, lineCap: .round)) }
             for p in [CGPoint(x: 68, y: 60), CGPoint(x: 76, y: 108)] {
                 c.fill(Dial.circle(p, 9), with: .color(Color(dark: 0x0b1213, light: 0xeef0e8)))
