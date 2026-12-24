@@ -5,6 +5,7 @@ struct ConsoleScreen: View {
     @State var model: DashboardModel
     /// Off when a test steps the drive itself.
     var runs = true
+    @State private var phone = PhoneSky()
     @State private var cameraIsRight = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
@@ -46,8 +47,26 @@ struct ConsoleScreen: View {
         .environment(\.colorScheme, .dark)
         .background { if runs { CameraSide(isRight: $cameraIsRight) } }
         .onChange(of: reducesMotion, initial: true) { model.reducesMotion = reducesMotion }
-        .onChange(of: scenePhase, initial: true) { runs && scenePhase == .active ? model.start() : model.stop() }
-        .onDisappear { model.stop() }
+        .onChange(of: scenePhase, initial: true) { runs && scenePhase == .active ? start() : stop() }
+        .onDisappear { stop() }
+    }
+
+    private func start() {
+        #if DEBUG
+        // `-MX5Date 2026-06-21T20:20:00Z` shows the light at another moment.
+        phone.fixedDate = UserDefaults.standard.string(forKey: "MX5Date").flatMap { try? Date($0, strategy: .iso8601) }
+        #endif
+        model.sky = { [phone] in phone.sky }
+        phone.start()
+        model.start()
+        UIApplication.shared.isIdleTimerDisabled = true
+    }
+
+    private func stop() {
+        guard runs else { return }
+        model.stop()
+        phone.stop()
+        UIApplication.shared.isIdleTimerDisabled = false
     }
 
     @ViewBuilder private func dials(_ px: CGFloat) -> some View {

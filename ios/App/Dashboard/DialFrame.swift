@@ -1,12 +1,36 @@
 import SwiftUI
 
-/// Where the light on the glass comes from. Fixed for now; the sun drives it in a later step.
+/// Where the light on the glass comes from. Starts at early afternoon until the sun takes over.
 struct GlassLight: Equatable {
+    static let day = Color(hex: 0xfff5e0), low = Color(hex: 0xffbd71), night = Color(hex: 0xbed4ff)
+
     var angle = -7.4          // degrees
     var x = 0.648, y = 0.27   // the glow's centre, as a share of the glass
     var opacity = 0.281
-    var color = Color(hex: 0xfff5e0)
+    var color = GlassLight.day
     var glossTurn = 34.0      // degrees round the needle's hub
+}
+
+extension GlassLight {
+    init(_ sun: SunLight) {
+        let s = sun.motion.state
+        angle = s.angle
+        x = (53 + s.x * 23) / 100
+        y = (26 + s.y * 21) / 100
+        opacity = s.power * s.fade
+        glossTurn = atan2(s.x, 0.55 - s.y) * 51.6
+        color = switch sun.tone {
+        case .day: Self.day
+        case .low: Self.low
+        case .night: Self.night
+        }
+    }
+
+    /// Too close to tell apart, so not worth redrawing every dial for.
+    func looksLike(_ other: GlassLight) -> Bool {
+        color == other.color && abs(angle - other.angle) < 0.1 && abs(x - other.x) < 0.0005 && abs(y - other.y) < 0.0005
+            && abs(opacity - other.opacity) < 0.001 && abs(glossTurn - other.glossTurn) < 0.2
+    }
 }
 
 /// How a dial's glass looks. Yellow dials reflect less.

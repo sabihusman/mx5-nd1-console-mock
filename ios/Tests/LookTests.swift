@@ -163,11 +163,18 @@ final class LookTests: XCTestCase {
         model.window = page
         model.show(warning)
         model.select(mode)
-        model.compass = SunCompass.Reading(north: sun[2], sun: CGPoint(x: sun[0], y: sun[1]))
-        model.light = GlassLight(angle: light[0], x: light[1] / 100, y: light[2] / 100, opacity: light[3], color: Color(.sRGB, red: color[0] / 255, green: color[1] / 255, blue: color[2] / 255), glossTurn: light[4])
+        // The page's review clock: 14:00 by the sun at its default place, on the fixed day.
+        model.sky = { SunLight.Sky(date: Date(timeIntervalSince1970: 1_782_073_200)) }
         model.tick(0)
         for _ in 0..<frames { model.tick(0.016) }
         touch?.apply(to: model)
+        // The app works out the light for itself; it must land where the page's did.
+        let mine = GlassLight(model.sun)
+        for (a, b) in zip([mine.angle, mine.x * 100, mine.y * 100, mine.opacity, mine.glossTurn], light) { XCTAssertEqual(a, b, accuracy: 0.02, "\(name): light") }
+        XCTAssertEqual(-model.sun.heading, sun[2], accuracy: 0.06)
+        XCTAssertEqual(model.compass.sun.x, sun[0], accuracy: 0.04)
+        XCTAssertEqual(model.compass.sun.y, sun[1], accuracy: 0.04)
+        XCTAssertEqual(color, [255, 245, 224])
         if mustCue { XCTAssertEqual(model.shown.shiftCue, .shift) }
         if page == .drive, slots == nil {
             let webTexts = try await web.evaluateJavaScript("['speed-number','tach-number','tach-gear','g-number'].map(id => document.querySelector(`[id$=\"--${id}\"]`).textContent)") as? [String]

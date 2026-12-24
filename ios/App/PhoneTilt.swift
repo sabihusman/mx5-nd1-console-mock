@@ -59,6 +59,8 @@ final class PhoneTilt {
 struct ScreenAxes: Equatable {
     let right, up, out: [Double]
 
+    init(right: [Double], up: [Double], out: [Double]) { (self.right, self.up, self.out) = (right, up, out) }
+
     /// Core Motion's matrix takes world vectors (x north, y west, z up) to device vectors,
     /// so its rows are the device's own axes expressed in the world.
     init(_ m: CMRotationMatrix, side: UIInterfaceOrientation) {

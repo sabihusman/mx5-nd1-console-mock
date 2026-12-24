@@ -20,8 +20,12 @@ final class DashboardModel {
     }
     private(set) var trail: [CGPoint] = []
     var unit = SpeedUnit.mph
-    var light = GlassLight()
-    var compass = SunCompass.Reading()
+    private(set) var light = GlassLight()
+    private(set) var compass = SunCompass.Reading()
+    /// Supplies the time, place and the way the phone is held. Without it the light stays at early afternoon.
+    @ObservationIgnored var sky: (() -> SunLight.Sky)?
+    @ObservationIgnored private(set) var sun = SunLight()
+    @ObservationIgnored private var clock = 0.0
 
     @ObservationIgnored var reducesMotion = false { didSet { stage.reducesMotion = reducesMotion } }
     @ObservationIgnored private var drive: DriveSimulation
@@ -73,6 +77,14 @@ final class DashboardModel {
         announce(mode.changeNotice)
     }
 
+    private func stepSun(_ dt: Double) {
+        guard let sky else { return }
+        sun.step(dt, now: clock, sky: sky(), routeHeading: RouteHeading.route(for: drive.mode).heading(at: drive.time))
+        let light = GlassLight(sun), compass = SunCompass.Reading(sun)
+        if !light.looksLike(self.light) { self.light = light }
+        if compass != self.compass { self.compass = compass }
+    }
+
     private func stepKnob(_ seconds: Double) {
         guard let now = turn else { return }
         let before = now.elapsed, after = before + seconds * 1000
@@ -103,6 +115,8 @@ final class DashboardModel {
         tach.step(to: tachTarget, dt: dt, feel: Needle.tach)
         speed.step(to: speedTarget, dt: dt, feel: Needle.speed)
         load.step(to: loadTarget, dt: dt, feel: Needle.load)
+        clock += max(0, seconds)
+        stepSun(dt)
         stepKnob(dt)
         stage.tick(max(0, seconds))
         if notice != nil {

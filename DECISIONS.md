@@ -56,3 +56,13 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - **Lifting and dropping a dial gives a light tap** on phones, which the web page cannot do.
 - **With VoiceOver on, an enlarged dial stays open** until closed. Reduce Motion skips the animations.
 - Choosing dials from lists and restoring the standard layout come with the settings step.
+
+## 2026-12-24 · Real sun reflections drawn natively
+
+- The clock, the phone's place, its compass and its tilt decide where the light sits on the glass and what the sun compass shows. The sums live in `ios/App/Core/SunLight.swift` and are tested against the web app's own functions, including a phone being turned and tipped.
+- **Location stays on the phone.** `PhoneSky` asks for one approximate position each time the app opens and never sends or saves it. If permission is refused, the web design's default place (40°N 95°W) is used, so the sun may be in the wrong part of the sky.
+- **Reflections switch off at night**, as in the web design.
+- **Without a compass, as in the simulator,** the simulated drive supplies a heading.
+- **The screen stays on while the native console is open**, as the web wrapper already did.
+- **Not yet checked on a real phone:** that the compass, tilt and highlight move the right way.
+- For checking looks, debug builds accept `-MX5Date 2026-06-21T20:20:00Z`.

@@ -162,6 +162,40 @@ final class WebParityTests: XCTestCase {
         }
     }
 
+    func testSunMatches() {
+        let web = fixture["sun"] as! Object
+        for (a, result) in rows(web["positions"]) {
+            let sun = SunPosition(date: Date(timeIntervalSince1970: number(a[0]) / 1000), latitude: number(a[1]), longitude: number(a[2])), expected = result as! [Any]
+            XCTAssertEqual(sun.azimuth, number(expected[0]), accuracy: 1e-6)
+            XCTAssertEqual(sun.elevation, number(expected[1]), accuracy: 1e-6)
+        }
+        for (mode, headings) in web["routes"] as! [String: [Any]] {
+            for (i, heading) in headings.enumerated() { XCTAssertEqual(RouteHeading.route(for: DriveMode(rawValue: mode)!).heading(at: Double(i) * 2), number(heading), accuracy: 1e-6) }
+        }
+    }
+
+    /// The same phone, turned and tipped the same way at the same moment, lights the glass the same.
+    func testLightOnTheGlassMatches() {
+        for run in (fixture["sun"] as! Object)["runs"] as! [Object] {
+            let name = run["name"] as! String, path = run["path"] as! [[Any]]
+            var light = SunLight(), time = 12.0, now = 1.0, row = 0
+            for hold in run["holds"] as! [[Any]] {
+                let axes = (hold[0] as? [String: [NSNumber]]).map { a in ScreenAxes(right: a["right"]!.map(\.doubleValue), up: a["up"]!.map(\.doubleValue), out: a["out"]!.map(\.doubleValue)) }
+                let sky = SunLight.Sky(date: Date(timeIntervalSince1970: number(run["ms"]) / 1000), latitude: number(run["lat"]), longitude: number(run["lon"]), axes: axes)
+                for i in 0..<Int(number(hold[1])) {
+                    now += 0.016
+                    time += 0.016
+                    light.step(0.016, now: now, sky: sky, routeHeading: RouteHeading.city.heading(at: time))
+                    guard i % 8 == 7 else { continue }
+                    let s = light.motion.state, mine = [time, light.heading, light.bearing, light.elevation, s.angle, s.x, s.y, s.fade, s.power]
+                    for (a, b) in zip(mine, path[row]) { XCTAssertEqual(a, number(b), accuracy: 1e-5, "\(name) \(row)") }
+                    row += 1
+                }
+            }
+            XCTAssertEqual(row, path.count)
+        }
+    }
+
     func testEnlargingMatches() {
         let web = fixture["detail"] as! Object
         for (a, result) in rows(web["place"]) {

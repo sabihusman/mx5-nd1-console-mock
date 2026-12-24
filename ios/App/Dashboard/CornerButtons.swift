@@ -77,6 +77,16 @@ struct SunCompass: View, Equatable {
     struct Reading: Equatable {
         var north = -70.0                       // degrees
         var sun = CGPoint(x: 6.6, y: -5)       // from the centre, in the drawing's units
+        var hasSet = false
+
+        init() {}
+        init(_ light: SunLight) {
+            // The dot sits at the sun's bearing, nearer the centre when the sun is higher.
+            let r = 16.5 * (1 - max(light.elevation, 0) / 90), bearing = light.bearing * .pi / 180
+            sun = CGPoint(x: WebMath.round(r * sin(bearing) * 20) / 20, y: WebMath.round(-r * cos(bearing) * 20) / 20)
+            north = WebMath.round(-light.heading * 5) / 5
+            hasSet = light.elevation < -5
+        }
     }
     let reading: Reading
 
@@ -93,6 +103,7 @@ struct SunCompass: View, Equatable {
             ring.stroke(Dial.line(0, -21.5, 0, -16.5), with: .color(Luce.alarm), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
             ring.label("N", x: 0, y: -9.6, Lettering(font: .system(size: 7.6, weight: .bold)), color: Luce.alarm)
             c.fill(Path { $0.addLines([CGPoint(x: 0, y: -7), CGPoint(x: 4.6, y: 6.5), CGPoint(x: 0, y: 3.8), CGPoint(x: -4.6, y: 6.5)]); $0.closeSubpath() }, with: .color(Luce.ink))
+            if reading.hasSet { c.opacity = 0.15 }
             c.fill(Dial.circle(reading.sun, 3.4), with: .color(Luce.yellow))
             c.stroke(Dial.circle(reading.sun, 3.4), with: .color(Luce.orange), lineWidth: 1.1)
         }
