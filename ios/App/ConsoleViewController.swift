@@ -3,7 +3,7 @@ import UIKit
 import WebKit
 
 /// The design places its corner controls itself, so the page must not also apply the phone's safe area.
-private final class CanvasWebView: WKWebView {
+final class CanvasWebView: WKWebView {
     override var safeAreaInsets: UIEdgeInsets { .zero }
 }
 

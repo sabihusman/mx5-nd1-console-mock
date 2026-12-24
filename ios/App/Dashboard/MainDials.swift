@@ -43,11 +43,13 @@ struct SpeedDial: View {
 
 struct GForceDial: View {
     let model: DashboardModel
+    /// Small slots use larger lettering.
+    var small = false
 
     var body: some View {
         let r = model.shown.readings, peak = model.shown.peakAt, trail = model.trail, text = model.text
         ZStack {
-            GForceFace()
+            GForceFace(small: small)
             DialCanvas { c in
                 func point(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: 150 + x * 91, y: 150 - y * 91) }
                 func circle(_ p: CGPoint, _ r: Double) -> Path { Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)) }
@@ -58,8 +60,8 @@ struct GForceDial: View {
                 c.fill(circle(now, 11), with: .color(Luce.orange.opacity(0.1)))
                 c.fill(circle(now, 4.5), with: .color(Luce.orange))
                 c.stroke(circle(now, 4.5), with: .color(Color(hex: 0xf9dfbb)), lineWidth: 1)
-                c.label(text.peakG, x: 208, y: 97, font: Luce.plain(15), color: Luce.muted)
-                c.label(text.g, x: 150, y: 272, font: Luce.plain(31), color: Luce.ink)
+                c.label(text.peakG, x: 208, y: 97, .plain(small ? 24 : 15), color: Luce.muted)
+                c.label(text.g, x: 150, y: 272, .plain(small ? 48 : 31), color: Luce.ink)
             }
         }
         .accessibilityElement()
@@ -134,7 +136,7 @@ private struct Reading: View, Equatable {
 
     var body: some View {
         DialCanvas { c in
-            c.label(text, x: 150, y: baseline, font: isMain ? Luce.rounded(size, .light).monospacedDigit() : Luce.rounded(size), color: color, tracking: isMain ? tracking : max(0, tracking))
+            c.label(text, x: 150, y: baseline, isMain ? .reading(size) : .rounded(size), color: color, tracking: isMain ? tracking : max(0, tracking))
         }
     }
 }
@@ -144,7 +146,7 @@ private struct TachScale: View, Equatable {
     var body: some View {
         DialCanvas { c in
             c.scale(TachFace.scale(color), red: false)
-            c.label("RPM", x: 150, y: 82, font: Luce.rounded(13), color: color, tracking: 2.4)
+            c.label("RPM", x: 150, y: 82, .rounded(13), color: color, tracking: 2.4)
         }
     }
 }
@@ -156,7 +158,7 @@ private struct TachFace: View {
             c.stroke(Dial.arc(137, -136, 136), with: .color(Color(hex: 0x202723)), lineWidth: 1)
             c.stroke(Dial.arc(134, 98, 136), with: .color(Luce.red), lineWidth: 4)
             c.scale(Self.scale(Luce.yellow), red: true)
-            c.label("× 1000", x: 150, y: 97, font: Luce.rounded(10), color: Luce.muted, tracking: 1.5)
+            c.label("× 1000", x: 150, y: 97, .rounded(10), color: Luce.muted, tracking: 1.5)
             c.window(y: 118, width: ReadingWindow.tachWidth, height: 64, corner: 12)
             let gear = Path(roundedRect: CGRect(x: 127, y: 195, width: 46, height: 42), cornerRadius: 3, style: .circular)
             c.fill(gear, with: .color(Color(hex: 0x121711)))
@@ -195,9 +197,9 @@ private struct SpeedFace: View, Equatable {
             let mph = unit == .mph
             c.scale(.init(max: mph ? 160 : 260, step: mph ? 2 : 5, major: mph ? 20 : 40, start: -132, end: 132, radius: 132, labelRadius: 111, font: 19, color: Luce.ink), red: false)
             c.window(y: 110, width: ReadingWindow.speedWidth, height: 80, corner: 14)
-            c.label(unit.rawValue, x: 150, y: 203.9, font: Luce.rounded(15), color: Luce.muted, tracking: 1)
-            c.label("E", x: 60, y: 263, font: Luce.rounded(13), color: Luce.muted)
-            c.label("F", x: 240, y: 263, font: Luce.rounded(13), color: Luce.muted)
+            c.label(unit.rawValue, x: 150, y: 203.9, .rounded(15), color: Luce.muted, tracking: 1)
+            c.label("E", x: 60, y: 263, .rounded(13), color: Luce.muted)
+            c.label("F", x: 240, y: 263, .rounded(13), color: Luce.muted)
         }
     }
 }
@@ -212,12 +214,13 @@ private struct FuelArc: View {
             for i in 0...43 { c.stroke(Dial.tick(145 + Double(i) * 1.6, 115, 123), with: .color(Color(hex: 0x050807)), lineWidth: 0.8) }
             c.stroke(Dial.tick(215, 111, 128), with: .color(Luce.red), lineWidth: 2)
             c.stroke(Dial.tick(145, 111, 128), with: .color(Luce.ink), lineWidth: 2)
-            c.label(label, x: 150, y: 251, font: Luce.rounded(15), color: Luce.green, tracking: 0.6)
+            c.label(label, x: 150, y: 251, .rounded(15), color: Luce.green, tracking: 0.6)
         }
     }
 }
 
 private struct GForceFace: View {
+    let small: Bool
     var body: some View {
         DialCanvas { c in
             func line(_ a: CGPoint, _ b: CGPoint) -> Path { Path { $0.move(to: a); $0.addLine(to: b) } }
@@ -228,8 +231,8 @@ private struct GForceFace: View {
                 c.stroke(line(CGPoint(x: 150 - half, y: p), CGPoint(x: 150 + half, y: p)), with: .color(color), lineWidth: width)
                 if big, i != 0 {
                     let label = abs(i) == 10 ? "1.0" : ".5"
-                    c.label(label, x: p, y: 170, font: Luce.plain(13), color: Luce.yellow)
-                    c.label(label, x: 168, y: p + 3, font: Luce.plain(13), color: Luce.muted)
+                    c.label(label, x: p, y: 170, .plain(13), color: Luce.yellow)
+                    c.label(label, x: 168, y: p + 3, .plain(13), color: Luce.muted)
                 }
             }
             let box = Path { $0.addLines([CGPoint(x: 58, y: 58), CGPoint(x: 58, y: 242), CGPoint(x: 242, y: 242), CGPoint(x: 242, y: 58)]); $0.closeSubpath() }
@@ -239,9 +242,9 @@ private struct GForceFace: View {
                 c.stroke(line(CGPoint(x: p, y: 58), CGPoint(x: p, y: 242)), with: .color(Color(hex: 0x353535)), style: dash)
                 c.stroke(line(CGPoint(x: 58, y: p), CGPoint(x: 242, y: p)), with: .color(Color(hex: 0x353535)), style: dash)
             }
-            c.label("G", x: 92, y: 81, font: Luce.plain(15), color: Luce.muted)
-            c.label("FORCE", x: 92, y: 97, font: Luce.plain(12), color: Luce.muted, tracking: 1)
-            c.label("PEAK", x: 208, y: 81, font: Luce.plain(12), color: Luce.muted, tracking: 1)
+            c.label("G", x: 92, y: 81, .plain(small ? 24 : 15), color: Luce.muted)
+            c.label("FORCE", x: 92, y: 97, .plain(small ? 18 : 12), color: Luce.muted, tracking: 1)
+            c.label("PEAK", x: 208, y: 81, .plain(small ? 18 : 12), color: Luce.muted, tracking: 1)
         }
     }
 }

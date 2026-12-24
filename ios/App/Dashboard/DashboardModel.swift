@@ -7,30 +7,83 @@ final class DashboardModel {
     private(set) var shown: DriveSimulation
     private(set) var tachAngle = Needle.tach.rest
     private(set) var speedAngle = Needle.speed.rest
+    private(set) var loadAngle = Needle.load.rest
+    private(set) var knobAngle: Double
+    /// False while the mode knob is turning; its label lights once it drops into place.
+    private(set) var knobHasLanded = true
+    private(set) var notice: String?
+    private(set) var layout: GaugeLayout
+    var window = ConsoleWindow.drive
     private(set) var trail: [CGPoint] = []
     var unit = SpeedUnit.mph
     var light = GlassLight()
+    var compass = SunCompass.Reading()
 
     @ObservationIgnored var reducesMotion = false
     @ObservationIgnored private var drive: DriveSimulation
     @ObservationIgnored private var tach = Needle(angle: Needle.tach.rest)
     @ObservationIgnored private var speed = Needle(angle: Needle.speed.rest)
+    @ObservationIgnored private var load = Needle(angle: Needle.load.rest)
+    @ObservationIgnored private var turn: (path: KnobTurn, elapsed: Double)?
+    @ObservationIgnored private var noticeLeft = 0.0
+    @ObservationIgnored private let click = UIImpactFeedbackGenerator(style: .light)
+    @ObservationIgnored private let defaults: UserDefaults?
     @ObservationIgnored private var sinceRefresh = Double.infinity
     @ObservationIgnored private var link: CADisplayLink?
     @ObservationIgnored private var lastFrame: CFTimeInterval?
 
     static let trailLength = 45
 
-    init(drive: DriveSimulation = DriveSimulation()) {
+    /// The web app's name for the saved driving mode.
+    private static let modeKey = "mx5-study-mode"
+
+    /// Without `defaults`, nothing is read or saved.
+    init(mode: DriveMode? = nil, layout: GaugeLayout = .standard, defaults: UserDefaults? = nil) {
+        let saved = defaults?.string(forKey: Self.modeKey).flatMap(DriveMode.init)
+        let drive = DriveSimulation(mode: mode ?? saved ?? .city)
         self.drive = drive
+        self.layout = layout
+        self.defaults = defaults
         shown = drive
+        knobAngle = KnobTurn.angle(for: drive.mode)
     }
 
+    /// Changes the driving mode, which restarts the drive with that mode's own run.
+    func select(_ mode: DriveMode) {
+        guard mode != drive.mode else { return }
+        let from = KnobTurn.angle(for: drive.mode), to = KnobTurn.angle(for: mode)
+        drive.select(mode)
+        shown = drive
+        trail = []
+        defaults?.set(mode.rawValue, forKey: Self.modeKey)
+        if reducesMotion { knobAngle = to } else {
+            turn = (KnobTurn(from: from, to: to), 0)
+            knobHasLanded = false
+        }
+        notice = mode.changeNotice
+        noticeLeft = 3.8
+    }
+
+    private func stepKnob(_ seconds: Double) {
+        guard let now = turn else { return }
+        let before = now.elapsed, after = before + seconds * 1000
+        knobAngle = now.path.angle(at: after)
+        if now.path.landings.contains(where: { before < $0 && $0 <= after }) { click.impactOccurred() }
+        if after >= now.path.landings.last! { knobHasLanded = true }
+        turn = after < now.path.duration ? (now.path, after) : nil
+    }
+
+    var warning: DriveWarning? { shown.warning }
+    /// Design review only.
+    func show(_ sample: DriveSimulation.WarningSample?) { drive.warningSample = sample }
+
     var text: ReadingText { ReadingText(drive: shown, unit: unit) }
+    var dynamics: Dynamics { Dynamics(shown.readings, clock: shown.time, unit: unit) }
     var isMoving: Bool { shown.readings.speed > 3 }
 
     /// The needles chase the readings on show, so a needle and its number always agree.
     private var tachTarget: Double { -136 + shown.readings.rpm / 8000 * 272 }
+    private var loadTarget: Double { -136 + shown.readings.load / 100 * 272 }
     private var speedTarget: Double {
         -132 + WebMath.round(shown.readings.speed * unit.perMile) / (unit == .mph ? 160 : 260) * 264
     }
@@ -40,6 +93,12 @@ final class DashboardModel {
         drive.step(dt)
         tach.step(to: tachTarget, dt: dt, feel: Needle.tach)
         speed.step(to: speedTarget, dt: dt, feel: Needle.speed)
+        load.step(to: loadTarget, dt: dt, feel: Needle.load)
+        stepKnob(dt)
+        if notice != nil {
+            noticeLeft -= seconds
+            if noticeLeft <= 0 { notice = nil }
+        }
         sinceRefresh += seconds
         if sinceRefresh > 0.045 {
             sinceRefresh = 0
@@ -50,9 +109,11 @@ final class DashboardModel {
         if reducesMotion {
             tach = Needle(angle: tachTarget)
             speed = Needle(angle: speedTarget)
+            load = Needle(angle: loadTarget)
         }
         tachAngle = tach.angle
         speedAngle = speed.angle
+        loadAngle = load.angle
     }
 
     func start() {

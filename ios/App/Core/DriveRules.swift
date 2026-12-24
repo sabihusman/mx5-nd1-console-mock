@@ -76,6 +76,8 @@ enum DriveWarning: Equatable {
     init?(coolant: Double, volts: Double) {
         if coolant > 108 { self = .coolant(coolant) } else if volts < 12.2 { self = .voltage(volts) } else { return nil }
     }
+    /// The dial that shows the reading in question.
+    var gauge: GaugeKind { if case .coolant = self { .coolant } else { .battery } }
     var label: String { if case .coolant = self { "COOLANT HIGH" } else { "LOW VOLTAGE" } }
     var short: String { if case .coolant = self { "COOLANT" } else { "VOLTS" } }
     var unit: String { if case .coolant = self { "°C" } else { "V" } }

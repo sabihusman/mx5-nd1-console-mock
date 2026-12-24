@@ -9,6 +9,20 @@ struct GlassLight: Equatable {
     var glossTurn = 34.0      // degrees round the needle's hub
 }
 
+/// How a dial's glass looks. Yellow dials reflect less.
+struct GlassStyle {
+    var background: Color?      // nil is the usual dark glass
+    var sweep = (still: 0.53, moving: 0.42)
+    var edge = 1.0
+
+    static let dark = GlassStyle()
+    static let trip = GlassStyle(sweep: (0.38, 0.28))
+    static let revMatch = GlassStyle(background: Luce.yellow, sweep: (0.24, 0.18), edge: 0.4)
+    /// The small trip dial turns red to carry a warning.
+    static let warning = GlassStyle(background: Luce.red, sweep: trip.sweep)
+    static let score = GlassStyle(background: Luce.yellow)
+}
+
 /// A dial's metal rim, dark glass and reflections, with the face drawn between glass and reflection.
 struct DialFrame<Face: View>: View {
     /// Outer diameter in design pixels.
@@ -17,14 +31,19 @@ struct DialFrame<Face: View>: View {
     /// -1 at the left of the console to 1 at the right: each dial catches the light slightly differently.
     let shift: Double
     let isMoving: Bool
+    var style = GlassStyle.dark
+    /// Width of the rim: 5, or 4 on the small dials.
+    var rim: CGFloat = 5
+    /// Rings the dial in red.
+    var isAlert = false
     @ViewBuilder let face: Face
     @Environment(\.designPixel) private var px
 
-    private var lens: CGFloat { (diameter - 10) * px }
+    private var lens: CGFloat { (diameter - 2 * rim) * px }
 
     var body: some View {
         ZStack {
-            Rim(rimAngle: light.angle + 165, px: px)
+            Rim(rimAngle: light.angle + 165, px: px, isAlert: isAlert)
             glass.frame(width: lens, height: lens)
         }
         .frame(width: diameter * px, height: diameter * px)
@@ -32,7 +51,7 @@ struct DialFrame<Face: View>: View {
 
     private var glass: some View {
         ZStack {
-            GlassBase(px: px)
+            GlassBase(px: px, color: style.background)
             glow
             face
             sweep
@@ -67,7 +86,7 @@ struct DialFrame<Face: View>: View {
             .frame(width: lens, height: lens)
             .rotationEffect(.degrees(light.angle + 34 + shift * 7))
             .blur(radius: 1.6 * px)
-            .opacity(light.opacity * (isMoving ? 0.42 : 0.53))
+            .opacity(light.opacity * (isMoving ? style.sweep.moving : style.sweep.still))
             .animation(.easeInOut(duration: 1.2), value: isMoving)
     }
 
@@ -81,7 +100,7 @@ struct DialFrame<Face: View>: View {
                                  center: .center, startRadius: 0, endRadius: size / 2))
             .frame(width: size, height: size)
             .blur(radius: 0.65 * px)
-            .opacity(light.opacity)
+            .opacity(light.opacity * style.edge)
     }
 }
 
@@ -99,12 +118,13 @@ private struct SweepShape: Shape {
 
 private struct GlassBase: View {
     let px: CGFloat
+    let color: Color?
     var body: some View {
         GeometryReader { g in
             // Reaches the glass's far corner, as in the web design.
             let w = g.size.width, reach = w * CGFloat(2).squareRoot()
             Circle().fill(
-                EllipticalGradient(stops: [.init(color: Color(hex: 0x111617), location: 0), .init(color: Color(hex: 0x030607), location: 0.82)],
+                EllipticalGradient(stops: [.init(color: color ?? Color(hex: 0x111617), location: 0), .init(color: color ?? Color(hex: 0x030607), location: 0.82)],
                                    center: UnitPoint(x: 0.42, y: 0.32), startRadiusFraction: 0, endRadiusFraction: reach * 0.62 / w)
                     .shadow(.inner(color: .black, radius: 4.5 * px, x: 0, y: 5 * px)))
         }
@@ -114,6 +134,7 @@ private struct GlassBase: View {
 private struct Rim: View {
     let rimAngle: Double
     let px: CGFloat
+    let isAlert: Bool
 
     private static let metal: [Gradient.Stop] = [
         .init(color: Color(hex: 0x151a1c), location: 0), .init(color: Color(hex: 0x656e6e), location: 0.14), .init(color: Color(hex: 0x2d3436), location: 0.29),
@@ -126,7 +147,12 @@ private struct Rim: View {
             Circle().fill(.black.opacity(0.75)).padding(8 * px).blur(radius: 11 * px).offset(y: 14 * px)
             Circle().fill(.black.opacity(0.45)).blur(radius: 3.5 * px).offset(y: 4 * px)
             Circle().fill(Color(hex: 0xc7d2ce, opacity: 0.145)).blur(radius: px).offset(y: px)
-            Circle().fill(Color(hex: 0x151b1c)).padding(-2 * px)
+            if isAlert {
+                Circle().fill(Luce.alarm.opacity(0.4)).blur(radius: 11 * px)
+                Circle().fill(Luce.alarm).padding(-3 * px)
+            } else {
+                Circle().fill(Color(hex: 0x151b1c)).padding(-2 * px)
+            }
             Circle().fill(
                 AngularGradient(stops: Self.metal, center: .center, angle: .degrees(rimAngle - 90))
                     .shadow(.inner(color: Color(hex: 0x06090a), radius: px, x: 0, y: -2 * px))

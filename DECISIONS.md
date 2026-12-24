@@ -34,3 +34,13 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - **The light on the glass is fixed** at early afternoon until the reflections step.
 - **The app still opens the web page.** Debug builds show the native window when launched with `-MX5Native YES`.
 - The dots at the bottom of each dial come with swiping, since they show what a swipe turns to.
+
+## 2026-12-23 · All five windows drawn natively
+
+- Engine, Session, Dynamics and Drive School join Driving, with all 14 dials, the footer, corner buttons, window dots, mode knob and warnings. The corner buttons change window; swiping comes with the gestures step.
+- **Corner buttons sit 15 points in**, clear of the screen's rounded corners, and the window dots move to the side away from the front camera.
+- **The Drive School score dial is a true circle.** Safari's engine draws the web one slightly taller than wide, and leaves out its needle's shadow; the app follows the design instead.
+- **The driving mode is remembered** under the web app's name, `mx5-study-mode`.
+- **Smoothness and coasting are the web design's fixed sample figures**, as before.
+- **The settings button does nothing yet**, and the sun compass is fixed until the reflections step.
+- For checking looks, debug builds accept `-MX5Window engine` and `-MX5Warning coolant` (or `voltage`).

@@ -26,6 +26,10 @@ struct DriveSimulation {
     private var gearPendingUntil = 0.0
     private var wasClutch = false
 
+    /// For checking how warnings look: the simulated drive itself never gets hot or low on charge.
+    enum WarningSample: String { case coolant, voltage }
+    var warningSample: WarningSample?
+
     static let averageSpeed = 38.0
 
     init(mode: DriveMode = .city) {
@@ -137,6 +141,11 @@ struct DriveSimulation {
             volts: 14.18 + sin(t * 0.7) * 0.07, mpg: 31.2 + sin(t * 0.07) * 0.4,
             brake: brake, fuel: 68 - (distance - 18.4) * 0.2,
             clutch: clutch, neutralConfirmed: gear == 0 && speed < 1 && !clutch)
+        switch warningSample {
+        case .coolant: readings.coolant = 112 + sin(t * 0.4)
+        case .voltage: readings.volts = 11.6 + sin(t * 0.5) * 0.05
+        case nil: break
+        }
         if clutch || wasClutch { gearPendingUntil = elapsed + 0.45 }
         wasClutch = clutch
         if g > peakG { peakG = g; peakAt = (gx, gy) }

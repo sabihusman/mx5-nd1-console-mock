@@ -37,12 +37,22 @@ private extension ConsoleApp {
     /// when launched with `-MX5Native YES`.
     @ViewBuilder var dashboard: some View {
         #if DEBUG
-        if UserDefaults.standard.bool(forKey: "MX5Native") { DrivingWindow(model: DashboardModel()) } else { ConsoleView() }
+        if UserDefaults.standard.bool(forKey: "MX5Native") { ConsoleScreen(model: native) } else { ConsoleView() }
         #else
         ConsoleView()
         #endif
     }
 }
+
+#if DEBUG
+/// `-MX5Window engine` opens on another window; `-MX5Warning coolant` (or `voltage`) shows a warning.
+@MainActor private let native: DashboardModel = {
+    let model = DashboardModel(defaults: .standard)
+    model.window = UserDefaults.standard.string(forKey: "MX5Window").flatMap(ConsoleWindow.init) ?? .drive
+    model.show(UserDefaults.standard.string(forKey: "MX5Warning").flatMap(DriveSimulation.WarningSample.init))
+    return model
+}()
+#endif
 
 private struct ConsoleView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> ConsoleViewController { ConsoleViewController() }

@@ -33,6 +33,8 @@ struct ReadingText {
     var fuel: String { WebMath.whole(r.fuel) }
     var range: String { "~" + WebMath.whole(r.fuel * 3.09 * unit.perMile) + " " + unit.distance }
     var distance: String { WebMath.fixed(drive.distance * unit.perMile, 1) }
+    /// The small trip dial drops the decimal once there is no room for it.
+    var shortDistance: String { let miles = drive.distance * unit.perMile; return miles >= 99.95 ? WebMath.whole(miles) : distance }
     var averageSpeed: String { WebMath.whole(DriveSimulation.averageSpeed * unit.perMile) }
     var maxSpeed: String { WebMath.fixed(drive.maxSpeed * unit.perMile, 0) }
     var mpg: String { WebMath.fixed(r.mpg, 1) }

@@ -51,4 +51,42 @@ final class ConsoleTests: XCTestCase {
         let html = try ConsolePage.html()
         for needle in ["window.mx5Sun", "real?.axes", "real?.location"] { XCTAssertTrue(html.contains(needle), needle) }
     }
+
+    func testCornerButtonsVisitEveryWindowAndReturn() {
+        for step in [\ConsoleWindow.next, \ConsoleWindow.previous] {
+            var window = ConsoleWindow.drive, seen = [window]
+            for _ in 0..<4 { window = window[keyPath: step]; seen.append(window) }
+            XCTAssertEqual(Set(seen).count, 5)
+            XCTAssertEqual(window[keyPath: step], .drive)
+        }
+        XCTAssertEqual(ConsoleWindow.drive.next, .engine)
+    }
+
+    func testModeKnobClicksThroughEveryStop() {
+        let one = KnobTurn(from: 0, to: 55), two = KnobTurn(from: 55, to: -55)
+        XCTAssertEqual(one.landings, [200])
+        XCTAssertEqual(one.duration, 400)
+        XCTAssertEqual(two.landings, [190, 385])
+        XCTAssertEqual(two.duration, 585)
+        for turn in [one, two] {
+            XCTAssertEqual(turn.angle(at: 0), turn.start, accuracy: 0.001)
+            XCTAssertEqual(turn.angle(at: turn.duration), turn.steps.last!.angle, accuracy: 0.001)
+        }
+        XCTAssertEqual(two.steps.last!.angle, -55)
+    }
+
+    @MainActor func testChangingModeIsRememberedAndAnnounced() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "MX5ConsoleTests"))
+        defaults.removePersistentDomain(forName: "MX5ConsoleTests")
+        defer { defaults.removePersistentDomain(forName: "MX5ConsoleTests") }
+        let model = DashboardModel(defaults: defaults)
+        model.select(.eco)
+        XCTAssertFalse(model.knobHasLanded)
+        XCTAssertEqual(model.notice, DriveMode.eco.changeNotice)
+        for _ in 0..<70 { model.tick(0.06) }
+        XCTAssertTrue(model.knobHasLanded)
+        XCTAssertEqual(model.knobAngle, -55, accuracy: 0.001)
+        XCTAssertNil(model.notice)
+        XCTAssertEqual(DashboardModel(defaults: defaults).shown.mode, .eco)
+    }
 }
