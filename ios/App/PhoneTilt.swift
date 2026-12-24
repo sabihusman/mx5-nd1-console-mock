@@ -1,20 +1,14 @@
 import CoreMotion
 import UIKit
 
-/// Streams the phone's measured orientation to the dashboard.
+/// Streams the way the phone is held.
 final class PhoneTilt {
-    struct Reading {
-        /// W3C orientation angles, used by the page when sun-driven reflections are off.
-        let beta, gamma: Double
-        /// The screen's axes in the world, or nil when the phone has no compass heading.
-        let axes: ScreenAxes?
-    }
-
     private let manager = CMMotionManager()
     private var frame: CMAttitudeReferenceFrame?
 
+    /// Hands over the screen's axes in the world, or nil when the phone has no compass heading.
     /// True north needs location access; without it the compass falls back to magnetic north.
-    func start(trueNorth: Bool, side: @escaping () -> UIInterfaceOrientation, _ handler: @escaping (Reading) -> Void) {
+    func start(trueNorth: Bool, side: @escaping () -> UIInterfaceOrientation, _ handler: @escaping (ScreenAxes?) -> Void) {
         guard manager.isDeviceMotionAvailable else { return }
         let available = CMMotionManager.availableAttitudeReferenceFrames()
         let wanted: CMAttitudeReferenceFrame
@@ -28,30 +22,20 @@ final class PhoneTilt {
         manager.showsDeviceMovementDisplay = true
         manager.startDeviceMotionUpdates(using: wanted, to: .main) { motion, _ in
             guard let motion else { return }
-            let g = motion.gravity
             #if DEBUG
+            let g = motion.gravity
             if ProcessInfo.processInfo.environment["MX5_LOG_MOTION"] != nil, Int(motion.timestamp * 30) % 30 == 0 {
                 let m = motion.attitude.rotationMatrix, s = side(), a = ScreenAxes(m, side: s)
                 print("MOTION frame=\(wanted.rawValue) side=\(s.rawValue) gravity=\(g.x),\(g.y),\(g.z) down=\(-m.m13),\(-m.m23),\(-m.m33) heading=\(motion.heading) axes=\(a.json)")
             }
             #endif
-            let angles = Self.angles(x: g.x, y: g.y, z: g.z)
-            let hasNorth = wanted != .xArbitraryZVertical
-            handler(Reading(beta: angles.beta, gamma: angles.gamma,
-                            axes: hasNorth ? ScreenAxes(motion.attitude.rotationMatrix, side: side()) : nil))
+            handler(wanted == .xArbitraryZVertical ? nil : ScreenAxes(motion.attitude.rotationMatrix, side: side()))
         }
     }
 
     func stop() {
         manager.stopDeviceMotionUpdates()
         frame = nil
-    }
-
-    /// Gravity in the device frame (face up is z = -1) to degrees.
-    static func angles(x: Double, y: Double, z: Double) -> (beta: Double, gamma: Double) {
-        let beta = asin(min(1, max(-1, -y)))
-        let gamma = atan2(x, -z)
-        return (beta * 180 / .pi, gamma * 180 / .pi)
     }
 }
 

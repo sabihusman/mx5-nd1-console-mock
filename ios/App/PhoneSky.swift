@@ -37,6 +37,6 @@ final class PhoneSky {
     private func startTilt() {
         tilt.start(trueNorth: coordinate != nil, side: {
             UIApplication.shared.connectedScenes.lazy.compactMap { $0 as? UIWindowScene }.first?.effectiveGeometry.interfaceOrientation ?? .landscapeRight
-        }) { [weak self] in self?.axes = $0.axes }
+        }) { [weak self] in self?.axes = $0 }
     }
 }

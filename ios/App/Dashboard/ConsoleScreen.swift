@@ -13,7 +13,7 @@ struct ConsoleScreen: View {
 
     var body: some View {
         GeometryReader { screen in
-            let area = ConsolePage.frame(in: CGRect(origin: .zero, size: screen.size)), px = area.width / ConsolePage.canvas.width
+            let area = DesignCanvas.frame(in: CGRect(origin: .zero, size: screen.size)), px = area.width / DesignCanvas.size.width
             ZStack(alignment: .topLeading) {
                 Faceplate(px: px, isLight: model.theme == .light).equatable()
                 ZStack(alignment: .topLeading) {
@@ -89,7 +89,7 @@ struct ConsoleScreen: View {
     static let cornerInset = 15.0
 
     private func controls(_ px: CGFloat) -> some View {
-        let size = ConsolePage.canvas, inset = Self.cornerInset, d = CornerFace.size
+        let size = DesignCanvas.size, inset = Self.cornerInset, d = CornerFace.size
         return ZStack(alignment: .topLeading) {
             if model.showsCompass { SunCompass(reading: model.compass).equatable().offset(x: inset * px, y: inset * px) }
             SettingsButton { model.stage.touchCancelled(); showsSettings = true }.offset(x: (size.width - inset - d) * px, y: inset * px)

@@ -62,7 +62,7 @@ final class LookTests: LookComparison {
             let whole = try await picture(of: model, size: size)
             try save(whole, "size-\(Int(size.width))")
             // Phones differ slightly in shape, so compare only the part that holds the design.
-            let canvas = ConsolePage.frame(in: CGRect(origin: .zero, size: size))
+            let canvas = DesignCanvas.frame(in: CGRect(origin: .zero, size: size))
             let other = UIGraphicsImageRenderer(size: canvas.size).image { _ in whole.draw(at: CGPoint(x: -canvas.minX, y: -canvas.minY)) }
             for (dial, area) in Self.parts(of: .drive) { let d = try Self.difference(reference, other, in: area); print("LOOK \(Int(size.width)) \(dial) \(String(format: "%.2f", d))"); // Buttons and dots are small, so half a pixel of rounding counts for more. A missing one scores 10.
                 XCTAssertLessThan(d, Self.edges[dial] == nil ? 1.5 : 3, "\(size) \(dial)") }

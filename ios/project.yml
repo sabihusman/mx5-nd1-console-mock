@@ -12,9 +12,6 @@ targets:
     platform: iOS
     sources:
       - App
-      # The approved design, bundled straight from the web build. Never copy it here.
-      - path: ../dist/dashboard.html
-        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sabihusman.mx5console
@@ -36,7 +33,11 @@ targets:
   MX5ConsoleTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests]
+    sources:
+      - Tests
+      # The approved web design, which the picture tests compare the app with. Never copy it here.
+      - path: ../dist/dashboard.html
+        buildPhase: resources
     dependencies: [{target: MX5Console}]
     settings:
       base: {GENERATE_INFOPLIST_FILE: YES}

@@ -8,7 +8,7 @@ struct PlacedDial: View {
 
     var body: some View {
         let stage = model.stage, id = spot.id, flight = slot.flatMap(stage.flight)
-        DialBody(model: model, id: id, diameter: spot.d, rim: spot.rim, shift: (spot.centre.x / ConsolePage.canvas.width - 0.5) * 2, small: spot.rim == 4, roll: stage.roll.flatMap { $0.slot == slot ? $0 : nil })
+        DialBody(model: model, id: id, diameter: spot.d, rim: spot.rim, shift: (spot.centre.x / DesignCanvas.size.width - 0.5) * 2, small: spot.rim == 4, roll: stage.roll.flatMap { $0.slot == slot ? $0 : nil })
             .environment(\.designPixel, px * DialSpot.enlarged)
             // The reflections reach far past the dial; VoiceOver should only outline the dial.
             .contentShape(.accessibility, .circle)
@@ -239,7 +239,7 @@ struct ArrangeTip: View {
             .padding(.vertical, 5 * px)
             .background(Color(hex: 0x131d19, opacity: 0.91), in: .rect(cornerRadius: 12 * px))
             .overlay(RoundedRectangle(cornerRadius: 12 * px).strokeBorder(Color(hex: 0x6e8c7d), lineWidth: px))
-            .frame(width: ConsolePage.canvas.width * px)
+            .frame(width: DesignCanvas.size.width * px)
             .offset(y: 48 * px)
             .allowsHitTesting(false)
     }
@@ -254,7 +254,7 @@ struct CarriedDial: View {
         if let lift = model.stage.lift {
             let spot = DialSpot.slot(lift.slot)
             ZStack(alignment: .topLeading) {
-                DialBody(model: model, id: spot.id, diameter: spot.d, rim: spot.rim, shift: (spot.centre.x / ConsolePage.canvas.width - 0.5) * 2, small: spot.rim == 4)
+                DialBody(model: model, id: spot.id, diameter: spot.d, rim: spot.rim, shift: (spot.centre.x / DesignCanvas.size.width - 0.5) * 2, small: spot.rim == 4)
                     .environment(\.designPixel, px * DialSpot.enlarged)
                     .background { Circle().fill(.black.opacity(0.6)).blur(radius: 16 * px).offset(y: 12 * px) }
                     .compositingGroup()

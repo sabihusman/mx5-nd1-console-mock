@@ -2,11 +2,12 @@ import SwiftUI
 
 @main
 struct ConsoleApp: App {
+    @State private var model = DashboardModel.launched()
     @State private var showsNotice = true
 
     var body: some Scene {
         WindowGroup {
-            dashboard
+            ConsoleScreen(model: model)
                 .ignoresSafeArea()
                 .overlay(alignment: .top) {
                     if showsNotice {
@@ -32,31 +33,17 @@ struct ConsoleApp: App {
     }
 }
 
-private extension ConsoleApp {
-    /// The web page stays until the native windows match it. Debug builds show the native ones
-    /// when launched with `-MX5Native YES`.
-    @ViewBuilder var dashboard: some View {
+private extension DashboardModel {
+    /// Debug builds take launch arguments for checking looks: `-MX5Window engine` opens on another window,
+    /// `-MX5Warning coolant` (or `voltage`) shows a warning, and `-MX5Theme light` picks the theme.
+    static func launched() -> DashboardModel {
+        let model = DashboardModel(defaults: .standard)
         #if DEBUG
-        if UserDefaults.standard.bool(forKey: "MX5Native") { ConsoleScreen(model: native) } else { ConsoleView() }
-        #else
-        ConsoleView()
+        let arguments = UserDefaults.standard
+        if let window = arguments.string(forKey: "MX5Window").flatMap(ConsoleWindow.init) { model.window = window }
+        if let theme = arguments.string(forKey: "MX5Theme").flatMap(Theme.init) { model.theme = theme }
+        model.show(arguments.string(forKey: "MX5Warning").flatMap(DriveSimulation.WarningSample.init))
         #endif
+        return model
     }
-}
-
-#if DEBUG
-/// `-MX5Window engine` opens on another window; `-MX5Warning coolant` (or `voltage`) shows a warning;
-/// `-MX5Theme light` picks the theme.
-@MainActor private let native: DashboardModel = {
-    let model = DashboardModel(defaults: .standard)
-    model.window = UserDefaults.standard.string(forKey: "MX5Window").flatMap(ConsoleWindow.init) ?? .drive
-    if let theme = UserDefaults.standard.string(forKey: "MX5Theme").flatMap(Theme.init) { model.theme = theme }
-    model.show(UserDefaults.standard.string(forKey: "MX5Warning").flatMap(DriveSimulation.WarningSample.init))
-    return model
-}()
-#endif
-
-private struct ConsoleView: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> ConsoleViewController { ConsoleViewController() }
-    func updateUIViewController(_ controller: ConsoleViewController, context: Context) {}
 }

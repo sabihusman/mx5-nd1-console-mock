@@ -77,3 +77,10 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - **Left out of the settings:** pausing and scrubbing the demo, manual light controls, live time (always on) and the web's sample-data switches. Debug builds keep the warning sample.
 - **VoiceOver** can turn, enlarge and swap dials, hears each window's name, messages and warnings, and is told where the sun is. The dash itself keeps its fixed size; holding a corner button with very large text on shows it enlarged.
 - Debug builds accept `-MX5Theme light`.
+
+## 2026-12-24 · The native dashboard is the app
+
+- The app now opens the SwiftUI dashboard, in every build. The web wrapper and its bridge scripts are gone from the app, which no longer contains or runs any web page.
+- **The web design stays the reference.** `dist/dashboard.html` is bundled with the tests only, where `ios/Tests/WebPage.swift` loads it for the picture comparisons.
+- **Settings made in the old wrapped version start afresh.** They lived in the web page's own storage, which the native app cannot read.
+- Next is TestFlight, once the developer membership is active and the public name is chosen. Real-phone checks wait for the same approval.

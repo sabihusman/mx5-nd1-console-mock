@@ -113,12 +113,12 @@ class LookComparison: XCTestCase {
             let saved = String(data: try JSONSerialization.data(withJSONObject: ["slots": slots]), encoding: .utf8)!
             configuration.userContentController.addUserScript(WKUserScript(source: "localStorage.setItem('mx5-study-layout-v2', JSON.stringify(\(saved)))", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
-        configuration.userContentController.addUserScript(WKUserScript(source: ConsolePage.styleScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
-        let web = CanvasWebView(frame: bounds, configuration: configuration)
+        configuration.userContentController.addUserScript(WKUserScript(source: WebPage.styleScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        let web = WebPageView(frame: bounds, configuration: configuration)
         web.scrollView.contentInsetAdjustmentBehavior = .never
         window.addSubview(web)
         defer { web.removeFromSuperview() }
-        web.loadHTMLString(try ConsolePage.html(), baseURL: ConsolePage.origin)
+        web.loadHTMLString(try WebPage.html(), baseURL: WebPage.origin)
         for _ in 0..<100 {
             if (try? await web.evaluateJavaScript("typeof runFrames === 'function' && document.readyState === 'complete'")) as? Bool == true { break }
             try await Task.sleep(for: .milliseconds(100))
