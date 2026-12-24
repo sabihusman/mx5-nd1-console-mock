@@ -80,13 +80,13 @@ final class TouchTests: XCTestCase {
         stage.go(by: -1)
         XCTAssertEqual(model.window, .drive)
         XCTAssertEqual(stage.windowsInView.first { $0.window == .engine }!.shift, engineWas, accuracy: 1e-9)
-        wait(DialStage.slideSeconds + 0.05)
+        wait(1.3)
         XCTAssertEqual(stage.shift, 0)
         XCTAssertEqual(stage.windowsInView.map(\.window), [.drive])
         // Round the end of the row, and faster than the slide can keep up.
         for _ in 0..<7 { stage.go(by: -1); wait(0.03) }
         XCTAssertEqual(model.window, .dynamics)
-        wait(DialStage.slideSeconds + 0.05)
+        wait(1.3)
         XCTAssertEqual(stage.windowsInView.map(\.window), [.dynamics])
     }
 
@@ -98,9 +98,23 @@ final class TouchTests: XCTestCase {
         XCTAssertEqual(stage.windowsInView.map(\.window), [.drive, .engine])
         // Interrupted: the window goes back.
         stage.touchCancelled()
-        wait(DialStage.slideSeconds + 0.05)
+        wait(1.3)
         XCTAssertEqual(stage.shift, 0)
         XCTAssertEqual(model.window, .drive)
+        // Let go with a flick, it keeps the finger's speed instead of starting again from still.
+        drag(from: start, by: CGSize(width: -200, height: 0), over: 0.2)
+        XCTAssertEqual(model.window, .engine)
+        let was = stage.shift
+        wait(0.016)
+        XCTAssertGreaterThan(was - stage.shift, 0.015)
+        var lowest = stage.shift
+        for _ in 0..<80 { wait(0.016); lowest = min(lowest, stage.shift) }
+        XCTAssertEqual(lowest, 0, "It must not shoot past its place")
+        stage.go(by: -1)
+        // From still, it starts gently.
+        wait(0.016)
+        XCTAssertLessThan(abs(stage.shift + 1), 0.015)
+        wait(1.3)
         // A dial sliding by cannot be opened.
         stage.go(by: 1)
         wait(0.05)

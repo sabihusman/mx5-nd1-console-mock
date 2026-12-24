@@ -5,7 +5,7 @@ import UIKit
 @MainActor @Observable
 final class DialStage {
     /// Setting this jumps straight there; `go(by:)` slides.
-    var window = ConsoleWindow.drive { didSet { if window != oldValue { reset(); shift = 0; settling = nil } } }
+    var window = ConsoleWindow.drive { didSet { if window != oldValue { reset(); rest() } } }
     /// How far the window in view sits from its place, in window widths. Positive is to the right.
     private(set) var shift = 0.0
     private(set) var layout: GaugeLayout
@@ -25,9 +25,12 @@ final class DialStage {
     @ObservationIgnored private let defaults: UserDefaults?
     @ObservationIgnored private let thud = UIImpactFeedbackGenerator(style: .medium)
 
-    @ObservationIgnored private var settling: (from: Double, elapsed: Double)?
+    /// The sliding window's speed in window widths a second, or nil while it is at rest or under the finger.
+    @ObservationIgnored private var slideSpeed: Double?
 
-    static let swapSeconds = 0.42, slideSeconds = 0.4
+    static let swapSeconds = 0.42
+    /// How firmly a sliding window is drawn to its place. Lower is slower and heavier.
+    static let slidePull = 8.5
     /// The web app's name and format for the saved layout.
     private static let layoutKey = "mx5-study-layout-v2"
     private struct SavedLayout: Codable { var slots: [String: String]?; var choices: [String: [String]]? }
@@ -60,8 +63,8 @@ final class DialStage {
 
     func touchBegan(at point: CGPoint, time: TimeInterval) {
         guard detail == nil else { return }
-        // Dials cannot be touched while they slide by, but another swipe can begin.
-        press = Press(start: point, began: time, spot: shift == 0 ? DialSpot.hit(point, in: window) : nil)
+        // Dials cannot be touched until they have all but stopped, but another swipe can begin.
+        press = Press(start: point, began: time, spot: abs(shift) < 0.02 ? DialSpot.hit(point, in: window) : nil)
         if isArranging { pickUp() }
     }
 
@@ -82,7 +85,9 @@ final class DialStage {
             if !reducesMotion { turn(p.slot!, along: dx) }
         case .paging:
             guard !reducesMotion else { break }
-            if p.page == nil { p.page = (dx, shift); settling = nil }
+            if p.page == nil { p.page = (dx, shift); slideSpeed = nil }
+            if let last = p.last { p.velocity = (dx - last.along) / max(1, (time - last.time) * 1000) }
+            p.last = (dx, time)
             shift = WebMath.clamp(p.page!.shift + (dx - p.page!.dx) / DesignCanvas.size.width, -1, 1)
         case .carrying:
             let under = DialSpot.hit(point, in: window).flatMap { spot -> GaugeSlot? in if case .slot(let s) = spot.id, s != p.slot { s } else { nil } }
@@ -92,7 +97,8 @@ final class DialStage {
     }
 
     func touchEnded(at point: CGPoint, time: TimeInterval) {
-        if press?.mode != .turning { touchMoved(to: point, time: time) }
+        // Letting go is not a movement: it would wipe out the finger's speed.
+        if press?.mode != .turning, press?.mode != .paging { touchMoved(to: point, time: time) }
         guard let p = press else { return }
         defer { press = nil }
         let dx = point.x - p.start.x, dy = point.y - p.start.y
@@ -105,7 +111,9 @@ final class DialStage {
         case .carrying: drop()
         case .paging:
             let way = GaugeGesture.windowSwipe(dx: dx, dy: dy, milliseconds: (time - p.began) * 1000)
-            if way != 0 { go(by: way > 0 ? 1 : -1) } else { settle(from: shift) }
+            // The window keeps the finger's speed, unless the finger paused before letting go.
+            let speed = time - (p.last?.time ?? 0) < 0.09 ? p.velocity * 1000 / DesignCanvas.size.width : 0
+            if way != 0 { go(by: way > 0 ? 1 : -1, speed: speed) } else { settle(from: shift, speed: speed) }
         case .ignored: break
         }
     }
@@ -115,22 +123,36 @@ final class DialStage {
         press = nil
         lift = nil
         if roll?.isSettling == false { roll?.settle(on: 0) }
-        if settling == nil { settle(from: shift) }
+        if slideSpeed == nil { settle(from: shift, speed: 0) }
     }
 
     // MARK: Changing window
 
     /// Slides to the next window (1) or the previous one (-1), carrying on from any slide under way.
-    func go(by way: Int) {
-        let from = shift + Double(way)
+    func go(by way: Int, speed: Double? = nil) {
+        let from = shift + Double(way), speed = speed ?? slideSpeed ?? 0
         window = window.moved(by: way)
-        settle(from: from)
+        settle(from: from, speed: speed)
     }
 
-    private func settle(from start: Double) {
-        guard start != 0, !reducesMotion else { shift = 0; settling = nil; return }
+    private func settle(from start: Double, speed: Double) {
+        guard start != 0, !reducesMotion else { return rest() }
         shift = start
-        settling = (start, 0)
+        // Any faster and the window would shoot past its place.
+        let limit = Self.slidePull * abs(start)
+        slideSpeed = start > 0 ? max(speed, -limit) : min(speed, limit)
+    }
+
+    private func rest() { shift = 0; slideSpeed = nil }
+
+    /// A heavy window on a damped spring: it gathers speed, glides, and settles without a bounce.
+    private func slide(_ dt: Double) {
+        guard let speed = slideSpeed else { return }
+        let pull = Self.slidePull, push = speed + pull * shift, fade = exp(-pull * dt)
+        shift = (shift + push * dt) * fade
+        slideSpeed = (speed - pull * push * dt) * fade
+        // Within half a point of its place and all but still.
+        if abs(shift) < 0.0006, abs(slideSpeed!) < 0.02 { rest() }
     }
 
     /// The windows at least partly in view, and how far each is from its place.
@@ -243,12 +265,8 @@ final class DialStage {
             roll?.step(seconds)
             if roll?.hasArrived == true { finishRoll() }
         }
-        if let now = settling {
-            // A slow frame while the new window is first drawn must not swallow the slide.
-            let elapsed = now.elapsed + min(seconds, 1.0 / 30)
-            settling = elapsed < Self.slideSeconds ? (now.from, elapsed) : nil
-            shift = settling == nil ? 0 : now.from * (1 - KnobTurn.ease(elapsed / Self.slideSeconds, (0.25, 0.6, 0.2, 1)))
-        }
+        // A slow frame while the new window is first drawn must not swallow the slide.
+        slide(min(seconds, 1.0 / 30))
         if let now = swap { swap = now.elapsed + seconds < Self.swapSeconds ? (now.a, now.b, now.elapsed + seconds) : nil }
         if detail != nil {
             detail?.step(seconds, stays: UIAccessibility.isVoiceOverRunning)

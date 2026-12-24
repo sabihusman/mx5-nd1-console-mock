@@ -99,8 +99,9 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 
 ## 2026-12-24 · Windows slide across
 
-- **Changing window slides the dials and the bottom readings across** in 0.4 seconds, at the owner's request; the web design switches at once. The faceplate and the controls round the edge stay still.
+- **Changing window slides the dials and the bottom readings across**, at the owner's request; the web design switches at once. The faceplate and the controls round the edge stay still.
 - **A swipe on the dash moves the window with the finger.** Letting go early slides it back; how far or fast a swipe must go is unchanged.
+- **The slide has weight:** it gathers speed, glides and settles over about 0.7 seconds without a bounce, and a swipe passes on its speed. `DialStage.slidePull` sets it; lower is slower and heavier. The first version, 0.4 seconds from a running start, felt too light.
 - Pressing again part way carries on from where the windows are. Dials cannot be touched while they slide.
 - With Reduce Motion on, windows still switch at once.
 - Judge the smoothness on a phone: an iPhone 17 Pro holds 60 frames a second, while the simulator drops most of them.
