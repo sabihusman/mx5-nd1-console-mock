@@ -95,10 +95,10 @@ final class SettingsTests: XCTestCase {
         wait(1)
         model.blip()
         wait(0.2)
-        XCTAssertTrue(model.shown.isBlipping)
+        XCTAssertNotNil(model.shown.blipTarget)
         model.restart()
-        XCTAssertFalse(model.shown.isBlipping)
-        XCTAssertEqual(model.shown.time, 12)
+        XCTAssertNil(model.shown.blipTarget)
+        XCTAssertEqual(model.shown.elapsed, 1722)
         XCTAssertEqual(model.shown.mode, .city)
     }
 

@@ -18,18 +18,22 @@ struct SettingsPanel: View {
                 } header: { heading("Display") }
                 .listRowBackground(Self.row)
                 Section {
-                    NavigationLink { CarSettings(car: model.car) } label: { LabeledContent("Car connection", value: model.car.isOn ? "On" : "Off") }
-                } header: { heading("Car") }
+                    choice("Gauges show", $model.source, [("Demo", .demo), ("Car", .car)])
+                    NavigationLink { CarSettings(model: model) } label: { LabeledContent("Car connection", value: model.car.isOn ? "On" : "Off") }
+                    if model.source == .car { Button("Start a new trip") { dismiss(); model.startTrip() } }
+                } header: { heading("Car") } footer: {
+                    note("Car connects to the OBDLink CX and shows what your car sends. Readings the car does not send stay as dashes. Demo shows a simulated drive.")
+                }
                 .listRowBackground(Self.row)
                 dials
                 reflections
-                Section {
+                if model.source == .demo { Section {
                     Button("Try a downshift") { dismiss(); model.blip() }
                     Button("Restart the drive") { dismiss(); model.restart() }
                 } header: { heading("Simulated drive") } footer: {
-                    note("Every gauge shows a simulated drive, even while the car is connected. Horsepower and torque are illustrations, not measurements.")
+                    note("Every gauge shows made-up readings. Horsepower and torque are illustrations, not measurements.")
                 }
-                .listRowBackground(Self.row)
+                .listRowBackground(Self.row) }
                 #if DEBUG
                 review
                 #endif

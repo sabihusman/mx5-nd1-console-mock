@@ -11,15 +11,15 @@ struct TachDial: View {
             CueFade(cue: cue) { green in
                 Reading(text: text.rpm, size: 64, baseline: 173, color: green ? Luce.cue : Luce.ink)
             }
-            Reading(text: shown.gearLabel, size: 36, baseline: 229, color: shown.readings.clutch ? Luce.clutch : Luce.yellow, isMain: false)
-            Reading(text: text.gearCaption, size: 11, baseline: 257, color: Luce.muted, tracking: 1.4, isMain: false)
+            Reading(text: shown.gear, size: 36, baseline: 229, color: shown.clutch == true ? Luce.clutch : Luce.yellow, isMain: false)
+            Reading(text: shown.gearCaption, size: 11, baseline: 257, color: Luce.muted, tracking: 1.4, isMain: false)
             if let target = shown.blipTarget { TargetMark(angle: -136 + Double(target) / 8000 * 272) }
-            TachNeedle(model: model, color: cue || shown.readings.clutch ? Luce.clutch : TachNeedle.resting)
+            TachNeedle(model: model, color: cue || shown.clutch == true ? Luce.clutch : TachNeedle.resting)
             NeedleHub(light: model.light)
         }
         .accessibilityElement()
         .accessibilityLabel("Engine speed")
-        .accessibilityValue("\(text.rpm) RPM, gear \(shown.gearLabel)")
+        .accessibilityValue("\(text.rpm) RPM, gear \(shown.gear)")
     }
 }
 
@@ -31,7 +31,7 @@ struct SpeedDial: View {
         ZStack {
             SpeedFace(unit: unit)
             Reading(text: text.speed, size: 83.2, baseline: 179.9, color: Luce.ink)
-            FuelArc(percent: model.shown.readings.fuel, label: text.fuelLabel)
+            FuelArc(percent: model.shown.fuel, label: text.fuelLabel)
             SpeedNeedle(model: model)
             NeedleHub(light: model.light)
         }
@@ -47,19 +47,21 @@ struct GForceDial: View {
     var small = false
 
     var body: some View {
-        let r = model.shown.readings, peak = model.shown.peakAt, trail = model.trail, text = model.text
+        let shown = model.shown, trail = model.trail, text = model.text
         ZStack {
             GForceFace(small: small)
             DialCanvas { c in
                 func point(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: 150 + x * 91, y: 150 - y * 91) }
                 func circle(_ p: CGPoint, _ r: Double) -> Path { Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)) }
-                let now = point(r.gx, r.gy)
-                c.stroke(circle(point(peak.x, peak.y), 6.5), with: .color(Luce.Lamp.orange.opacity(0.9)), lineWidth: 1.3)
+                if let peak = shown.peakAt { c.stroke(circle(point(peak.x, peak.y), 6.5), with: .color(Luce.Lamp.orange.opacity(0.9)), lineWidth: 1.3) }
                 c.stroke(Path { $0.addLines(trail.map { point($0.x, $0.y) }) }, with: .color(Luce.Lamp.orange.opacity(0.28)), lineWidth: 1.5)
-                c.stroke(Path { $0.move(to: Dial.centre); $0.addLine(to: now) }, with: .color(Luce.Lamp.orange), lineWidth: 1)
-                c.fill(circle(now, 11), with: .color(Luce.Lamp.orange.opacity(0.1)))
-                c.fill(circle(now, 4.5), with: .color(Luce.Lamp.orange))
-                c.stroke(circle(now, 4.5), with: .color(Color(dark: 0xf9dfbb, light: 0x9b4b15)), lineWidth: 1)
+                if let x = shown.gx, let y = shown.gy {
+                    let now = point(x, y)
+                    c.stroke(Path { $0.move(to: Dial.centre); $0.addLine(to: now) }, with: .color(Luce.Lamp.orange), lineWidth: 1)
+                    c.fill(circle(now, 11), with: .color(Luce.Lamp.orange.opacity(0.1)))
+                    c.fill(circle(now, 4.5), with: .color(Luce.Lamp.orange))
+                    c.stroke(circle(now, 4.5), with: .color(Color(dark: 0xf9dfbb, light: 0x9b4b15)), lineWidth: 1)
+                }
                 c.label(text.peakG, x: 208, y: 97, .plain(small ? 24 : 15), color: Luce.muted)
                 c.label(text.g, x: 150, y: 272, .plain(small ? 48 : 31), color: Luce.ink)
             }
@@ -206,12 +208,12 @@ private struct SpeedFace: View, Equatable {
 }
 
 private struct FuelArc: View {
-    let percent: Double
+    let percent: Double?
     let label: String
     var body: some View {
         DialCanvas { c in
             c.stroke(Dial.arc(119, 215, 145), with: .color(Color(hex: 0x25372b)), lineWidth: 7)
-            c.stroke(Dial.arc(119, 215, 215 - percent / 100 * 70), with: .color(Luce.Line.green), lineWidth: 7)
+            if let percent { c.stroke(Dial.arc(119, 215, 215 - percent / 100 * 70), with: .color(Luce.Line.green), lineWidth: 7) }
             for i in 0...43 { c.stroke(Dial.tick(145 + Double(i) * 1.6, 115, 123), with: .color(Color(hex: 0x050807)), lineWidth: 0.8) }
             c.stroke(Dial.tick(215, 111, 128), with: .color(Luce.red), lineWidth: 2)
             c.stroke(Dial.tick(145, 111, 128), with: .color(Luce.Line.ink), lineWidth: 2)

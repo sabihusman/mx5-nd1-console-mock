@@ -49,4 +49,12 @@ enum CarSignal: Int, CaseIterable {
         case .clutch: nil
         }
     }
+
+    /// Seconds without a new message before its readings count as lost.
+    var patience: Double {
+        switch self {
+        case .coolant, .intake, .fuel: 5
+        default: 1
+        }
+    }
 }

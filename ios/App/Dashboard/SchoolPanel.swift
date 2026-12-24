@@ -39,6 +39,7 @@ private struct Downshifts: View, Equatable {
             for (title, x, align) in [("SHIFT", columns.shift, GraphicsContext.Align.leading), ("BLIP ERROR", columns.error, .leading), ("EVENT", columns.event, .leading), ("GRADE", columns.grade, .trailing)] {
                 c.label(title, x: x, y: 15.5, .plain(10), color: Color(dark: 0x9aa39b, light: 0x525b54), tracking: 1.4, align: align)
             }
+            if shifts.isEmpty { c.label("Your next downshift will show here.", x: columns.shift, y: 50, .plain(13), color: Color(dark: 0x9aa39b, light: 0x525b54), align: .leading) }
             for (i, shift) in shifts.enumerated() {
                 let row = CGRect(x: 0, y: 24 + Double(i) * 48, width: 397.25, height: 42), color = shift.isMatched ? Color(dark: 0x7fc79c, light: 0x286044) : Color(dark: 0xe3a868, light: 0x805411)
                 c.fill(Path(roundedRect: row, cornerRadius: 9, style: .circular), with: .color(Color(dark: 0x0d1112, light: 0xe9ebe3)))

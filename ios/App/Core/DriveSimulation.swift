@@ -85,11 +85,25 @@ struct DriveSimulation {
         if elapsed < gearPendingUntil { return "—" }
         return readings.gear > 0 ? String(readings.gear) : "—"
     }
-    var shiftCue: ShiftCue { ShiftCue(readings, mode: mode, gearKnown: gearLabel != "—") }
+    var shiftCue: ShiftCue {
+        let r = readings
+        return ShiftCue(rpm: r.rpm, gear: r.gear, isPulling: !r.clutch && gearLabel != "—" && !r.neutralConfirmed && r.speed > 1 && r.throttle > 5 && r.brake <= 5, mode: mode)
+    }
     var lamps: [ShiftCue.Lamp] { shiftCue.lamps(rpm: readings.rpm, mode: mode) }
-    var warning: DriveWarning? { DriveWarning(coolant: readings.coolant, volts: readings.volts) }
-    var modeScore: Int { Downshift.modeScore(downshifts, mode: mode) }
-    var revMatchScore: Int? { Downshift.average(downshifts) }
+
+    /// What the gauges show of it.
+    var snapshot: DriveSnapshot {
+        let r = readings, gear = gearLabel
+        return DriveSnapshot(
+            mode: mode, speed: r.speed, rpm: r.rpm, throttle: r.throttle, coolant: r.coolant, intake: r.intake, fuel: r.fuel,
+            load: r.load, volts: r.volts, mpg: r.mpg, clutch: r.clutch,
+            gear: gear, gearCaption: r.clutch ? "SHIFTING" : gear == "—" ? "CALCULATING" : "GEAR",
+            gx: r.gx, gy: r.gy, peakG: peakG, peakAt: CGPoint(x: peakAt.x, y: peakAt.y), chassis: Dynamics(r, clock: time),
+            distance: distance, elapsed: 1722 + elapsed, averageSpeed: Self.averageSpeed, maxSpeed: maxSpeed,
+            shiftCue: shiftCue, blipTarget: blipTarget, downshifts: downshifts, shiftCount: 8 + blips, modeEvents: modeEvents,
+            modeScore: Downshift.modeScore(downshifts, mode: mode),
+            illustration: .init(ignition: 10 + r.throttle * 0.08, airflow: r.rpm * r.load / 7800, airFuel: r.throttle > 75 ? 12.8 : 14.7, range: r.fuel * 3.09, power: DemoPower(rpm: r.rpm, throttle: r.throttle)))
+    }
 
     private mutating func compute() {
         let run = DemoRun.run(for: mode), t = time

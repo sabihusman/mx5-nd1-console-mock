@@ -118,3 +118,18 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - **Leaving the app disconnects**, after telling the adapter to stop, so that it can sleep and spare the car's battery. Coming back connects again.
 - Readings the car does not broadcast, such as battery voltage, are left for later: asking for them interrupts listening.
 - Bluetooth cannot run in the simulator; debug builds accept `-MX5Car pretend`, which makes up a car.
+
+## 2026-12-24 · The gauges can show the car
+
+- **Settings → Gauges show** picks Demo or Car, and is remembered. Choosing Car connects, starts a new trip and connects again whenever the app opens. A line at the bottom always says which is on show, and that the car's readings are not checked yet.
+- **Only a pretend car has driven the gauges so far.** Every rule below needs the real car.
+- **Nothing is made up.** Anything the car does not send is a dash: engine load, battery voltage, fuel economy, range, horsepower and torque, ignition, airflow, air/fuel, oxygen sensor, lambda and oil. Fixed sample figures appear only in the demo.
+- **An old reading never stays on show.** It turns into a dash after 1 second without a new message, or 5 for coolant, intake air and fuel. With no engine messages at all, a yellow "No car data" banner says why.
+- **The needles chase the newest message** instead of the number on show, which changes 20 times a second.
+- **The gear is worked out from revs and speed**, once they fit for 0.15 seconds; the car's own gear signals are not trusted yet. Neutral is only claimed when the car stands still with the clutch out and the engine running. Reverse shows a dash.
+- **The gearing is the published one** (5.087, 2.991, 2.035, 1.594, 1.286, 1.000, final drive 2.866, 205/45R17 tyres), not the handoff's top speeds of 37 to 168 mph, which are up to 16 percent off and would give the wrong gear. The app then trims it by up to 7 percent to fit the car.
+- **Downshifts are graded as the scope describes**, against the revs the new gear needs when the clutch comes up, 0.35 seconds later. Only revs raised with the accelerator count as a blip, because a slowly released clutch also drags the engine up to the right speed. Without a blip, the lowest revs count.
+- **The clutch counts as pressed if either clutch signal says so**, until the parked test shows which one this car has.
+- **With the car, the Drive School dial shows the rev-match average**, with the latest score beside it. The mode score needs smoothness and coasting, which are not measured yet.
+- **G-force comes from the phone**, corrected for how far it leans. It assumes the screen faces straight back; a phone turned towards the driver mixes cornering with braking. The dot moves the way the car speeds up.
+- The trip lasts until the app is closed or a new trip is started. Trips are not saved.

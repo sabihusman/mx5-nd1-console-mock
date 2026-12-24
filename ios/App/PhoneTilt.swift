@@ -6,9 +6,9 @@ final class PhoneTilt {
     private let manager = CMMotionManager()
     private var frame: CMAttitudeReferenceFrame?
 
-    /// Hands over the screen's axes in the world, or nil when the phone has no compass heading.
+    /// Hands over the screen's axes in the world, or nil when the phone has no compass heading, and how hard the car is accelerating.
     /// True north needs location access; without it the compass falls back to magnetic north.
-    func start(trueNorth: Bool, side: @escaping () -> UIInterfaceOrientation, _ handler: @escaping (ScreenAxes?) -> Void) {
+    func start(trueNorth: Bool, side: @escaping () -> UIInterfaceOrientation, _ handler: @escaping (ScreenAxes?, CarPush?) -> Void) {
         guard manager.isDeviceMotionAvailable else { return }
         let available = CMMotionManager.availableAttitudeReferenceFrames()
         let wanted: CMAttitudeReferenceFrame
@@ -29,7 +29,9 @@ final class PhoneTilt {
                 print("MOTION frame=\(wanted.rawValue) side=\(s.rawValue) gravity=\(g.x),\(g.y),\(g.z) down=\(-m.m13),\(-m.m23),\(-m.m33) heading=\(motion.heading) axes=\(a.json)")
             }
             #endif
-            handler(wanted == .xArbitraryZVertical ? nil : ScreenAxes(motion.attitude.rotationMatrix, side: side()))
+            let turned = side(), a = motion.userAcceleration, down = motion.gravity
+            handler(wanted == .xArbitraryZVertical ? nil : ScreenAxes(motion.attitude.rotationMatrix, side: turned),
+                    CarPush(felt: ScreenAxes.onScreen(a.x, a.y, a.z, side: turned), gravity: ScreenAxes.onScreen(down.x, down.y, down.z, side: turned)))
         }
     }
 
@@ -56,6 +58,15 @@ struct ScreenAxes: Equatable {
         case .landscapeLeft: (right, up) = (deviceY, negated(deviceX))
         case .portrait: (right, up) = (deviceX, deviceY)
         default: (right, up) = (negated(deviceY), deviceX) // landscapeRight: top of the phone on the left
+        }
+    }
+
+    /// Turns a direction in the phone's own axes into the screen's: right, up, out of the glass.
+    static func onScreen(_ x: Double, _ y: Double, _ z: Double, side: UIInterfaceOrientation) -> [Double] {
+        switch side {
+        case .landscapeLeft: [y, -x, z]
+        case .portrait: [x, y, z]
+        default: [-y, x, z] // landscapeRight
         }
     }
 

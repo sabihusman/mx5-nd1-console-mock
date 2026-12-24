@@ -28,9 +28,36 @@ struct CarReadings: Equatable {
     var coolant: Double?, intake: Double?
     /// Percent. Not yet compared with a running engine.
     var fuel: Double?
+    /// When each message last came.
+    private var heard: [CarSignal: Double] = [:]
 
-    mutating func take(_ message: CarMessage) {
+    /// Without whatever the car has stopped sending, so that an old number never looks like a new one.
+    func fresh(at now: Double) -> CarReadings {
+        var fresh = self
+        for (signal, time) in heard where now - time > signal.patience { fresh.forget(signal) }
+        return fresh
+    }
+
+    private mutating func forget(_ signal: CarSignal) {
+        heard[signal] = nil
+        switch signal {
+        case .engine: (rpm, speed, accelerator) = (nil, nil, nil)
+        case .brake: (brake, yaw) = (nil, nil)
+        case .steering: steering = nil
+        case .clutchSwitch: clutchSwitch = nil
+        case .clutch: (clutchState, barometer) = (nil, nil)
+        case .gear: (gear, manifold) = (nil, nil)
+        case .gearRatio: (ratioGear, isNeutral) = (nil, nil)
+        case .wheels: wheels = nil
+        case .coolant: coolant = nil
+        case .intake: intake = nil
+        case .fuel: fuel = nil
+        }
+    }
+
+    mutating func take(_ message: CarMessage, at now: Double = 0) {
         guard message.data.count == 8, let signal = CarSignal(rawValue: message.id) else { return }
+        heard[signal] = now
         let d = message.data.map(Int.init), word = message.word
         switch signal {
         case .engine:

@@ -2,17 +2,18 @@ import SwiftUI
 
 /// Connects to the car, and shows what arrives and how well the adapter keeps up.
 struct CarSettings: View {
-    let car: CarLink
+    let model: DashboardModel
     @Environment(\.openURL) private var openURL
 
     var body: some View {
+        let car = model.car
         Form {
             Section {
                 LabeledContent("Status", value: car.statusText)
                 if car.status == .notAllowed {
                     Button("Allow Bluetooth in iPhone Settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
                 }
-                Button(car.isOn ? "Disconnect" : "Connect") { car.isOn ? car.disconnect() : car.connect() }
+                Button(model.source == .car ? "Disconnect and show the demo" : "Connect and show the car") { model.source = model.source == .car ? .demo : .car }
             } footer: { note(car.advice) }
             .listRowBackground(SettingsPanel.row)
             if car.check.started != nil {
@@ -63,14 +64,23 @@ extension CarLink {
         }
     }
 
+    /// For the dashboard, while no readings arrive.
+    var waitingText: String {
+        switch status {
+        case .listening: "The car is silent. Is the ignition on?"
+        case .notAllowed, .notPaired, .failed: statusText + ". See Settings, Car connection."
+        default: statusText
+        }
+    }
+
     var advice: String {
         switch status {
-        case .off, .connecting, .settingUp: "Plug in the OBDLink CX and switch the ignition on. The app only listens; it sends nothing to the car. The dashboard still shows the simulated drive."
+        case .off, .connecting, .settingUp: "Plug in the OBDLink CX and switch the ignition on. The app only listens; it sends nothing to the car."
         case .searching: "Plug in the OBDLink CX and switch the ignition on. The first time, connect within five minutes of plugging it in, and accept when the iPhone asks to pair. Close any other app that uses the adapter."
-        case .listening: isQuiet ? "Switch the ignition on." : "The app only listens; it sends nothing to the car. The dashboard still shows the simulated drive."
+        case .listening: isQuiet ? "Switch the ignition on." : "The gauges show the car. The app only listens; it sends nothing to the car."
         case .bluetoothOff: "Turn Bluetooth on in Control Center or iPhone Settings."
         case .notAllowed: "Without Bluetooth the app cannot reach the adapter."
-        case .notPaired: "Unplug the adapter and plug it back in, press Disconnect, then connect again within five minutes and accept when the iPhone asks to pair."
+        case .notPaired: "Unplug the adapter and plug it back in, disconnect, then connect again within five minutes and accept when the iPhone asks to pair."
         case .failed(let reason): reason + " Unplug the adapter, plug it back in and connect again."
         }
     }

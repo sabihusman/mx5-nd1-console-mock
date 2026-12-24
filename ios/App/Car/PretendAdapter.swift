@@ -6,12 +6,17 @@ struct PretendAdapter {
     /// Bytes a second that Bluetooth can carry; the adapter overflows when it falls too far behind.
     var capacity = Double.infinity
     var carIsOn = true
+    /// Drives `PretendCar`'s route instead of holding 65 km/h.
+    var isDriving = false
     /// Commands to refuse, as an adapter with other firmware might.
     var refuses: Set<String> = []
     private(set) var log: [String] = []
     private(set) var isMonitoring = false
     private var typed = "", waiting = "", last = "", passes: Set<Int> = [], opened = 0.0
-    private var clock = 0.0, due: [CarSignal: Double] = [:]
+    private(set) var clock = 0.0
+    private var due: [CarSignal: Double] = [:]
+
+    init(isDriving: Bool = false) { self.isDriving = isDriving }
 
     /// What the adapter prints at once.
     mutating func receive(_ text: String) -> String {
@@ -61,7 +66,7 @@ struct PretendAdapter {
                 let every = 1 / (signal.usualRate ?? 50)
                 var next = due[signal] ?? clock
                 while next <= clock {
-                    waiting += Self.line(signal, at: next)
+                    waiting += line(signal, at: next)
                     next += every
                 }
                 due[signal] = next
@@ -78,7 +83,8 @@ struct PretendAdapter {
         return String(sent)
     }
 
-    static func line(_ signal: CarSignal, at time: Double) -> String {
+    func line(_ signal: CarSignal, at time: Double) -> String {
+        if isDriving { return Self.line(signal, PretendCar(at: time).bytes(signal)) }
         let rpm = Int(3000 + 600 * sin(time)) * 4, kmh = 6500
         let bytes: [Int] = switch signal {
         case .engine: [rpm >> 8, rpm & 255, kmh >> 8, kmh & 255, 0x32, 0, 0, 0]
@@ -93,6 +99,10 @@ struct PretendAdapter {
         case .fuel: [0x40, 0, 0, 0, 0, 0, 0, 0]
         case .intake: [0, 0, 0, 0, 65, 0, 0, 0]
         }
+        return Self.line(signal, bytes)
+    }
+
+    private static func line(_ signal: CarSignal, _ bytes: [Int]) -> String {
         return String(format: "%03X", signal.rawValue) + bytes.map { String(format: "%02X", $0) }.joined() + "\r"
     }
 }
@@ -102,7 +112,7 @@ struct PretendAdapter {
 final class PretendPipe: AdapterPipe {
     var onEvent: ((PipeEvent) -> Void)?
     private let queue = DispatchQueue(label: "com.sabihusman.mx5console.pretend", qos: .userInteractive)
-    private var adapter = PretendAdapter(), timer: DispatchSourceTimer?, before = uptime()
+    private var adapter = PretendAdapter(isDriving: true), timer: DispatchSourceTimer?, before = uptime()
 
     func open() {
         report(.searching)

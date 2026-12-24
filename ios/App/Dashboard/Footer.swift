@@ -8,21 +8,24 @@ struct Footer: View {
 
     private enum Item {
         case value(String, String, small: String = "")
-        case clutch(Bool)
+        case clutch(Bool?)
     }
 
     private var items: [Item] {
-        let clutch = Item.clutch(text.drive.readings.clutch)
+        let clutch = Item.clutch(text.drive.clutch)
         let common: [Item] = [.value("SPEED", text.stripSpeed), .value("RPM", text.stripRPM)]
         return switch window {
         case .drive: [.value("COOLANT", text.stripCoolant), .value("INTAKE", text.stripIntake), .value("THROTTLE", text.stripThrottle), clutch]
-        case .engine: common + [.value("GEAR", text.drive.gearLabel), .value("DEMO", "", small: "OBD VALUES")]
+        case .engine: common + [.value("GEAR", text.drive.gear)] + (text.drive.source == .demo ? [.value("DEMO", "", small: "OBD VALUES")] : [])
         case .session: common + [.value("PEAK", text.stripPeak)]
         case .dynamics: [.value("O2 DOWN", text.oxygen), .value("MAP", text.manifold), .value("BARO", text.barometer), .value("LAMBDA", text.lambda), .value("EST OIL", text.oil)]
-        // The web design's fixed sample figures for smoothness and coasting.
-        case .school: [.value("SMOOTHNESS", "94", small: " / 100"), .value("COASTING", "18", small: " %"), .value("SESSION", text.stripMPG), clutch]
+        // The web design's fixed sample figures for smoothness and coasting, which the app cannot measure yet.
+        case .school where text.drive.source == .demo: [.value("SMOOTHNESS", "94", small: " / 100"), .value("COASTING", "18", small: " %"), .value("SESSION", text.stripMPG), clutch]
+        case .school: common + [.value("THROTTLE", text.stripThrottle), clutch]
         }
     }
+
+    private func clutchText(_ pressed: Bool?) -> String { pressed.map { $0 ? "CLUTCH PRESSED" : "CLUTCH RELEASED" } ?? "CLUTCH —" }
 
     var body: some View {
         let items = items, engine = window == .engine, tight = window == .dynamics
@@ -39,7 +42,7 @@ struct Footer: View {
             func width(of item: Item) -> Double {
                 switch item {
                 case let .value(name, value, extra): width(name, small, 1.1) + inner + width(value, large) + width(extra, small)
-                case let .clutch(pressed): 11 + width(pressed ? "CLUTCH PRESSED" : "CLUTCH RELEASED", small, 1.1)
+                case let .clutch(pressed): 11 + width(clutchText(pressed), small, 1.1)
                 }
             }
             var x = 437 - (items.map(width).reduce(0, +) + Double(items.count - 1) * (2 * gap + 1)) / 2
@@ -50,9 +53,9 @@ struct Footer: View {
                     if !value.isEmpty { at += c.label(value, x: at, y: baseline, large, color: Color(dark: 0xe6eadf, light: 0x18181a), align: .leading) }
                     if !extra.isEmpty { c.label(extra, x: at, y: baseline, small, color: Color(dark: 0xa9b1aa, light: 0x454d47), align: .leading) }
                 case let .clutch(pressed):
-                    let color = pressed ? Luce.clutch : Color(dark: 0xfee678, light: 0x9b6416)
-                    c.fill(Path(ellipseIn: CGRect(x: x, y: 362.75, width: 5, height: 5)), with: .color(pressed ? Luce.clutch : Luce.Lamp.yellow))
-                    c.label(pressed ? "CLUTCH PRESSED" : "CLUTCH RELEASED", x: x + 11, y: 367.75, small, color: color, tracking: 1.1, align: .leading)
+                    let color = pressed.map { $0 ? Luce.clutch : Color(dark: 0xfee678, light: 0x9b6416) } ?? Luce.muted
+                    c.fill(Path(ellipseIn: CGRect(x: x, y: 362.75, width: 5, height: 5)), with: .color(pressed.map { $0 ? Luce.clutch : Luce.Lamp.yellow } ?? Luce.muted))
+                    c.label(clutchText(pressed), x: x + 11, y: 367.75, small, color: color, tracking: 1.1, align: .leading)
                 }
                 x += width(of: item) + gap
                 if i < items.count - 1 { c.fill(Path(CGRect(x: x, y: 355, width: 1, height: 18)), with: .color(Color(dark: 0x2b302c, light: 0x747e75, lightOpacity: 1.0 / 3))) }
@@ -63,7 +66,7 @@ struct Footer: View {
         .accessibilityLabel(items.map { item in
             switch item {
             case let .value(name, value, extra): name.capitalized + " " + value + extra
-            case let .clutch(pressed): pressed ? "Clutch pressed" : "Clutch released"
+            case let .clutch(pressed): clutchText(pressed).capitalized
             }
         }.joined(separator: ", "))
     }

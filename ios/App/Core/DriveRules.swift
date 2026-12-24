@@ -42,14 +42,13 @@ struct Downshift: Equatable {
 enum ShiftCue: String {
     case contextOnly = "context-only", rising, shift, grace, late
 
-    /// `gearKnown` is false while the gear is still being worked out after a shift.
-    init(_ r: Readings, mode: DriveMode, gearKnown: Bool) {
+    /// `isPulling`: under power in a gear that is certain, neither braking nor on the clutch.
+    init(rpm: Double, gear: Int, isPulling: Bool, mode: DriveMode) {
         let window = mode.shiftWindow
-        let eligible = (1..<6).contains(r.gear) && !r.clutch && gearKnown && !r.neutralConfirmed && r.speed > 1 && r.throttle > 5 && r.brake <= 5
-        if !eligible { self = .contextOnly }
-        else if window.contains(r.rpm) { self = .shift }
-        else if r.rpm > window.upperBound + 250 { self = .late }
-        else { self = r.rpm > window.upperBound ? .grace : .rising }
+        if !isPulling || !(1..<6).contains(gear) { self = .contextOnly }
+        else if window.contains(rpm) { self = .shift }
+        else if rpm > window.upperBound + 250 { self = .late }
+        else { self = rpm > window.upperBound ? .grace : .rising }
     }
 
     enum Lamp: String { case off = "o", amber = "a", green = "g", red = "r" }
@@ -73,8 +72,8 @@ enum ShiftCue: String {
 enum DriveWarning: Equatable {
     case coolant(Double), voltage(Double)
 
-    init?(coolant: Double, volts: Double) {
-        if coolant > 108 { self = .coolant(coolant) } else if volts < 12.2 { self = .voltage(volts) } else { return nil }
+    init?(coolant: Double?, volts: Double?) {
+        if let coolant, coolant > 108 { self = .coolant(coolant) } else if let volts, volts < 12.2 { self = .voltage(volts) } else { return nil }
     }
     /// The dial that shows the reading in question.
     var gauge: GaugeKind { if case .coolant = self { .coolant } else { .battery } }
@@ -107,20 +106,24 @@ struct DemoPower: Equatable {
     }
 }
 
-/// Chassis readings for the Dynamics window. Synthetic; nil means unavailable.
+/// Chassis readings for the Dynamics window. Nil means unavailable. Wheel speeds are in mph: front left, front right, rear left, rear right.
 struct Dynamics: Equatable {
     var brakeBar, steering, yaw: Double?
-    var wheels: [Double?]
+    var wheels: [Double?] = [nil, nil, nil, nil]
     var mapKpa, baroKpa, lambda, o2Volts, oilEstimateC: Double?
+}
 
-    init(_ r: Readings, clock: Double, unit: SpeedUnit = .mph) {
+extension Dynamics {
+    /// The simulated drive's.
+    init(_ r: Readings, clock: Double) {
+        self.init()
         let moving = r.speed > 1, pace = min(r.speed, 60)
         let steer = moving ? sin(clock * 0.39) * 36 : 0
         let delta = moving ? steer / 180 * pace * 0.018 : 0
         brakeBar = r.brake * 0.8
         steering = steer
         yaw = moving ? steer * pace / 150 : 0
-        wheels = [r.speed + delta, r.speed - delta, r.speed + delta * 0.8, r.speed - delta * 0.8].map { max(0, $0) * unit.perMile }
+        wheels = [r.speed + delta, r.speed - delta, r.speed + delta * 0.8, r.speed - delta * 0.8].map { max(0, $0) }
         mapKpa = r.speed < 1 ? 31 : WebMath.clamp(29 + r.throttle * 0.71, 22, 101)
         baroKpa = 100
         lambda = r.throttle > 75 ? 0.87 : 1 + sin(clock * 0.8) * 0.012

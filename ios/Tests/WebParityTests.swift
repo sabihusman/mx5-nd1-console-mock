@@ -52,7 +52,7 @@ final class WebParityTests: XCTestCase {
             XCTAssertEqual(drive.downshifts, logs, at)
 
             let texts = sample["texts"] as! [String: String]
-            for (id, value) in shown(ReadingText(drive: drive, unit: unit)) {
+            for (id, value) in shown(ReadingText(drive: drive.snapshot, unit: unit)) {
                 // SVG draws runs of spaces as one.
                 let expected = texts[id]?.replacingOccurrences(of: " +", with: " ", options: .regularExpression)
                 XCTAssertEqual(value, expected, "\(at) text \(id)")
@@ -64,7 +64,7 @@ final class WebParityTests: XCTestCase {
     }
 
     private func shown(_ x: ReadingText) -> [String: String] {
-        ["speed-number": x.speed, "tach-number": x.rpm, "tach-gear": x.drive.gearLabel, "tach-gear-caption": x.gearCaption, "fuel-label": x.fuelLabel,
+        ["speed-number": x.speed, "tach-number": x.rpm, "tach-gear": x.drive.gear, "tach-gear-caption": x.drive.gearCaption, "fuel-label": x.fuelLabel,
          "g-number": x.g, "g-peak": x.peakG, "coolant-number": x.coolant, "coolant-status": x.coolantStatus, "ignition": x.ignition,
          "load-number": x.load, "maf": x.airflow, "intake-number": x.intake, "afr": x.airFuel, "fuel-number": x.fuel, "fuel-range": x.range,
          "trip-distance": x.distance, "trip-unit": x.unit.distanceTitle, "trip-avg": x.averageSpeed, "trip-mpg": x.mpg, "trip-duration": x.duration,
@@ -72,7 +72,7 @@ final class WebParityTests: XCTestCase {
          "wheel-fl": x.wheels[0], "wheel-fr": x.wheels[1], "wheel-rl": x.wheels[2], "wheel-rr": x.wheels[3], "wheel-units": x.unit.rawValue,
          "strip-o2": x.oxygen, "strip-map": x.manifold, "strip-baro": x.barometer, "strip-lambda": x.lambda, "strip-oil": x.oil,
          "strip-speed": x.stripSpeed, "strip-rpm": x.stripRPM, "strip-cool": x.stripCoolant, "strip-intake": x.stripIntake, "strip-throttle": x.stripThrottle,
-         "strip-gear": x.drive.gearLabel, "strip-peak": x.stripPeak, "strip-mpg": x.stripMPG,
+         "strip-gear": x.drive.gear, "strip-peak": x.stripPeak, "strip-mpg": x.stripMPG,
          "mini-trip-distance": x.distance, "mini-trip-unit": x.unit.distance, "mini-trip-max": x.maxSpeed, "mini-trip-average": x.averageSpeed, "mini-trip-mpg": x.mpg,
          "driving-rev-score": x.revMatch, "score-number": x.modeScore, "score-mode": x.modeTitle, "shift-number": x.shiftCount,
          "power-hp": x.horsepower, "power-torque": x.torque]

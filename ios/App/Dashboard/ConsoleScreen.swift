@@ -20,6 +20,8 @@ struct ConsoleScreen: View {
                     SlidingWindows(stage: model.stage, px: px) { dials(in: $0, px) }
                     if let warning = model.warning {
                         WarningBanner(warning: warning, px: px).frame(width: area.width, height: area.height - 22 * px, alignment: .bottom)
+                    } else if model.isMissingCar {
+                        NoCarBanner(text: model.car.waitingText, px: px).frame(width: area.width, height: area.height - 22 * px, alignment: .bottom)
                     } else {
                         SlidingWindows(stage: model.stage, px: px) {
                             Footer(window: $0, text: model.text)
@@ -27,6 +29,7 @@ struct ConsoleScreen: View {
                                 .offset(x: Footer.frame.minX * px, y: Footer.frame.minY * px)
                         }
                     }
+                    if !model.isMissingCar { SourceLabel(source: model.shown.source, px: px).equatable().frame(width: area.width, height: area.height - 6 * px, alignment: .bottom) }
                     // Everything above takes its touches through this; everything below has its own.
                     TouchSurface(stage: model.stage, px: px, origin: area.origin)
                         .frame(width: screen.size.width, height: screen.size.height)
@@ -54,11 +57,8 @@ struct ConsoleScreen: View {
         .background { if runs { CameraSide(isRight: $cameraIsRight) } }
         .onChange(of: reducesMotion, initial: true) { model.reducesMotion = reducesMotion }
         .onChange(of: scenePhase, initial: true) { runs && scenePhase == .active ? start() : stop() }
-        // Not when merely inactive: that also happens while iOS asks to pair with the adapter.
-        .onChange(of: scenePhase) {
-            if scenePhase == .background { model.car.pause() }
-            if scenePhase == .active { model.car.resume() }
-        }
+        // Not when merely inactive: that also happens while iOS asks to pair with the adapter. `start` connects again.
+        .onChange(of: scenePhase) { if scenePhase == .background { model.car.disconnect() } }
         .onChange(of: model.window) { AccessibilityNotification.Announcement("\(model.window.name) window").post() }
         .onDisappear { stop() }
     }
@@ -69,6 +69,7 @@ struct ConsoleScreen: View {
         phone.fixedDate = UserDefaults.standard.string(forKey: "MX5Date").flatMap { try? Date($0, strategy: .iso8601) }
         #endif
         model.sky = { [phone] in phone.sky }
+        model.push = { [phone] in phone.push }
         phone.start()
         model.start()
         UIApplication.shared.isIdleTimerDisabled = true
@@ -149,6 +150,39 @@ private struct WarningBanner: View {
         .background(RoundedRectangle(cornerRadius: 8 * px).fill(Luce.red).shadow(color: .black.opacity(0.6), radius: 9 * px, y: 4 * px))
         .accessibilityElement(children: .combine)
         .onAppear { AccessibilityNotification.Announcement("\(warning.label.capitalized), \(warning.value) \(warning.unit)").post() }
+    }
+}
+
+/// Takes the footer's place while the car is chosen but silent, so that dashes are never a mystery.
+private struct NoCarBanner: View {
+    let text: String
+    let px: CGFloat
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12 * px) {
+            Text("NO CAR DATA").font(.system(size: 13 * px, weight: .heavy)).tracking(1.3 * px)
+            Text(text).font(.system(size: 14 * px, weight: .medium))
+        }
+        .foregroundStyle(.black)
+        .padding(EdgeInsets(top: 7 * px, leading: 18 * px, bottom: 8 * px, trailing: 18 * px))
+        .background(RoundedRectangle(cornerRadius: 8 * px).fill(Color(hex: 0xfee678)).shadow(color: .black.opacity(0.6), radius: 9 * px, y: 4 * px))
+        .accessibilityElement(children: .combine)
+        .onAppear { AccessibilityNotification.Announcement("No car data. \(text)").post() }
+    }
+}
+
+/// Always says whether the gauges show the simulated drive or the car.
+private struct SourceLabel: View, Equatable {
+    let source: DriveSource
+    let px: CGFloat
+    var body: some View {
+        HStack(spacing: 5 * px) {
+            Circle().fill(source == .car ? Luce.green : Luce.muted).frame(width: 4.5 * px, height: 4.5 * px)
+            // Until the readings have been compared with the car itself.
+            Text(source == .car ? "FROM THE CAR · READINGS NOT CHECKED YET" : "DEMO · SIMULATED DRIVE")
+                .font(.custom("Helvetica Neue", fixedSize: 9 * px)).tracking(1.1 * px)
+                .foregroundStyle(source == .car ? Luce.green : Luce.muted)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

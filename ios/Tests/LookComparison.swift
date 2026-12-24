@@ -160,7 +160,7 @@ class LookComparison: XCTestCase {
         if mustCue { XCTAssertEqual(model.shown.shiftCue, .shift) }
         if page == .drive, slots == nil {
             let webTexts = try await web.evaluateJavaScript("['speed-number','tach-number','tach-gear','g-number'].map(id => document.querySelector(`[id$=\"--${id}\"]`).textContent)") as? [String]
-            XCTAssertEqual([model.text.speed, model.text.rpm, model.shown.gearLabel, model.text.g], webTexts)
+            XCTAssertEqual([model.text.speed, model.text.rpm, model.shown.gear, model.text.g], webTexts)
         }
 
         let nativePicture = try await picture(of: model, size: Self.size)

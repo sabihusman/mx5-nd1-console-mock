@@ -162,20 +162,6 @@ final class CarTests: XCTestCase {
         XCTAssertEqual(car.status, .listening)
     }
 
-    func testLeavingTheAppLetsGoAndComingBackConnects() {
-        car.pause()
-        car.resume()
-        XCTAssertFalse(car.isOn)
-        connect()
-        wait(3)
-        car.pause()
-        wait(0.1)
-        XCTAssertFalse(pipe.isOpen)
-        car.resume()
-        XCTAssertTrue(car.isOn)
-        XCTAssertTrue(pipe.isOpen)
-    }
-
     func testLosingTheAdapterStartsAgain() {
         connect()
         wait(3)
@@ -203,5 +189,180 @@ final class CarTests: XCTestCase {
             pipe.onEvent?(event)
             XCTAssertEqual(car.status, status)
         }
+    }
+
+    // MARK: The gauges
+
+    private let defaults = UserDefaults(suiteName: "MX5CarTests")!
+
+    /// The dashboard on the pretend drive, with its clock and frames running together.
+    private func drive() -> DashboardModel {
+        defaults.removePersistentDomain(forName: "MX5CarTests")
+        addTeardownBlock { [defaults] in defaults.removePersistentDomain(forName: "MX5CarTests") }
+        pipe.adapter = PretendAdapter(isDriving: true)
+        let model = DashboardModel(defaults: defaults, car: car)
+        model.source = .car
+        pipe.onEvent?(.ready)
+        return model
+    }
+    /// Moves on until the pretend drive reaches a moment in its minute.
+    private func run(_ model: DashboardModel, to time: Double) {
+        while pipe.adapter.clock < time { wait(0.03); model.tick(0.03) }
+    }
+
+    func testGaugesFollowTheCar() throws {
+        let model = drive()
+        XCTAssertTrue(model.isMissingCar)
+        XCTAssertEqual([model.text.speed, model.text.rpm, model.text.coolant, model.text.volts, model.text.load], Array(repeating: "—", count: 5))
+        XCTAssertEqual(model.tachAngle, Needle.tach.rest)
+        run(model, to: 3)
+        XCTAssertFalse(model.isMissingCar)
+        XCTAssertEqual([model.text.speed, model.text.rpm, model.shown.gear, model.text.coolant, model.text.intake], ["0", "850", "N", "91", "25"])
+        run(model, to: 5)
+        XCTAssertEqual([model.shown.gear, model.shown.gearCaption], ["—", "SHIFTING"])
+        // Steady in fourth at 45 mph.
+        run(model, to: 30)
+        XCTAssertEqual([model.text.speed, model.shown.gear, model.shown.gearCaption], ["45", "4", "GEAR"])
+        let rpm = PretendCar(at: 30).rpm
+        XCTAssertEqual(try XCTUnwrap(model.shown.rpm), rpm, accuracy: 1)
+        XCTAssertEqual(model.tachAngle, -136 + rpm / 8000 * 272, accuracy: 0.5)
+        XCTAssertEqual(model.speedAngle, -132 + 45.0 / 160 * 264, accuracy: 0.5)
+        XCTAssertEqual(try XCTUnwrap(model.shown.chassis.wheels[0]), 45, accuracy: 0.05)
+        XCTAssertEqual(try XCTUnwrap(model.shown.maxSpeed), 45, accuracy: 0.05)
+        // 6 s averaging 10 mph, 5 at 26.5, 6 at 39 and 7 at 45.
+        XCTAssertEqual(model.shown.distance, (60 + 132.5 + 234 + 315) / 3600, accuracy: 0.001)
+        // What the car does not send stays a dash and is never made up.
+        XCTAssertEqual([model.text.load, model.text.volts, model.text.mpg, model.text.horsepower, model.text.torque, model.text.range, model.text.oil, model.text.g], Array(repeating: "—", count: 8))
+        XCTAssertEqual(model.loadAngle, Needle.load.rest)
+        XCTAssertNil(model.warning)
+        XCTAssertEqual(model.shown.source, .car)
+    }
+
+    func testDownshiftsAreGraded() {
+        let model = drive()
+        run(model, to: 34)
+        XCTAssertEqual(model.shown.downshifts, []) // upshifts are not graded
+        XCTAssertEqual(model.text.modeScore, "—")
+        run(model, to: 35.4)
+        // The mark shows the revs for the gear below.
+        XCTAssertEqual(Double(model.shown.blipTarget ?? 0), Gearing.revsPerMph(3) * PretendCar.trim * PretendCar(at: 35.4).mph, accuracy: 25)
+        run(model, to: 38)
+        XCTAssertNil(model.shown.blipTarget)
+        XCTAssertEqual(model.shown.gear, "3")
+        run(model, to: 50)
+        let shifts = model.shown.downshifts
+        XCTAssertEqual(shifts.map(\.from), [3, 4])
+        XCTAssertEqual(shifts.map(\.to), [2, 3])
+        // The best revs, against what the gear needs once the clutch is up; the car slows a little in between.
+        for (shift, start) in [(shifts[1], 35.0), (shifts[0], 41)] {
+            let peak = PretendCar(at: start + 0.56).rpm, needed = Gearing.revsPerMph(shift.to) * PretendCar.trim * PretendCar(at: start + 0.8).mph
+            XCTAssertEqual(Double(shift.delta), peak - needed, accuracy: 12)
+        }
+        XCTAssertTrue(shifts[1].isMatched)
+        XCTAssertFalse(shifts[0].isMatched)
+        XCTAssertEqual([model.shown.shiftCount, model.shown.modeEvents], [2, 2])
+        XCTAssertEqual(model.text.scoreTitle, "REV MATCH")
+        XCTAssertEqual(model.notice, nil)
+        model.select(.perf)
+        XCTAssertEqual(model.shown.modeEvents, 0)
+        XCTAssertEqual(model.shown.downshifts.count, 2)
+        model.startTrip()
+        XCTAssertEqual(model.shown.distance, 0)
+        XCTAssertEqual(model.shown.downshifts, [])
+    }
+
+    /// Without a blip the wheels drag the engine up to speed. That must not pass for a match.
+    func testDraggingTheEngineUpIsNotAMatch() throws {
+        var drive = CarDrive(), shift: Downshift?
+        func car(_ rpm: Double, clutch: Bool) -> CarReadings { var c = CarReadings(); (c.rpm, c.speed, c.accelerator, c.clutchSwitch) = (rpm, 40 * 1.609344, 0, clutch); return c }
+        let fourth = Gearing.revsPerMph(4) * 40, third = Gearing.revsPerMph(3) * 40
+        for i in 0..<400 {
+            let t = Double(i) / 100
+            let rpm = t < 2 ? fourth : t < 2.5 ? fourth - 300 : t < 2.7 ? fourth - 300 + (third - fourth + 300) * (t - 2.5) / 0.2 : third
+            if let graded = drive.take(car(rpm, clutch: t >= 2 && t < 2.7), at: t) { shift = graded }
+        }
+        let graded = try XCTUnwrap(shift)
+        XCTAssertEqual([graded.from, graded.to], [4, 3])
+        XCTAssertEqual(graded.verdict, "Short blip")
+        XCTAssertLessThan(graded.delta, -300)
+    }
+
+    func testReverseIsNotFirst() {
+        for (i, ratio) in Gearing.ratios.enumerated() {
+            for off in [0.96, 1, 1.04] { XCTAssertEqual(Gearing.gear(revsPerMph: Gearing.revsPerMph(i + 1) * off), i + 1, "\(ratio) \(off)") }
+        }
+        XCTAssertNil(Gearing.gear(revsPerMph: Gearing.revsPerMph(1) * 4.696 / 5.087))
+        // Between gears there is no answer rather than a guess.
+        XCTAssertNil(Gearing.gear(revsPerMph: (Gearing.revsPerMph(2) + Gearing.revsPerMph(3)) / 2))
+    }
+
+    func testLostReadingsTurnIntoDashes() {
+        let model = drive()
+        run(model, to: 30)
+        pipe.adapter.carIsOn = false
+        run(model, to: 30.6)
+        XCTAssertEqual(model.text.speed, "45") // a short gap does not flicker
+        run(model, to: 33)
+        XCTAssertEqual([model.text.speed, model.text.rpm, model.shown.gear, model.text.steering, model.text.wheels[0]], Array(repeating: "—", count: 5))
+        XCTAssertTrue(model.isMissingCar)
+        XCTAssertEqual(model.tachAngle, Needle.tach.rest, accuracy: 0.5)
+        XCTAssertEqual(model.text.coolant, "91") // slow readings are given longer
+        run(model, to: 37)
+        XCTAssertEqual(model.text.coolant, "—")
+        XCTAssertEqual(model.car.waitingText, "The car is silent. Is the ignition on?")
+        let distance = model.shown.distance
+        pipe.adapter.carIsOn = true
+        run(model, to: 38)
+        XCTAssertFalse(model.isMissingCar)
+        XCTAssertEqual(model.shown.distance, distance, accuracy: 0.02) // the gap is not guessed at
+    }
+
+    func testChoosingBetweenDemoAndCar() {
+        let model = drive()
+        XCTAssertTrue(car.isOn)
+        run(model, to: 8)
+        XCTAssertEqual(DashboardModel(defaults: defaults).source, .car) // remembered
+        model.source = .demo
+        XCTAssertFalse(car.isOn)
+        XCTAssertEqual(model.shown.source, .demo)
+        XCTAssertEqual(model.text.volts, "14.2")
+        model.source = .car
+        XCTAssertTrue(car.isOn)
+        XCTAssertEqual(model.text.speed, "—") // nothing is left of the last connection
+        XCTAssertEqual(model.shown.distance, 0)
+        // Leaving the app lets go of the adapter; coming back connects again and keeps the trip.
+        pipe.onEvent?(.ready)
+        run(model, to: 25)
+        car.disconnect()
+        wait(0.1)
+        XCTAssertFalse(pipe.isOpen)
+        model.start()
+        model.stop()
+        XCTAssertTrue(car.isOn)
+        XCTAssertGreaterThan(model.shown.distance, 0.05)
+    }
+
+    /// The dot moves the way the car speeds up: up for acceleration, down for braking, right in a right-hand bend.
+    func testPhoneSensorsDriveTheGDial() throws {
+        // Speeding up at 0.5 g: iOS reports the push into the seat, out of the glass towards the driver.
+        for lean in [0.0, 25, 90] {
+            let a = lean * .pi / 180
+            func screen(_ right: Double, _ up: Double, _ back: Double) -> [Double] { [right, up * cos(a) + back * sin(a), back * cos(a) - up * sin(a)] }
+            let gravity = screen(0, -1, 0)
+            let speeding = try XCTUnwrap(CarPush(felt: screen(0, 0, 0.5), gravity: gravity))
+            XCTAssertEqual(speeding.forward, 0.5, accuracy: 1e-9, "\(lean)")
+            XCTAssertEqual(speeding.right, 0, accuracy: 1e-9)
+            let turning = try XCTUnwrap(CarPush(felt: screen(-0.3, 0.2, 0), gravity: gravity)) // with a bump, which is ignored
+            XCTAssertEqual(turning.right, 0.3, accuracy: 1e-9)
+            XCTAssertEqual(turning.forward, 0, accuracy: 1e-9)
+        }
+        let model = drive()
+        XCTAssertNil(model.shown.g)
+        model.push = { CarPush(right: 0.3, forward: 0.4) }
+        run(model, to: 3)
+        XCTAssertEqual(model.text.g, "0.50 G")
+        XCTAssertEqual(model.text.peakG, "—") // parked
+        run(model, to: 20)
+        XCTAssertEqual(model.text.peakG, "0.50")
     }
 }

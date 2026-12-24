@@ -1,13 +1,16 @@
 import CoreLocation
 import UIKit
 
-/// Gathers the time, the phone's place and the way it is held, for the reflections. Nothing leaves the phone.
+/// Gathers the time, the phone's place and the way it is held, for the reflections, and the car's acceleration for the G dial.
+/// Nothing leaves the phone.
 @MainActor
 final class PhoneSky {
     private let tilt = PhoneTilt()
     private let location = OneShotLocation()
     private var coordinate: CLLocationCoordinate2D?
     private var axes: ScreenAxes?
+    /// Nil without motion sensors, as in the simulator.
+    private(set) var push: CarPush?
     private var isOn = false
     /// Design review only: a fixed moment instead of now.
     var fixedDate: Date?
@@ -32,11 +35,15 @@ final class PhoneSky {
     func stop() {
         isOn = false
         tilt.stop()
+        push = nil
     }
 
     private func startTilt() {
         tilt.start(trueNorth: coordinate != nil, side: {
             UIApplication.shared.connectedScenes.lazy.compactMap { $0 as? UIWindowScene }.first?.effectiveGeometry.interfaceOrientation ?? .landscapeRight
-        }) { [weak self] in self?.axes = $0 }
+        }) { [weak self] axes, push in
+            self?.axes = axes
+            self?.push = push
+        }
     }
 }

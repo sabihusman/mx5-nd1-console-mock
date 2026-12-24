@@ -2,73 +2,79 @@ import Foundation
 
 /// Every reading as the dashboard words it. Missing values are a dash, never a zero.
 struct ReadingText {
-    let drive: DriveSimulation
+    let drive: DriveSnapshot
     let unit: SpeedUnit
 
-    private var r: Readings { drive.readings }
-    private var chassis: Dynamics { Dynamics(r, clock: drive.time, unit: unit) }
-    private func optional(_ value: Double?, _ places: Int = 0, _ suffix: String = "") -> String {
-        value.map { WebMath.fixed($0, places) + suffix } ?? "—"
+    static let missing = "—"
+    private func number(_ value: Double?, _ places: Int = 0, _ suffix: String = "") -> String {
+        value.map { WebMath.fixed($0, places) + suffix } ?? Self.missing
     }
+    private func whole(_ value: Double?) -> String { value.map(WebMath.whole) ?? Self.missing }
+    /// From miles an hour, or miles.
+    private func inUnit(_ value: Double?) -> Double? { value.map { $0 * unit.perMile } }
 
     // Driving
-    var speed: String { WebMath.whole(r.speed * unit.perMile) }
-    var rpm: String { String(roundedRPM) }
-    var gearCaption: String { r.clutch ? "SHIFTING" : drive.gearLabel == "—" ? "CALCULATING" : "GEAR" }
-    var fuelLabel: String { fuel + "% · FUEL" }
-    var g: String { WebMath.fixed(r.g, 2) + " G" }
-    var peakG: String { WebMath.fixed(drive.peakG, 2) }
-    private var roundedRPM: Int { Int(WebMath.round(r.rpm / 10) * 10) }
+    var speed: String { whole(inUnit(drive.speed)) }
+    var rpm: String { roundedRPM.map(String.init) ?? Self.missing }
+    var fuelLabel: String { fuel + (drive.fuel == nil ? " · FUEL" : "% · FUEL") }
+    var g: String { number(drive.g, 2, " G") }
+    var peakG: String { number(drive.peakG, 2) }
+    private var roundedRPM: Int? { drive.rpm.map { Int(WebMath.round($0 / 10) * 10) } }
 
     // Engine
-    var coolant: String { WebMath.whole(r.coolant) }
-    var coolantStatus: String { r.coolant > 108 ? "HIGH TEMP" : "NORMAL" }
-    var ignition: String { "IGNITION " + WebMath.whole(10 + r.throttle * 0.08) + "°" }
-    var load: String { WebMath.whole(r.load) }
-    var airflow: String { "MAF " + WebMath.fixed(r.rpm * r.load / 7800, 1) + " g/s" }
-    var intake: String { WebMath.whole(r.intake) }
-    var airFuel: String { "AIR / FUEL " + (r.throttle > 75 ? "12.8" : "14.7") }
+    var coolant: String { whole(drive.coolant) }
+    var coolantStatus: String { drive.coolant.map { $0 > 108 ? "HIGH TEMP" : "NORMAL" } ?? "NO DATA" }
+    var ignition: String { "IGNITION " + (drive.illustration.map { WebMath.whole($0.ignition) + "°" } ?? Self.missing) }
+    var load: String { whole(drive.load) }
+    var airflow: String { "MAF " + number(drive.illustration?.airflow, 1, " g/s") }
+    var intake: String { whole(drive.intake) }
+    var airFuel: String { "AIR / FUEL " + number(drive.illustration?.airFuel, 1) }
 
     // Session
-    var fuel: String { WebMath.whole(r.fuel) }
-    var range: String { "~" + WebMath.whole(r.fuel * 3.09 * unit.perMile) + " " + unit.distance }
+    var fuel: String { whole(drive.fuel) }
+    var range: String { inUnit(drive.illustration?.range).map { "~" + WebMath.whole($0) + " " + unit.distance } ?? Self.missing }
     var distance: String { WebMath.fixed(drive.distance * unit.perMile, 1) }
     /// The small trip dial drops the decimal once there is no room for it.
     var shortDistance: String { let miles = drive.distance * unit.perMile; return miles >= 99.95 ? WebMath.whole(miles) : distance }
-    var averageSpeed: String { WebMath.whole(DriveSimulation.averageSpeed * unit.perMile) }
-    var maxSpeed: String { WebMath.fixed(drive.maxSpeed * unit.perMile, 0) }
-    var mpg: String { WebMath.fixed(r.mpg, 1) }
-    var duration: String { Self.clock(1722 + drive.elapsed, hours: true) }
-    var volts: String { WebMath.fixed(r.volts, 1) }
-    var batteryStatus: String { r.volts < 12.2 ? "LOW VOLTAGE" : "CHARGING" }
+    var averageSpeed: String { whole(inUnit(drive.averageSpeed)) }
+    var maxSpeed: String { number(inUnit(drive.maxSpeed)) }
+    var mpg: String { number(drive.mpg, 1) }
+    var duration: String { Self.clock(drive.elapsed, hours: true) }
+    var volts: String { number(drive.volts, 1) }
+    var batteryStatus: String { drive.volts.map { $0 < 12.2 ? "LOW VOLTAGE" : "CHARGING" } ?? "NO DATA" }
 
     // Dynamics
-    var brake: String { optional(chassis.brakeBar) }
-    var steering: String { optional(chassis.steering, 0, "°") }
-    var yaw: String { optional(chassis.yaw, 1, " °/s") }
-    var wheels: [String] { chassis.wheels.map { optional($0, 1) } }
-    var oxygen: String { optional(chassis.o2Volts, 2, " V") }
-    var manifold: String { optional(chassis.mapKpa, 0, " kPa") }
-    var barometer: String { optional(chassis.baroKpa, 0, " kPa") }
-    var lambda: String { optional(chassis.lambda, 2) }
-    var oil: String { optional(chassis.oilEstimateC, 0, " °C") }
+    var brake: String { number(drive.chassis.brakeBar) }
+    var steering: String { number(drive.chassis.steering, 0, "°") }
+    var yaw: String { number(drive.chassis.yaw, 1, " °/s") }
+    var wheels: [String] { drive.chassis.wheels.map { number(inUnit($0), 1) } }
+    var oxygen: String { number(drive.chassis.o2Volts, 2, " V") }
+    var manifold: String { number(drive.chassis.mapKpa, 0, " kPa") }
+    var barometer: String { number(drive.chassis.baroKpa, 0, " kPa") }
+    var lambda: String { number(drive.chassis.lambda, 2) }
+    var oil: String { number(drive.chassis.oilEstimateC, 0, " °C") }
 
-    // Drive School
-    var modeScore: String { String(drive.modeScore) }
+    // Drive School. The mode score counts parts the app cannot measure yet, so with the car the dial shows rev matching instead.
     var modeTitle: String { drive.modeEvents < 3 ? "CALIBRATING" : drive.mode.title }
-    var revMatch: String { drive.revMatchScore.map(String.init) ?? "—" }
-    var shiftCount: String { String(8 + drive.blips) }
+    var revMatch: String { drive.revMatchScore.map(String.init) ?? Self.missing }
+    var shiftCount: String { String(drive.shiftCount) }
+    var score: Int? { drive.source == .car ? drive.revMatchScore : drive.modeScore }
+    var modeScore: String { score.map(String.init) ?? Self.missing }
+    var scoreTitle: String { drive.source == .car ? "REV MATCH" : "MODE SCORE" }
+    var sideScore: (title: String, value: String) {
+        drive.source == .car ? ("LAST", drive.downshifts.first.map { String($0.score) } ?? Self.missing) : ("REV MATCH", revMatch)
+    }
 
     // Power dial: simulated, never a measurement
-    var horsepower: String { DemoPower(rpm: r.rpm, throttle: r.throttle).map { WebMath.whole($0.hp) } ?? "—" }
-    var torque: String { DemoPower(rpm: r.rpm, throttle: r.throttle).map { WebMath.whole($0.torque) } ?? "—" }
+    var horsepower: String { whole(drive.illustration?.power?.hp) }
+    var torque: String { whole(drive.illustration?.power?.torque) }
 
     // Footer strips
     var stripSpeed: String { speed + " " + unit.rawValue }
-    var stripRPM: String { let n = roundedRPM; return n < 1000 ? String(n) : "\(n / 1000)," + String(format: "%03d", n % 1000) }
+    var stripRPM: String { roundedRPM.map { $0 < 1000 ? String($0) : "\($0 / 1000)," + String(format: "%03d", $0 % 1000) } ?? Self.missing }
     var stripCoolant: String { coolant + " °C" }
     var stripIntake: String { intake + " °C" }
-    var stripThrottle: String { WebMath.whole(r.throttle) + " %" }
+    var stripThrottle: String { whole(drive.throttle) + " %" }
     var stripPeak: String { peakG + " G" }
     var stripMPG: String { mpg + " MPG" }
 
