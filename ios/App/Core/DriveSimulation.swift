@@ -72,6 +72,8 @@ struct DriveSimulation {
     }
 
     var isBlipping: Bool { blip != nil }
+    /// The revs a simulated downshift is aiming for, while one is under way.
+    var blipTarget: Int? { blip?.target }
     /// "—" while the clutch is in or the gear is still being worked out.
     var gearLabel: String {
         if readings.clutch { return "—" }

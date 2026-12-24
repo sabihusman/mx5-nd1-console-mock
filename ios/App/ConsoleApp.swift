@@ -6,7 +6,7 @@ struct ConsoleApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ConsoleView()
+            dashboard
                 .ignoresSafeArea()
                 .overlay(alignment: .top) {
                     if showsNotice {
@@ -29,6 +29,18 @@ struct ConsoleApp: App {
                     withAnimation { showsNotice = false }
                 }
         }
+    }
+}
+
+private extension ConsoleApp {
+    /// The web page stays until the native windows match it. Debug builds show the native ones
+    /// when launched with `-MX5Native YES`.
+    @ViewBuilder var dashboard: some View {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "MX5Native") { DrivingWindow(model: DashboardModel()) } else { ConsoleView() }
+        #else
+        ConsoleView()
+        #endif
     }
 }
 

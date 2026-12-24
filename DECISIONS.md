@@ -26,3 +26,11 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - **Design-review samples were not ported.** Unavailable readings still show a dash.
 - The dial-turn, enlarge and reflection maths come with their own steps.
 
+## 2026-12-23 · Main Driving dials drawn natively
+
+- `ios/App/Dashboard/` draws speed, RPM, G-force, the shift lights and the faceplate with SwiftUI, from the web design's own shapes, colours and positions.
+- **Looks are tested.** `LookTests` stops the web page and the native window at the same instant under the same light, checks the readings agree, and compares the pictures.
+- **Readings refresh about 20 times a second and needles move every frame**, as on the web.
+- **The light on the glass is fixed** at early afternoon until the reflections step.
+- **The app still opens the web page.** Debug builds show the native window when launched with `-MX5Native YES`.
+- The dots at the bottom of each dial come with swiping, since they show what a swipe turns to.
