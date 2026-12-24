@@ -91,3 +91,8 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - The first TestFlight version is 1.0, build 1. Every later upload needs a higher build number (`CURRENT_PROJECT_VERSION` in `ios/project.yml`).
 - `ios/App/PrivacyInfo.xcprivacy` tells Apple that the app keeps settings on the phone and collects nothing. Update it if that ever changes.
 - A TestFlight build expires 90 days after its upload.
+
+## 2026-12-24 · For the owner only
+
+- **The app is no longer going to friends**; the owner is its only user. No external TestFlight group, Apple review or public link is needed.
+- **Installing straight from the Mac is the simplest route.** That copy is signed for a year, while a TestFlight build expires after 90 days. Build 1 stays in App Store Connect unused unless wanted.
