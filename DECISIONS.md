@@ -84,3 +84,10 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - **The web design stays the reference.** `dist/dashboard.html` is bundled with the tests only, where `ios/Tests/WebPage.swift` loads it for the picture comparisons.
 - **Settings made in the old wrapped version start afresh.** They lived in the web page's own storage, which the native app cannot read.
 - Next is TestFlight, once the developer membership is active and the public name is chosen. Real-phone checks wait for the same approval.
+
+## 2026-12-24 · Roadster Console
+
+- **The public name is Roadster Console**, chosen by the owner. It does not lead with Mazda's model name. The bundle ID stays `com.sabihusman.mx5console` and the Xcode project keeps its name; testers see neither.
+- The first TestFlight version is 1.0, build 1. Every later upload needs a higher build number (`CURRENT_PROJECT_VERSION` in `ios/project.yml`).
+- `ios/App/PrivacyInfo.xcprivacy` tells Apple that the app keeps settings on the phone and collects nothing. Update it if that ever changes.
+- A TestFlight build expires 90 days after its upload.

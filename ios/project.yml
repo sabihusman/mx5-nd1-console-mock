@@ -17,12 +17,12 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.sabihusman.mx5console
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "0.1"
+        MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: MX-5 Console
+        CFBundleDisplayName: Roadster Console
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {UIColorName: ConsoleBackground}

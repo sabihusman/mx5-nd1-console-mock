@@ -1,4 +1,4 @@
-# MX-5 Console for iPhone
+# Roadster Console for iPhone
 
 A demo app that shows the approved dashboard full screen in landscape, with the simulated
 drive from the web mock. It does not connect to a car: every reading is synthetic.

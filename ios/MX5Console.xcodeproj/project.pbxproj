@@ -18,6 +18,7 @@
 		27707BAAE28EFC680C0BB6B3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D8FACF6F648E627F9B7A1BE3 /* Assets.xcassets */; };
 		2990254CA5D34F482045A8E7 /* NeedleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54F7BAA09C96E5A6D0C2403F /* NeedleView.swift */; };
 		2BC530B12324F967E2F471CB /* TouchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C5EDD666846F19C2D2D8333 /* TouchTests.swift */; };
+		2E9E0C7000D1AC3936CF233B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C407209F096C573A8143C486 /* PrivacyInfo.xcprivacy */; };
 		3A3E528BAADBC468F519CA08 /* ConsoleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6099E4BFB1D2905CA0912A27 /* ConsoleApp.swift */; };
 		474694AC640A88DC7054B026 /* DemoRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320169745149D7F932C2AE6D /* DemoRun.swift */; };
 		4D495781A0598486B586BCC7 /* DriveSimulation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9CAEBF066D1F8F314EA4AF3 /* DriveSimulation.swift */; };
@@ -98,6 +99,7 @@
 		B66FC68D67DDA0A8EEEBFDE8 /* OneShotLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneShotLocation.swift; sourceTree = "<group>"; };
 		B78D1B7E8FC807DF202ED278 /* SchoolPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchoolPanel.swift; sourceTree = "<group>"; };
 		B94D6D36723D9564CDCFCCF6 /* MainDials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainDials.swift; sourceTree = "<group>"; };
+		C407209F096C573A8143C486 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		D38914BB70DD2B5EA8DA798C /* WebParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebParityTests.swift; sourceTree = "<group>"; };
 		D8FACF6F648E627F9B7A1BE3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DC100BEDE236D599DFA85CB9 /* DialMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialMap.swift; sourceTree = "<group>"; };
@@ -131,6 +133,7 @@
 				B66FC68D67DDA0A8EEEBFDE8 /* OneShotLocation.swift */,
 				F18AB92F972E8DC53A7889D3 /* PhoneSky.swift */,
 				F904630F273E824FB1155D7D /* PhoneTilt.swift */,
+				C407209F096C573A8143C486 /* PrivacyInfo.xcprivacy */,
 				A9E827D8E060E0491BA822A3 /* Core */,
 				7470918F7465BA94140E31EB /* Dashboard */,
 			);
@@ -305,6 +308,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				27707BAAE28EFC680C0BB6B3 /* Assets.xcassets in Resources */,
+				2E9E0C7000D1AC3936CF233B /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -466,7 +470,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sabihusman.mx5console;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -484,7 +488,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sabihusman.mx5console;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
