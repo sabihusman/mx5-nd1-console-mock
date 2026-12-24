@@ -18,3 +18,11 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 
 `pages.yml` ignores pushes that touch only `ios/`. It is the repo's only workflow, so the app is built and tested on the Mac, not in CI.
 
+## 2026-12-23 · Simulation and rules ported to Swift
+
+- `ios/App/Core/` holds the simulated drive, shift lights, rev-match and mode scores, warnings, needle motion, dial layout rules and the wording of every reading.
+- **The web app's own script produces the expected answers.** `ios/Tools/make-fixtures.cjs` runs it unmodified against a stand-in page and records the results; the app's tests replay the same steps.
+- **Numbers round the way JavaScript rounds**, so both apps show the same digits.
+- **Design-review samples were not ported.** Unavailable readings still show a dash.
+- The dial-turn, enlarge and reflection maths come with their own steps.
+
