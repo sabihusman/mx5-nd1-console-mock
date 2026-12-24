@@ -4,7 +4,10 @@ import UIKit
 /// Everything a finger can do to the dials: turn them, enlarge them, swap them and change window.
 @MainActor @Observable
 final class DialStage {
-    var window = ConsoleWindow.drive { didSet { if window != oldValue { reset() } } }
+    /// Setting this jumps straight there; `go(by:)` slides.
+    var window = ConsoleWindow.drive { didSet { if window != oldValue { reset(); shift = 0; settling = nil } } }
+    /// How far the window in view sits from its place, in window widths. Positive is to the right.
+    private(set) var shift = 0.0
     private(set) var layout: GaugeLayout
     private(set) var roll: DialRoll?
     private(set) var detail: DialDetail?
@@ -22,7 +25,9 @@ final class DialStage {
     @ObservationIgnored private let defaults: UserDefaults?
     @ObservationIgnored private let thud = UIImpactFeedbackGenerator(style: .medium)
 
-    static let swapSeconds = 0.42
+    @ObservationIgnored private var settling: (from: Double, elapsed: Double)?
+
+    static let swapSeconds = 0.42, slideSeconds = 0.4
     /// The web app's name and format for the saved layout.
     private static let layoutKey = "mx5-study-layout-v2"
     private struct SavedLayout: Codable { var slots: [String: String]?; var choices: [String: [String]]? }
@@ -48,12 +53,15 @@ final class DialStage {
         var mode = Mode.undecided, held = 0.0, isStill = true, mayTap = true
         var last: (along: Double, time: TimeInterval)?
         var velocity = 0.0
+        /// Where the finger and the window were when a window swipe began.
+        var page: (dx: Double, shift: Double)?
         var slot: GaugeSlot? { if case .slot(let slot)? = spot?.id { slot } else { nil } }
     }
 
     func touchBegan(at point: CGPoint, time: TimeInterval) {
         guard detail == nil else { return }
-        press = Press(start: point, began: time, spot: DialSpot.hit(point, in: window))
+        // Dials cannot be touched while they slide by, but another swipe can begin.
+        press = Press(start: point, began: time, spot: shift == 0 ? DialSpot.hit(point, in: window) : nil)
         if isArranging { pickUp() }
     }
 
@@ -72,6 +80,10 @@ final class DialStage {
             if let last = p.last { p.velocity = (dx - last.along) / max(1, (time - last.time) * 1000) }
             p.last = (dx, time)
             if !reducesMotion { turn(p.slot!, along: dx) }
+        case .paging:
+            guard !reducesMotion else { break }
+            if p.page == nil { p.page = (dx, shift); settling = nil }
+            shift = WebMath.clamp(p.page!.shift + (dx - p.page!.dx) / DesignCanvas.size.width, -1, 1)
         case .carrying:
             let under = DialSpot.hit(point, in: window).flatMap { spot -> GaugeSlot? in if case .slot(let s) = spot.id, s != p.slot { s } else { nil } }
             lift = (p.slot!, CGSize(width: dx, height: dy), under)
@@ -93,7 +105,7 @@ final class DialStage {
         case .carrying: drop()
         case .paging:
             let way = GaugeGesture.windowSwipe(dx: dx, dy: dy, milliseconds: (time - p.began) * 1000)
-            if way != 0 { window = way > 0 ? window.next : window.previous }
+            if way != 0 { go(by: way > 0 ? 1 : -1) } else { settle(from: shift) }
         case .ignored: break
         }
     }
@@ -103,6 +115,27 @@ final class DialStage {
         press = nil
         lift = nil
         if roll?.isSettling == false { roll?.settle(on: 0) }
+        if settling == nil { settle(from: shift) }
+    }
+
+    // MARK: Changing window
+
+    /// Slides to the next window (1) or the previous one (-1), carrying on from any slide under way.
+    func go(by way: Int) {
+        let from = shift + Double(way)
+        window = window.moved(by: way)
+        settle(from: from)
+    }
+
+    private func settle(from start: Double) {
+        guard start != 0, !reducesMotion else { shift = 0; settling = nil; return }
+        shift = start
+        settling = (start, 0)
+    }
+
+    /// The windows at least partly in view, and how far each is from its place.
+    var windowsInView: [(window: ConsoleWindow, shift: Double)] {
+        (Int((-shift).rounded(.down))...Int((-shift).rounded(.up))).map { (window.moved(by: $0), shift + Double($0)) }
     }
 
     // MARK: Turning a dial
@@ -209,6 +242,12 @@ final class DialStage {
         if roll != nil {
             roll?.step(seconds)
             if roll?.hasArrived == true { finishRoll() }
+        }
+        if let now = settling {
+            // A slow frame while the new window is first drawn must not swallow the slide.
+            let elapsed = now.elapsed + min(seconds, 1.0 / 30)
+            settling = elapsed < Self.slideSeconds ? (now.from, elapsed) : nil
+            shift = settling == nil ? 0 : now.from * (1 - KnobTurn.ease(elapsed / Self.slideSeconds, (0.25, 0.6, 0.2, 1)))
         }
         if let now = swap { swap = now.elapsed + seconds < Self.swapSeconds ? (now.a, now.b, now.elapsed + seconds) : nil }
         if detail != nil {

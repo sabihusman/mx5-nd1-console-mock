@@ -16,7 +16,7 @@ enum ConsoleWindow: String, CaseIterable {
     var next: ConsoleWindow { moved(by: 1) }
     var previous: ConsoleWindow { moved(by: -1) }
 
-    private func moved(by step: Int) -> ConsoleWindow {
-        Self.allCases[(Self.allCases.firstIndex(of: self)! + step + 5) % 5]
+    func moved(by step: Int) -> ConsoleWindow {
+        Self.allCases[(Self.allCases.firstIndex(of: self)! + step % 5 + 5) % 5]
     }
 }

@@ -17,23 +17,27 @@ struct ConsoleScreen: View {
             ZStack(alignment: .topLeading) {
                 Faceplate(px: px, isLight: model.theme == .light).equatable()
                 ZStack(alignment: .topLeading) {
-                    dials(px)
+                    SlidingWindows(stage: model.stage, px: px) { dials(in: $0, px) }
                     if let warning = model.warning {
                         WarningBanner(warning: warning, px: px).frame(width: area.width, height: area.height - 22 * px, alignment: .bottom)
                     } else {
-                        Footer(window: model.window, text: model.text)
-                            .frame(width: Footer.frame.width * px, height: Footer.frame.height * px)
-                            .offset(x: Footer.frame.minX * px, y: Footer.frame.minY * px)
+                        SlidingWindows(stage: model.stage, px: px) {
+                            Footer(window: $0, text: model.text)
+                                .frame(width: Footer.frame.width * px, height: Footer.frame.height * px)
+                                .offset(x: Footer.frame.minX * px, y: Footer.frame.minY * px)
+                        }
                     }
                     // Everything above takes its touches through this; everything below has its own.
                     TouchSurface(stage: model.stage, px: px, origin: area.origin)
                         .frame(width: screen.size.width, height: screen.size.height)
                         .offset(x: -area.minX, y: -area.minY)
                         .accessibilityHidden(true)
-                    if model.window == .school {
-                        SchoolPanel(model: model)
-                            .environment(\.designPixel, px * DialSpot.enlarged)
-                            .offset(x: SchoolPanel.origin.x * px, y: SchoolPanel.origin.y * px)
+                    SlidingWindows(stage: model.stage, px: px) {
+                        if $0 == .school {
+                            SchoolPanel(model: model)
+                                .environment(\.designPixel, px * DialSpot.enlarged)
+                                .offset(x: SchoolPanel.origin.x * px, y: SchoolPanel.origin.y * px)
+                        }
                     }
                     controls(px)
                     if let detail = model.stage.detail { EnlargedDial(model: model, detail: detail, px: px) }
@@ -72,15 +76,15 @@ struct ConsoleScreen: View {
         UIApplication.shared.isIdleTimerDisabled = false
     }
 
-    @ViewBuilder private func dials(_ px: CGFloat) -> some View {
-        if model.window == .drive {
+    @ViewBuilder private func dials(in window: ConsoleWindow, _ px: CGFloat) -> some View {
+        if window == .drive {
             let centre = DialSpot.slot(.center), width = centre.width * px
             ShiftLights(lamps: model.shown.lamps)
                 .equatable()
                 .frame(width: width)
                 .offset(x: centre.x * px, y: centre.y * px - width * ShiftLights.rise / 300)
         }
-        ForEach(DialSpot.all(in: model.window), id: \.id) { PlacedDial(model: model, spot: $0, px: px) }
+        ForEach(DialSpot.all(in: window), id: \.id) { PlacedDial(model: model, spot: $0, px: px) }
     }
 
     // MARK: Controls
@@ -93,9 +97,9 @@ struct ConsoleScreen: View {
         return ZStack(alignment: .topLeading) {
             if model.showsCompass { SunCompass(reading: model.compass).equatable().offset(x: inset * px, y: inset * px) }
             SettingsButton { model.stage.touchCancelled(); showsSettings = true }.offset(x: (size.width - inset - d) * px, y: inset * px)
-            WindowButton(destination: model.window.previous, isNext: false) { model.window = model.window.previous }
+            WindowButton(destination: model.window.previous, isNext: false) { model.stage.go(by: -1) }
                 .offset(x: inset * px, y: (size.height - inset - d) * px)
-            WindowButton(destination: model.window.next, isNext: true) { model.window = model.window.next }
+            WindowButton(destination: model.window.next, isNext: true) { model.stage.go(by: 1) }
                 .offset(x: (size.width - inset - 73.6) * px, y: (size.height - inset - d) * px)
             if model.stage.isArranging {
                 if model.stage.lift == nil { ArrangeTip(text: "Drag one dial onto another to swap their choices", px: px) }
@@ -107,6 +111,22 @@ struct ConsoleScreen: View {
                 .offset(x: (cameraIsRight ? 14 : 849) * px, y: 165 * px)
         }
         .environment(\.designPixel, px)
+    }
+}
+
+/// Draws the window in view, and its neighbour while one slides in for the other.
+/// The faceplate and the controls round the edge stay still.
+private struct SlidingWindows<Content: View>: View {
+    let stage: DialStage
+    let px: CGFloat
+    @ViewBuilder let content: (ConsoleWindow) -> Content
+
+    var body: some View {
+        ForEach(stage.windowsInView, id: \.window) { item in
+            ZStack(alignment: .topLeading) { content(item.window) }
+                .offset(x: item.shift * DesignCanvas.size.width * px)
+                .accessibilityHidden(item.window != stage.window)
+        }
     }
 }
 

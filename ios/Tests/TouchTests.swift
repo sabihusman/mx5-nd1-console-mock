@@ -62,6 +62,52 @@ final class TouchTests: XCTestCase {
         XCTAssertEqual(model.window, .drive)
     }
 
+    func testCornerButtonsSlideTheWindowsAcross() {
+        XCTAssertEqual(stage.windowsInView.map(\.window), [.drive])
+        stage.go(by: 1)
+        XCTAssertEqual(model.window, .engine)
+        XCTAssertEqual(stage.shift, 1)
+        var last = stage.shift
+        for _ in 0..<8 {
+            wait(0.016)
+            XCTAssertLessThan(stage.shift, last)
+            last = stage.shift
+            XCTAssertEqual(stage.windowsInView.map(\.window), [.drive, .engine])
+            XCTAssertEqual(stage.windowsInView[1].shift - stage.windowsInView[0].shift, 1, accuracy: 1e-9)
+        }
+        // Turning back part way carries on from where the windows are.
+        let engineWas = stage.shift
+        stage.go(by: -1)
+        XCTAssertEqual(model.window, .drive)
+        XCTAssertEqual(stage.windowsInView.first { $0.window == .engine }!.shift, engineWas, accuracy: 1e-9)
+        wait(DialStage.slideSeconds + 0.05)
+        XCTAssertEqual(stage.shift, 0)
+        XCTAssertEqual(stage.windowsInView.map(\.window), [.drive])
+        // Round the end of the row, and faster than the slide can keep up.
+        for _ in 0..<7 { stage.go(by: -1); wait(0.03) }
+        XCTAssertEqual(model.window, .dynamics)
+        wait(DialStage.slideSeconds + 0.05)
+        XCTAssertEqual(stage.windowsInView.map(\.window), [.dynamics])
+    }
+
+    func testTheWindowFollowsTheFinger() {
+        let start = CGPoint(x: 160, y: 60)
+        stage.touchBegan(at: start, time: clock)
+        for dx in stride(from: -10.0, through: -110, by: -10) { wait(0.016); stage.touchMoved(to: CGPoint(x: start.x + dx, y: start.y), time: clock) }
+        XCTAssertEqual(stage.shift, -90.0 / 874, accuracy: 1e-9)
+        XCTAssertEqual(stage.windowsInView.map(\.window), [.drive, .engine])
+        // Interrupted: the window goes back.
+        stage.touchCancelled()
+        wait(DialStage.slideSeconds + 0.05)
+        XCTAssertEqual(stage.shift, 0)
+        XCTAssertEqual(model.window, .drive)
+        // A dial sliding by cannot be opened.
+        stage.go(by: 1)
+        wait(0.05)
+        drag(from: DialSpot.all(in: .engine)[1].centre, by: .zero, over: 0.03)
+        XCTAssertNil(stage.detail)
+    }
+
     func testTapEnlargesForFiveSecondsOrUntilTapped() {
         stage.touchBegan(at: centre(.miniRight), time: clock); wait(0.05)
         stage.touchEnded(at: centre(.miniRight), time: clock)
@@ -117,6 +163,10 @@ final class TouchTests: XCTestCase {
         XCTAssertEqual(stage.detail?.progress, 1)
         stage.close()
         XCTAssertNil(stage.detail)
+        stage.close()
+        wait(0.05)
+        stage.go(by: 1)
+        XCTAssertEqual(stage.windowsInView.map(\.window), [.engine])
     }
 
     func testLeavingTheWindowPutsEverythingBack() {

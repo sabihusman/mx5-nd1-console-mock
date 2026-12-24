@@ -96,3 +96,11 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 
 - **The app is no longer going to friends**; the owner is its only user. No external TestFlight group, Apple review or public link is needed.
 - **Installing straight from the Mac is the simplest route.** That copy is signed for a year, while a TestFlight build expires after 90 days. Build 1 stays in App Store Connect unused unless wanted.
+
+## 2026-12-24 · Windows slide across
+
+- **Changing window slides the dials and the bottom readings across** in 0.4 seconds, at the owner's request; the web design switches at once. The faceplate and the controls round the edge stay still.
+- **A swipe on the dash moves the window with the finger.** Letting go early slides it back; how far or fast a swipe must go is unchanged.
+- Pressing again part way carries on from where the windows are. Dials cannot be touched while they slide.
+- With Reduce Motion on, windows still switch at once.
+- Judge the smoothness on a phone: an iPhone 17 Pro holds 60 frames a second, while the simulator drops most of them.
