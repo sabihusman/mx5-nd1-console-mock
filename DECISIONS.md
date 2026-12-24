@@ -44,3 +44,15 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - **Smoothness and coasting are the web design's fixed sample figures**, as before.
 - **The settings button does nothing yet**, and the sun compass is fixed until the reflections step.
 - For checking looks, debug builds accept `-MX5Window engine` and `-MX5Warning coolant` (or `voltage`).
+
+## 2026-12-24 · Swiping, enlarging and rearranging dials
+
+- Swiping a Driving dial turns it on a drum to the next in its stack. Swiping anywhere else, or on any other window, changes window. Tapping a dial enlarges it for five seconds. Holding a Driving dial lifts it, and dropping it on another swaps the two stacks.
+- `DialStage` handles every touch; the thresholds and motion maths live in `ios/App/Core/` and are tested against the web app's own functions.
+- **The layout is remembered** under the web app's name and format, `mx5-study-layout-v2`.
+- **The turning dial keeps its perspective.** Chrome draws the web version that way; Safari's engine drops it, so those picture tests allow a larger difference.
+- **An enlarged dial keeps its usual glass.** The web page switches to a flat colour there, which shows as a small jump.
+- **A turning tachometer keeps its shift colour.** The web page drops back to yellow until the turn ends.
+- **Lifting and dropping a dial gives a light tap** on phones, which the web page cannot do.
+- **With VoiceOver on, an enlarged dial stays open** until closed. Reduce Motion skips the animations.
+- Choosing dials from lists and restoring the standard layout come with the settings step.

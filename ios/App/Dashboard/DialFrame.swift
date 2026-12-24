@@ -36,6 +36,8 @@ struct DialFrame<Face: View>: View {
     var rim: CGFloat = 5
     /// Rings the dial in red.
     var isAlert = false
+    /// Replaces the glass and face while the dial turns.
+    var drum: AnyView?
     @ViewBuilder let face: Face
     @Environment(\.designPixel) private var px
 
@@ -51,9 +53,9 @@ struct DialFrame<Face: View>: View {
 
     private var glass: some View {
         ZStack {
-            GlassBase(px: px, color: style.background)
+            if let drum { drum } else { GlassBase(px: px, color: style.background) }
             glow
-            face
+            if drum == nil { face }
             sweep
             edge
         }
@@ -116,7 +118,7 @@ private struct SweepShape: Shape {
     }
 }
 
-private struct GlassBase: View {
+struct GlassBase: View {
     let px: CGFloat
     let color: Color?
     var body: some View {

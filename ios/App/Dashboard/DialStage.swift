@@ -1,0 +1,248 @@
+import SwiftUI
+import UIKit
+
+/// Everything a finger can do to the dials: turn them, enlarge them, swap them and change window.
+@MainActor @Observable
+final class DialStage {
+    var window = ConsoleWindow.drive { didSet { if window != oldValue { reset() } } }
+    private(set) var layout: GaugeLayout
+    private(set) var roll: DialRoll?
+    private(set) var detail: DialDetail?
+    /// The dial being carried, and how far.
+    private(set) var lift: (slot: GaugeSlot, offset: CGSize, target: GaugeSlot?)?
+    /// Two dials flying to each other's places.
+    private(set) var swap: (a: GaugeSlot, b: GaugeSlot, elapsed: Double)?
+
+    @ObservationIgnored var reducesMotion = false
+    @ObservationIgnored var say: (String) -> Void = { _ in }
+    @ObservationIgnored private var press: Press?
+    @ObservationIgnored private let defaults: UserDefaults?
+    @ObservationIgnored private let thud = UIImpactFeedbackGenerator(style: .medium)
+
+    static let swapSeconds = 0.42
+    /// The web app's name and format for the saved layout.
+    private static let layoutKey = "mx5-study-layout-v2"
+    private struct SavedLayout: Codable { var slots: [String: String]?; var choices: [String: [String]]? }
+
+    init(layout: GaugeLayout?, defaults: UserDefaults?) {
+        self.defaults = defaults
+        let saved = defaults?.string(forKey: Self.layoutKey).flatMap { try? JSONDecoder().decode(SavedLayout.self, from: Data($0.utf8)) }
+        self.layout = layout ?? GaugeLayout(savedSlots: saved?.slots, savedDecks: saved?.choices)
+    }
+
+    private func save() {
+        guard let defaults, let data = try? JSONEncoder().encode(SavedLayout(slots: layout.savedSlots, choices: layout.savedDecks)) else { return }
+        defaults.set(String(decoding: data, as: UTF8.self), forKey: Self.layoutKey)
+    }
+
+    private func reset() { press = nil; roll = nil; lift = nil; swap = nil; detail = nil }
+
+    // MARK: Touches, in design pixels and seconds
+
+    private struct Press {
+        enum Mode { case undecided, turning, carrying, paging, ignored }
+        let start: CGPoint, began: TimeInterval, spot: DialSpot?
+        var mode = Mode.undecided, held = 0.0, isStill = true, mayTap = true
+        var last: (along: Double, time: TimeInterval)?
+        var velocity = 0.0
+        var slot: GaugeSlot? { if case .slot(let slot)? = spot?.id { slot } else { nil } }
+    }
+
+    func touchBegan(at point: CGPoint, time: TimeInterval) {
+        guard detail == nil else { return }
+        press = Press(start: point, began: time, spot: DialSpot.hit(point, in: window))
+    }
+
+    func touchMoved(to point: CGPoint, time: TimeInterval) {
+        guard var p = press else { return }
+        defer { press = p }
+        let dx = point.x - p.start.x, dy = point.y - p.start.y
+        if hypot(dx, dy) > 8 { p.isStill = false }
+        if !GaugeGesture.isTap(dx: dx, dy: dy) { p.mayTap = false }
+        if p.mode == .undecided {
+            if abs(dy) > 12, abs(dy) > abs(dx) * 1.25 { p.mode = .ignored }
+            else if abs(dx) >= 12, abs(dx) > abs(dy) * 1.25 { p.mode = p.slot == nil ? .paging : .turning }
+        }
+        switch p.mode {
+        case .turning:
+            if let last = p.last { p.velocity = (dx - last.along) / max(1, (time - last.time) * 1000) }
+            p.last = (dx, time)
+            if !reducesMotion { turn(p.slot!, along: dx) }
+        case .carrying:
+            let under = DialSpot.hit(point, in: window).flatMap { spot -> GaugeSlot? in if case .slot(let s) = spot.id, s != p.slot { s } else { nil } }
+            lift = (p.slot!, CGSize(width: dx, height: dy), under)
+        default: break
+        }
+    }
+
+    func touchEnded(at point: CGPoint, time: TimeInterval) {
+        if press?.mode != .turning { touchMoved(to: point, time: time) }
+        guard let p = press else { return }
+        press = nil
+        let dx = point.x - p.start.x, dy = point.y - p.start.y
+        switch p.mode {
+        case .undecided: if p.mayTap, let spot = p.spot { open(spot) }
+        case .turning:
+            if reducesMotion { if abs(dx) >= 24 { turnOnce(p.slot!, by: dx < 0 ? 1 : -1) } }
+            // A finger that paused before letting go is not a flick.
+            else if roll?.isSettling == false { roll?.release(velocity: time - (p.last?.time ?? 0) < 0.09 ? p.velocity : 0) }
+        case .carrying: drop()
+        case .paging:
+            let way = GaugeGesture.windowSwipe(dx: dx, dy: dy, milliseconds: (time - p.began) * 1000)
+            if way != 0 { window = way > 0 ? window.next : window.previous }
+        case .ignored: break
+        }
+    }
+
+    /// A second finger, a system gesture or a call: put everything back.
+    func touchCancelled() {
+        press = nil
+        lift = nil
+        if roll?.isSettling == false { roll?.settle(on: 0) }
+    }
+
+    // MARK: Turning a dial
+
+    private func turn(_ slot: GaugeSlot, along: Double) {
+        guard along != 0 else { return }
+        if roll?.isSettling == true {
+            if roll?.slot == slot { return }
+            finishRoll()
+        }
+        let way = along < 0 ? 1 : -1
+        if roll?.slot != slot || roll?.direction != way {
+            var next = layout
+            next.turn(slot, by: way)
+            guard next[slot] != layout[slot] else { roll = nil; return }
+            let spot = DialSpot.slot(slot)
+            roll = DialRoll(slot: slot, direction: way, from: layout[slot], to: next[slot], size: spot.d - 2 * spot.rim)
+        }
+        roll?.drag(along: along)
+    }
+
+    private func finishRoll() {
+        guard let done = roll else { return }
+        roll = nil
+        if done.isSettling, done.turns { turnOnce(done.slot, by: done.direction) }
+    }
+
+    func turnOnce(_ slot: GaugeSlot, by way: Int) {
+        layout.turn(slot, by: way)
+        save()
+        AccessibilityNotification.Announcement("\(layout[slot].name) selected").post()
+    }
+
+    // MARK: Enlarging
+
+    func open(_ spot: DialSpot) {
+        guard detail == nil else { return }
+        finishRoll()
+        swap = nil
+        detail = DialDetail(source: spot)
+        if reducesMotion { detail?.skipToOpen() }
+    }
+
+    func close() { if reducesMotion { detail = nil } else { detail?.close() } }
+
+    // MARK: Swapping
+
+    private func pickUp() {
+        guard let slot = press?.slot else { return }
+        finishRoll()
+        swap = nil
+        press?.mode = .carrying
+        press?.mayTap = false
+        lift = (slot, .zero, nil)
+        thud.impactOccurred()
+    }
+
+    private func drop() {
+        guard let carried = lift else { return }
+        lift = nil
+        guard let target = carried.target else { return say("Layout unchanged. Drop onto another dial.") }
+        layout.swap(carried.slot, target)
+        save()
+        if !reducesMotion { swap = (carried.slot, target, 0) }
+        thud.impactOccurred()
+        say("Gauge stacks swapped. Each fits its new position.")
+    }
+
+    /// Where a dial is on its flight from its old place: offset in design pixels, and scale.
+    func flight(of slot: GaugeSlot) -> (offset: CGSize, scale: Double)? {
+        guard let swap, slot == swap.a || slot == swap.b else { return nil }
+        let from = DialSpot.slot(slot == swap.a ? swap.b : swap.a), to = DialSpot.slot(slot)
+        let left = 1 - KnobTurn.ease(swap.elapsed / Self.swapSeconds, (0.2, 0.7, 0.25, 1))
+        return (CGSize(width: (from.centre.x - to.centre.x) * left, height: (from.centre.y - to.centre.y) * left), 1 + (from.width / to.width - 1) * left)
+    }
+
+    // MARK: Clock
+
+    func tick(_ seconds: Double) {
+        if let p = press, p.mode == .undecided, p.isStill, p.slot != nil {
+            press?.held += seconds
+            if p.held + seconds >= 0.41 { pickUp() }
+        }
+        if roll != nil {
+            roll?.step(seconds)
+            if roll?.hasArrived == true { finishRoll() }
+        }
+        if let now = swap { swap = now.elapsed + seconds < Self.swapSeconds ? (now.a, now.b, now.elapsed + seconds) : nil }
+        if detail != nil {
+            detail?.step(seconds, stays: UIAccessibility.isVoiceOverRunning)
+            if detail?.isDone == true || detail?.closing != nil && reducesMotion { detail = nil }
+        }
+    }
+}
+
+/// Receives touches for the dials and the empty dash. Buttons sit above it.
+struct TouchSurface: UIViewRepresentable {
+    let stage: DialStage
+    let px: CGFloat
+    /// The design's top left corner on this view.
+    let origin: CGPoint
+
+    func makeUIView(context: Context) -> Surface { Surface() }
+    func updateUIView(_ view: Surface, context: Context) { view.stage = stage; view.px = px; view.origin = origin }
+
+    final class Surface: UIView {
+        var stage: DialStage?
+        var px: CGFloat = 1
+        var origin = CGPoint.zero
+        private var finger: UITouch?
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isMultipleTouchEnabled = true
+        }
+        required init?(coder: NSCoder) { nil }
+
+        private func point(_ touch: UITouch) -> CGPoint {
+            let p = touch.location(in: self)
+            return CGPoint(x: (p.x - origin.x) / px, y: (p.y - origin.y) / px)
+        }
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+            guard finger == nil, touches.count == 1, let touch = touches.first else {
+                finger = nil
+                stage?.touchCancelled()
+                return
+            }
+            finger = touch
+            stage?.touchBegan(at: point(touch), time: touch.timestamp)
+        }
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+            guard let finger, touches.contains(finger) else { return }
+            stage?.touchMoved(to: point(finger), time: finger.timestamp)
+        }
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+            guard let finger, touches.contains(finger) else { return }
+            self.finger = nil
+            stage?.touchEnded(at: point(finger), time: finger.timestamp)
+        }
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+            guard let finger, touches.contains(finger) else { return }
+            self.finger = nil
+            stage?.touchCancelled()
+        }
+    }
+}

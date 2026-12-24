@@ -31,14 +31,15 @@ final class LookTests: XCTestCase {
     /// A page clock that only moves when told, stopped at early afternoon on a fixed day.
     private static let clock = """
     (() => {
-      let now = 1000, next = null;
+      let now = 1000, id = 0, waiting = new Map();
       const RealDate = Date, noon = RealDate.UTC(2026, 5, 21, 20, 0, 0);
       window.Date = class extends RealDate { constructor(...a) { a.length ? super(...a) : super(noon); } static now() { return noon; } };
       performance.now = () => now;
-      window.requestAnimationFrame = f => { next = f; return 1; };
+      window.requestAnimationFrame = f => { waiting.set(++id, f); return id; };
+      window.cancelAnimationFrame = i => { waiting.delete(i); };
       // Colours change at once here, so there is no fade to wait for.
       addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '*,*::before,*::after{transition:none!important}.toast{display:none!important}body::after{animation:none!important}'; document.head.append(s); });
-      window.runFrames = n => { for (let i = 0; i < n; i++) { const f = next; next = null; f(now); now += 16; } };
+      window.runFrames = n => { for (let i = 0; i < n; i++) { const all = waiting; waiting = new Map(); all.forEach(f => f(now)); now += 16; } };
     })();
     """
 
@@ -58,6 +59,60 @@ final class LookTests: XCTestCase {
     func testCoolantWarning() async throws { try await compare(frames: 172, name: "warn-coolant", window: .engine, warning: .coolant) }
     func testVoltageWarning() async throws { try await compare(frames: 172, name: "warn-voltage", window: .session, warning: .voltage) }
     func testWarningOnDriving() async throws { try await compare(frames: 172, name: "warn-drive", warning: .voltage) }
+    /// Partway through a turn, in both directions and both sizes.
+    func testDialTurning() async throws {
+        try await compare(frames: 172, name: "roll-left", touch: .drag(.left, by: CGSize(width: -80, height: 0), hold: false))
+        try await compare(frames: 172, name: "roll-centre", touch: .drag(.center, by: CGSize(width: 150, height: 0), hold: false))
+        try await compare(frames: 172, name: "roll-small", touch: .drag(.miniRight, by: CGSize(width: 30, height: 0), hold: false))
+    }
+    func testEnlarged() async throws {
+        try await compare(frames: 172, name: "large-speed", touch: .tap(.slot(.left)))
+        try await compare(frames: 172, name: "large-trip", touch: .tap(.slot(.miniLeft)))
+        try await compare(frames: 172, name: "large-steer", window: .dynamics, touch: .tap(.gauge(.steer)))
+        try await compare(frames: 172, name: "large-score", window: .school, touch: .tap(.score))
+    }
+    func testCarrying() async throws { try await compare(frames: 172, name: "carry", touch: .drag(.right, by: CGSize(width: -260, height: -30), hold: true)) }
+
+    private static let partNames: [GaugeSlot: String] = [.left: "left", .center: "centre", .right: "right", .miniLeft: "small left", .miniRight: "small right"]
+
+    private enum Touch {
+        case tap(DialID), drag(GaugeSlot, by: CGSize, hold: Bool)
+
+        @MainActor func apply(to web: WKWebView) async throws {
+            switch self {
+            case .tap(let id):
+                let find = if case .slot(let slot) = id { "[data-slot=\"\(slot.rawValue)\"]" } else if id == .score { ".score" } else { "[data-gauge=\"steering and yaw\"]" }
+                _ = try await web.evaluateJavaScript("document.querySelector('.instrument\(find)').click(); true")
+            case .drag(let slot, let by, let hold):
+                let c = DialSpot.slot(slot).centre
+                _ = try await web.evaluateJavaScript("""
+                Element.prototype.setPointerCapture = () => {};
+                window.touchAt = (type, x, y) => (document.querySelector('.instrument[data-slot="\(slot.rawValue)"]')).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, isPrimary: true, pointerId: 7, button: type === 'pointermove' ? -1 : 0, clientX: x, clientY: y }));
+                touchAt('pointerdown', \(c.x), \(c.y)); \(hold ? "runFrames(30);" : "") true
+                """)
+                if hold { try await Task.sleep(for: .milliseconds(600)) }
+                _ = try await web.evaluateJavaScript("touchAt('pointermove', \(c.x + by.width), \(c.y + by.height)); true")
+            }
+            _ = try await web.evaluateJavaScript("runFrames(40); true")
+            try await Task.sleep(for: .milliseconds(900)) // the enlarging runs on the browser's own clock
+        }
+
+        @MainActor func apply(to model: DashboardModel) {
+            switch self {
+            case .tap(let id):
+                let c = DialSpot.all(in: model.window).first { $0.id == id }!.centre
+                model.stage.touchBegan(at: c, time: 1)
+                model.stage.touchEnded(at: c, time: 1.05)
+            case .drag(let slot, let by, let hold):
+                let c = DialSpot.slot(slot).centre
+                model.stage.touchBegan(at: c, time: 1)
+                if hold { for _ in 0..<30 { model.tick(0.016) } }
+                model.stage.touchMoved(to: CGPoint(x: c.x + by.width, y: c.y + by.height), time: 1.5)
+            }
+            for _ in 0..<40 { model.tick(0.016) }
+        }
+    }
+
     /// The dials that the standard layout does not show in the large and small slots.
     func testOtherDialsInDrivingSlots() async throws {
         for (name, slots) in [("slots1", ["left": "power", "center": "trip", "right": "rev", "mini-left": "load", "mini-right": "coolant"]),
@@ -68,7 +123,7 @@ final class LookTests: XCTestCase {
         }
     }
 
-    private func compare(frames: Int, name: String, window page: ConsoleWindow = .drive, mode: DriveMode = .city, slots: [String: String]? = nil, warning: DriveSimulation.WarningSample? = nil, mustCue: Bool = false) async throws {
+    private func compare(frames: Int, name: String, window page: ConsoleWindow = .drive, mode: DriveMode = .city, slots: [String: String]? = nil, warning: DriveSimulation.WarningSample? = nil, touch: Touch? = nil, mustCue: Bool = false) async throws {
         let window = try window()
         let bounds = CGRect(origin: .zero, size: Self.size)
 
@@ -96,11 +151,13 @@ final class LookTests: XCTestCase {
         _ = try await web.evaluateJavaScript("runFrames(\(frames + 1)); true")
         // The knob turns on the browser's own clock; let it settle.
         if mode != .city { try await Task.sleep(for: .milliseconds(1200)) }
+        try await touch?.apply(to: web)
         let sun = try await web.evaluateJavaScript("[document.getElementById('sun-dot').getAttribute('cx'), document.getElementById('sun-dot').getAttribute('cy'), document.getElementById('sun-north').getAttribute('transform').match(/-?[\\d.]+/)[0]].map(Number)") as! [Double]
         let vars = try await web.evaluateJavaScript("(() => { const s = getComputedStyle(document.documentElement); return ['--light-angle','--light-x','--light-y','--light-opacity','--gloss-turn'].map(k => parseFloat(s.getPropertyValue(k))); })()")
         let light = try XCTUnwrap(vars as? [Double])
         let color = try await web.evaluateJavaScript("getComputedStyle(document.documentElement).getPropertyValue('--light-color').split(',').map(Number)") as! [Double]
-        let webPicture = try await web.takeSnapshot(configuration: nil)
+        // A snapshot can miss animated layers, so photograph the screen for touches instead.
+        let webPicture = touch == nil ? try await web.takeSnapshot(configuration: nil) : UIGraphicsImageRenderer(bounds: bounds).image { _ in web.drawHierarchy(in: bounds, afterScreenUpdates: true) }
 
         let model = DashboardModel(layout: GaugeLayout(savedSlots: slots, savedDecks: nil))
         model.window = page
@@ -110,6 +167,7 @@ final class LookTests: XCTestCase {
         model.light = GlassLight(angle: light[0], x: light[1] / 100, y: light[2] / 100, opacity: light[3], color: Color(.sRGB, red: color[0] / 255, green: color[1] / 255, blue: color[2] / 255), glossTurn: light[4])
         model.tick(0)
         for _ in 0..<frames { model.tick(0.016) }
+        touch?.apply(to: model)
         if mustCue { XCTAssertEqual(model.shown.shiftCue, .shift) }
         if page == .drive, slots == nil {
             let webTexts = try await web.evaluateJavaScript("['speed-number','tach-number','tach-gear','g-number'].map(id => document.querySelector(`[id$=\"--${id}\"]`).textContent)") as? [String]
@@ -119,11 +177,24 @@ final class LookTests: XCTestCase {
         let nativePicture = try await picture(of: model, size: Self.size)
         try save(webPicture, "\(name)-web")
         try save(nativePicture, "\(name)-native")
-        for (dial, area) in Self.parts(of: page).sorted(by: { $0.key < $1.key }) {
+        var parts = Self.parts(of: page)
+        if case .tap(let id) = touch {
+            // The large dial covers others, so look at it and at the title above it.
+            let c = DialDetail.centre(for: DialSpot.all(in: page).first { $0.id == id }!.centre)
+            parts = ["large dial": CGRect(x: c.x - 150, y: c.y - 150, width: 300, height: 300), "title": CGRect(x: c.x - 110, y: c.y - 178, width: 220, height: 22)]
+        }
+        for (dial, area) in parts.sorted(by: { $0.key < $1.key }) {
             let difference = try Self.difference(webPicture, nativePicture, in: area)
             print("LOOK \(name) \(dial) \(String(format: "%.2f", difference))")
             // Black on yellow is the strongest contrast here, and Safari leaves out that needle's shadow.
-            XCTAssertLessThan(difference, dial == "score" || dial == "footer" && warning != nil ? 3.5 : 2.5, "\(name): the \(dial) part no longer looks like the web design")
+            // Safari turns a dial without perspective (Chrome and the app show it), paints the large dial's glass flat,
+            // and its message while carrying is longer. These limits still catch a missing or misplaced dial.
+            let limit = switch touch {
+            case .tap: 4.0
+            case .drag(let slot, _, let hold): hold || Self.partNames[slot] == dial ? 7.0 : 2.5
+            case nil: dial == "score" || dial == "footer" && warning != nil ? 3.5 : 2.5
+            }
+            XCTAssertLessThan(difference, limit, "\(name): the \(dial) part no longer looks like the web design")
         }
     }
 

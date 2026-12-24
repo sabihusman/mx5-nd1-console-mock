@@ -146,6 +146,30 @@ final class WebParityTests: XCTestCase {
         for (a, result) in rows(web["swipe"]) { XCTAssertEqual(GaugeGesture.swipe(dx: number(a[0]), dy: number(a[1])), Int(number(result)), "\(a)") }
         for (a, result) in rows(web["hold"]) { XCTAssertEqual(GaugeGesture.isHold(dx: number(a[0]), dy: number(a[1]), milliseconds: number(a[2])), result as? Bool, "\(a)") }
         for (a, result) in rows(web["tap"]) { XCTAssertEqual(GaugeGesture.isTap(dx: number(a[0]), dy: number(a[1])), result as? Bool, "\(a)") }
+        for (a, result) in rows(web["window"]) { XCTAssertEqual(GaugeGesture.windowSwipe(dx: number(a[0]), dy: number(a[1]), milliseconds: number(a[2])), Int(number(result)), "\(a)") }
+    }
+
+    func testDialRollMatches() {
+        let web = fixture["roll"] as! Object
+        for (a, result) in rows(web["angle"]) { XCTAssertEqual(DialRoll.angle(along: number(a[0]), size: number(a[1])), number(result), accuracy: 1e-9) }
+        for (a, result) in rows(web["rest"]) { XCTAssertEqual(DialRoll.rest(angle: number(a[0]), velocity: number(a[1])), number(result), "\(a)") }
+        var roll = DialRoll(slot: .left, direction: 1, from: .speed, to: .coolant, size: 90)
+        for (step, expected) in zip(fixture["rollSteps"] as! [[Any]], web["path"] as! [[Any]]) {
+            if step[1] as! Bool { roll.settle(on: number(step[0])) } else { roll.drag(along: number(step[0])) }
+            roll.step(number(step[2]) / 1000)
+            XCTAssertEqual(roll.angle, number(expected[0]), accuracy: 1e-6)
+            XCTAssertEqual(roll.velocity, number(expected[1]), accuracy: 1e-5)
+        }
+    }
+
+    func testEnlargingMatches() {
+        let web = fixture["detail"] as! Object
+        for (a, result) in rows(web["place"]) {
+            let centre = DialDetail.centre(for: CGPoint(x: number(a[0]), y: number(a[1]))), expected = result as! [Any]
+            XCTAssertEqual(centre.x, number(expected[0]), accuracy: 1e-9)
+            XCTAssertEqual(centre.y, number(expected[1]), accuracy: 1e-9)
+        }
+        for (a, result) in rows(web["spring"]) { XCTAssertEqual(DialDetail.spring(number(a[0]), damping: number(a[1]), frequency: number(a[2])), number(result), accuracy: 1e-9) }
     }
 
     func testRoundingFollowsJavaScript() {

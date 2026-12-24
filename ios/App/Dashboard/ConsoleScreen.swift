@@ -9,16 +9,13 @@ struct ConsoleScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
-    /// The web design enlarges each window's contents by this much, rims and shadows included.
-    static let enlarged = 1.035
-
     var body: some View {
         GeometryReader { screen in
             let area = ConsolePage.frame(in: CGRect(origin: .zero, size: screen.size)), px = area.width / ConsolePage.canvas.width
             ZStack(alignment: .topLeading) {
                 Faceplate(px: px).equatable()
                 ZStack(alignment: .topLeading) {
-                    contents(px)
+                    dials(px)
                     if let warning = model.warning {
                         WarningBanner(warning: warning, px: px).frame(width: area.width, height: area.height - 22 * px, alignment: .bottom)
                     } else {
@@ -26,7 +23,19 @@ struct ConsoleScreen: View {
                             .frame(width: Footer.frame.width * px, height: Footer.frame.height * px)
                             .offset(x: Footer.frame.minX * px, y: Footer.frame.minY * px)
                     }
+                    // Everything above takes its touches through this; everything below has its own.
+                    TouchSurface(stage: model.stage, px: px, origin: area.origin)
+                        .frame(width: screen.size.width, height: screen.size.height)
+                        .offset(x: -area.minX, y: -area.minY)
+                        .accessibilityHidden(true)
+                    if model.window == .school {
+                        SchoolPanel(model: model)
+                            .environment(\.designPixel, px * DialSpot.enlarged)
+                            .offset(x: SchoolPanel.origin.x * px, y: SchoolPanel.origin.y * px)
+                    }
                     controls(px)
+                    if let detail = model.stage.detail { EnlargedDial(model: model, detail: detail, px: px) }
+                    CarriedDial(model: model, px: px)
                     if let notice = model.notice { Notice(text: notice, px: px).frame(width: area.width, height: area.height - 28 * px, alignment: .bottom) }
                 }
                 .frame(width: area.width, height: area.height, alignment: .topLeading)
@@ -41,63 +50,15 @@ struct ConsoleScreen: View {
         .onDisappear { model.stop() }
     }
 
-    // MARK: Dials
-
-    /// Left edge, top edge and diameter in design pixels.
-    private struct Spot { let x, y, d: Double }
-    private static let left = Spot(x: 49.91, y: 103.12, d: 210.72), centre = Spot(x: 290.78, y: 28.78, d: 282.55), right = Spot(x: 606, y: 103.12, d: 210.72)
-    private static let slots: [(slot: GaugeSlot, spot: Spot)] = [
-        (.left, left), (.center, centre), (.right, right),
-        (.miniLeft, Spot(x: 209.39, y: 16.59, d: 86.07)), (.miniRight, Spot(x: 575.53, y: 16.59, d: 86.07)),
-    ]
-
-    @ViewBuilder private func contents(_ px: CGFloat) -> some View {
-        switch model.window {
-        case .drive:
-            let width = Self.centre.d * Self.enlarged * px
+    @ViewBuilder private func dials(_ px: CGFloat) -> some View {
+        if model.window == .drive {
+            let centre = DialSpot.slot(.center), width = centre.width * px
             ShiftLights(lamps: model.shown.lamps)
                 .equatable()
                 .frame(width: width)
-                .offset(x: Self.centre.x * px, y: Self.centre.y * px - width * ShiftLights.rise / 300)
-            ForEach(Self.slots, id: \.slot) { slot, spot in
-                let kind = model.layout[slot], small = slot == .miniLeft || slot == .miniRight, deck = model.layout.deck(slot)
-                place(spot, px, style: small && kind == .trip && model.warning != nil ? .warning : kind.glass, rim: small ? 4 : 5, alert: isAlert(kind)) {
-                    ZStack {
-                        GaugeFace(kind: kind, model: model, small: small)
-                        DeckDots(count: deck.count, current: deck.firstIndex(of: kind) ?? 0, small: small).equatable()
-                    }
-                }
-            }
-        case .engine: three(px, .load, .coolant, .intake)
-        case .session:
-            place(Self.left, px) { GaugeFace(kind: .fuel, model: model) }
-            place(Self.centre, px) { TripComputerFace(text: model.text) }
-            place(Self.right, px, alert: isAlert(.battery)) { GaugeFace(kind: .battery, model: model) }
-        case .dynamics:
-            place(Spot(x: 45.77, y: 80.27, d: 248), px) { GaugeFace(kind: .brake, model: model) }
-            place(Spot(x: 308.66, y: 23.35, d: 248), px) { GaugeFace(kind: .steer, model: model) }
-            place(Spot(x: 571.55, y: 80.27, d: 248), px) { GaugeFace(kind: .wheels, model: model) }
-        case .school:
-            place(Spot(x: 60.26, y: 16.77, d: 305.76), px, style: .score) { ScoreFace(text: model.text) }
-            SchoolPanel(model: model)
-                .environment(\.designPixel, px * Self.enlarged)
-                .offset(x: SchoolPanel.origin.x * px, y: SchoolPanel.origin.y * px)
+                .offset(x: centre.x * px, y: centre.y * px - width * ShiftLights.rise / 300)
         }
-    }
-
-    @ViewBuilder private func three(_ px: CGFloat, _ a: GaugeKind, _ b: GaugeKind, _ c: GaugeKind) -> some View {
-        place(Self.left, px) { GaugeFace(kind: a, model: model) }
-        place(Self.centre, px, alert: isAlert(b)) { GaugeFace(kind: b, model: model) }
-        place(Self.right, px) { GaugeFace(kind: c, model: model) }
-    }
-
-    private func isAlert(_ kind: GaugeKind) -> Bool { model.warning?.gauge == kind }
-
-    private func place(_ spot: Spot, _ px: CGFloat, style: GlassStyle = .dark, rim: CGFloat = 5, alert: Bool = false, @ViewBuilder face: () -> some View) -> some View {
-        let middle = spot.x + spot.d * Self.enlarged / 2
-        return DialFrame(diameter: spot.d, light: model.light, shift: (middle / ConsolePage.canvas.width - 0.5) * 2, isMoving: model.isMoving, style: style, rim: rim, isAlert: alert, face: face)
-            .environment(\.designPixel, px * Self.enlarged)
-            .offset(x: spot.x * px, y: spot.y * px)
+        ForEach(DialSpot.all(in: model.window), id: \.id) { PlacedDial(model: model, spot: $0, px: px) }
     }
 
     // MARK: Controls
@@ -120,20 +81,6 @@ struct ConsoleScreen: View {
                 .offset(x: (cameraIsRight ? 14 : 849) * px, y: 165 * px)
         }
         .environment(\.designPixel, px)
-    }
-}
-
-/// Which dial of its stack a slot is showing.
-private struct DeckDots: View, Equatable {
-    let count, current: Int
-    let small: Bool
-    var body: some View {
-        DialCanvas { c in
-            for i in 0..<count {
-                c.fill(Dial.circle(CGPoint(x: 150 + (Double(i) - Double(count - 1) / 2) * 18, y: 290), small ? 6 : 3.5), with: .color(i == current ? Luce.yellow : Color(hex: 0x87928b, opacity: 0.4)))
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
 

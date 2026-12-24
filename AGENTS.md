@@ -48,5 +48,6 @@ UI mock of an instrument console for a 2016 MX-5 ND1 six-speed manual, with synt
 - Record every app decision in `DECISIONS.md`, newest last.
 - `ios/App/Core/` is the web app's logic ported to Swift, with no UI code. The web app stays the reference. After changing that logic in `dist/dashboard.html`, run `node ios/Tools/make-fixtures.cjs`, then make `ios/App/Core/` pass the app's tests against the new fixture. `--check` reports whether the fixture is out of date.
 - `ios/App/Dashboard/` is the native SwiftUI drawing. `ios/Tests/LookTests.swift` compares it with the web page picture for picture; set `TEST_RUNNER_MX5_LOOKS` to a folder to keep the pictures, and look at them, since a small average difference can hide a visible flaw. Debug builds show it with the launch argument `-MX5Native YES`, plus `-MX5Window <drive|engine|session|dynamics|school>` to pick the window.
+- `ios/App/Dashboard/DialStage.swift` handles every touch on the dials and the dash, and `ios/App/Core/DialMap.swift` says where each window's dials sit. Test a gesture by calling `DialStage` as `ios/Tests/TouchTests.swift` does.
 - `ios/project.yml` is the source of the Xcode project; run `xcodegen` in `ios/` after adding, removing or renaming a file.
 - Pushes that touch only `ios/` do not redeploy the website. Changes elsewhere on `main` still do.

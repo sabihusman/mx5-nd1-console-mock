@@ -3,6 +3,25 @@ import Foundation
 /// Every dial that can sit in a Driving slot. Raw values match the web app's saved layout.
 enum GaugeKind: String, CaseIterable, Codable {
     case speed, rpm, load, coolant, intake, fuel, battery, gforce, brake, steer, wheels, trip, rev, power
+
+    var name: String {
+        switch self {
+        case .speed: "Road speed"
+        case .rpm: "Engine speed"
+        case .load: "Engine load"
+        case .coolant: "Coolant temperature"
+        case .intake: "Intake air temperature"
+        case .fuel: "Fuel reserve"
+        case .battery: "Battery voltage"
+        case .gforce: "G force"
+        case .brake: "Brake pressure"
+        case .steer: "Steering and yaw"
+        case .wheels: "Individual wheel speeds"
+        case .trip: "Trip summary"
+        case .rev: "Rev match score"
+        case .power: "Estimated power and torque"
+        }
+    }
 }
 
 enum GaugeSlot: String, CaseIterable, Codable {
@@ -68,5 +87,11 @@ struct GaugeLayout: Equatable {
 enum GaugeGesture {
     static func swipe(dx: Double, dy: Double) -> Int { abs(dx) >= 24 && abs(dx) > abs(dy) * 1.25 ? (dx < 0 ? 1 : -1) : 0 }
     static func isHold(dx: Double, dy: Double, milliseconds: Double) -> Bool { milliseconds >= 400 && hypot(dx, dy) <= 8 }
+    /// A swipe across the dash: 40 points, or a shorter quick flick.
+    static func windowSwipe(dx: Double, dy: Double, milliseconds: Double) -> Int {
+        guard milliseconds >= 0 else { return 0 }
+        let x = abs(dx), isFlick = x >= 24 && milliseconds <= 220 && x / max(milliseconds, 1) >= 0.25
+        return x > abs(dy) * 1.25 && (x >= 40 || isFlick) ? (dx < 0 ? 1 : -1) : 0
+    }
     static func isTap(dx: Double, dy: Double) -> Bool { hypot(dx, dy) <= 10 }
 }

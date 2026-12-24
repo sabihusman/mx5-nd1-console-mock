@@ -13,12 +13,14 @@ struct SchoolPanel: View {
             Downshifts(shifts: Array(model.shown.downshifts.prefix(3)))
                 .frame(width: 397.25 * px, height: 166 * px)
                 .offset(y: 92 * px)
+                .allowsHitTesting(false) // swipes here change window
             (Text(tipTitle).foregroundStyle(Color(hex: 0xb5c0a7)) + Text(" · " + model.shown.mode.tip))
                 .font(.custom("Helvetica Neue", fixedSize: 12 * px))
                 .lineSpacing(3 * px)
                 .foregroundStyle(Color(hex: 0xb4c2a9))
                 .frame(width: 397.25 * px, alignment: .leading)
                 .offset(y: 265.6 * px)
+                .allowsHitTesting(false)
         }
     }
 

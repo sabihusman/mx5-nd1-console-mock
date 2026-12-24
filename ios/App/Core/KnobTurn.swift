@@ -42,8 +42,10 @@ struct KnobTurn {
     }
 
     /// A CSS cubic-bezier curve.
-    private static func ease(_ x: Double, _ c: (Double, Double, Double, Double)) -> Double {
+    static func ease(_ x: Double, _ c: (Double, Double, Double, Double)) -> Double {
         func bezier(_ t: Double, _ a: Double, _ b: Double) -> Double { 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t }
+        if x <= 0 { return 0 }
+        if x >= 1 { return 1 }
         var low = 0.0, high = 1.0
         for _ in 0..<24 {
             let t = (low + high) / 2

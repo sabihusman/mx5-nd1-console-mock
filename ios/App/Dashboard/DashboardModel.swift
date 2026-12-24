@@ -12,14 +12,18 @@ final class DashboardModel {
     /// False while the mode knob is turning; its label lights once it drops into place.
     private(set) var knobHasLanded = true
     private(set) var notice: String?
-    private(set) var layout: GaugeLayout
-    var window = ConsoleWindow.drive
+    let stage: DialStage
+    var layout: GaugeLayout { stage.layout }
+    var window: ConsoleWindow {
+        get { stage.window }
+        set { stage.window = newValue }
+    }
     private(set) var trail: [CGPoint] = []
     var unit = SpeedUnit.mph
     var light = GlassLight()
     var compass = SunCompass.Reading()
 
-    @ObservationIgnored var reducesMotion = false
+    @ObservationIgnored var reducesMotion = false { didSet { stage.reducesMotion = reducesMotion } }
     @ObservationIgnored private var drive: DriveSimulation
     @ObservationIgnored private var tach = Needle(angle: Needle.tach.rest)
     @ObservationIgnored private var speed = Needle(angle: Needle.speed.rest)
@@ -38,14 +42,20 @@ final class DashboardModel {
     private static let modeKey = "mx5-study-mode"
 
     /// Without `defaults`, nothing is read or saved.
-    init(mode: DriveMode? = nil, layout: GaugeLayout = .standard, defaults: UserDefaults? = nil) {
+    init(mode: DriveMode? = nil, layout: GaugeLayout? = nil, defaults: UserDefaults? = nil) {
         let saved = defaults?.string(forKey: Self.modeKey).flatMap(DriveMode.init)
         let drive = DriveSimulation(mode: mode ?? saved ?? .city)
         self.drive = drive
-        self.layout = layout
+        stage = DialStage(layout: layout, defaults: defaults)
         self.defaults = defaults
         shown = drive
         knobAngle = KnobTurn.angle(for: drive.mode)
+        stage.say = { [weak self] in self?.announce($0) }
+    }
+
+    private func announce(_ message: String) {
+        notice = message
+        noticeLeft = 3.8
     }
 
     /// Changes the driving mode, which restarts the drive with that mode's own run.
@@ -60,8 +70,7 @@ final class DashboardModel {
             turn = (KnobTurn(from: from, to: to), 0)
             knobHasLanded = false
         }
-        notice = mode.changeNotice
-        noticeLeft = 3.8
+        announce(mode.changeNotice)
     }
 
     private func stepKnob(_ seconds: Double) {
@@ -95,6 +104,7 @@ final class DashboardModel {
         speed.step(to: speedTarget, dt: dt, feel: Needle.speed)
         load.step(to: loadTarget, dt: dt, feel: Needle.load)
         stepKnob(dt)
+        stage.tick(max(0, seconds))
         if notice != nil {
             noticeLeft -= seconds
             if noticeLeft <= 0 { notice = nil }
