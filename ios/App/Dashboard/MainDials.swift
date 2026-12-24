@@ -7,14 +7,14 @@ struct TachDial: View {
         let shown = model.shown, cue = shown.shiftCue == .shift, text = model.text
         ZStack {
             TachFace()
-            CueFade(cue: cue) { TachScale(color: $0 ? Luce.clutch : Luce.yellow) }
+            CueFade(cue: cue) { TachScale(color: $0 ? Luce.cue : Luce.yellow, line: $0 ? Luce.cue : Luce.Line.yellow) }
             CueFade(cue: cue) { green in
-                Reading(text: text.rpm, size: 64, baseline: 173, color: green ? Luce.clutch : Luce.ink)
+                Reading(text: text.rpm, size: 64, baseline: 173, color: green ? Luce.cue : Luce.ink)
             }
             Reading(text: shown.gearLabel, size: 36, baseline: 229, color: shown.readings.clutch ? Luce.clutch : Luce.yellow, isMain: false)
             Reading(text: text.gearCaption, size: 11, baseline: 257, color: Luce.muted, tracking: 1.4, isMain: false)
             if let target = shown.blipTarget { TargetMark(angle: -136 + Double(target) / 8000 * 272) }
-            TachNeedle(model: model, color: cue || shown.readings.clutch ? Luce.clutch : Luce.yellow)
+            TachNeedle(model: model, color: cue || shown.readings.clutch ? Luce.clutch : TachNeedle.resting)
             NeedleHub(light: model.light)
         }
         .accessibilityElement()
@@ -54,12 +54,12 @@ struct GForceDial: View {
                 func point(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: 150 + x * 91, y: 150 - y * 91) }
                 func circle(_ p: CGPoint, _ r: Double) -> Path { Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)) }
                 let now = point(r.gx, r.gy)
-                c.stroke(circle(point(peak.x, peak.y), 6.5), with: .color(Luce.orange.opacity(0.9)), lineWidth: 1.3)
-                c.stroke(Path { $0.addLines(trail.map { point($0.x, $0.y) }) }, with: .color(Luce.orange.opacity(0.28)), lineWidth: 1.5)
-                c.stroke(Path { $0.move(to: Dial.centre); $0.addLine(to: now) }, with: .color(Luce.orange), lineWidth: 1)
-                c.fill(circle(now, 11), with: .color(Luce.orange.opacity(0.1)))
-                c.fill(circle(now, 4.5), with: .color(Luce.orange))
-                c.stroke(circle(now, 4.5), with: .color(Color(hex: 0xf9dfbb)), lineWidth: 1)
+                c.stroke(circle(point(peak.x, peak.y), 6.5), with: .color(Luce.Lamp.orange.opacity(0.9)), lineWidth: 1.3)
+                c.stroke(Path { $0.addLines(trail.map { point($0.x, $0.y) }) }, with: .color(Luce.Lamp.orange.opacity(0.28)), lineWidth: 1.5)
+                c.stroke(Path { $0.move(to: Dial.centre); $0.addLine(to: now) }, with: .color(Luce.Lamp.orange), lineWidth: 1)
+                c.fill(circle(now, 11), with: .color(Luce.Lamp.orange.opacity(0.1)))
+                c.fill(circle(now, 4.5), with: .color(Luce.Lamp.orange))
+                c.stroke(circle(now, 4.5), with: .color(Color(dark: 0xf9dfbb, light: 0x9b4b15)), lineWidth: 1)
                 c.label(text.peakG, x: 208, y: 97, .plain(small ? 24 : 15), color: Luce.muted)
                 c.label(text.g, x: 150, y: 272, .plain(small ? 48 : 31), color: Luce.ink)
             }
@@ -142,27 +142,27 @@ private struct Reading: View, Equatable {
 }
 
 private struct TachScale: View, Equatable {
-    let color: Color
+    let color, line: Color
     var body: some View {
         DialCanvas { c in
-            c.scale(TachFace.scale(color), red: false)
+            c.scale(TachFace.scale(color, line), red: false)
             c.label("RPM", x: 150, y: 82, .rounded(13), color: color, tracking: 2.4)
         }
     }
 }
 
 private struct TachFace: View {
-    static func scale(_ color: Color) -> GraphicsContext.Scale { .init(max: 8, step: 0.1, major: 1, font: 21, color: color, redFrom: 6.5) }
+    static func scale(_ color: Color, _ line: Color) -> GraphicsContext.Scale { .init(max: 8, step: 0.1, major: 1, font: 21, color: color, line: line, redFrom: 6.5) }
     var body: some View {
         DialCanvas { c in
             c.stroke(Dial.arc(137, -136, 136), with: .color(Color(hex: 0x202723)), lineWidth: 1)
             c.stroke(Dial.arc(134, 98, 136), with: .color(Luce.red), lineWidth: 4)
-            c.scale(Self.scale(Luce.yellow), red: true)
+            c.scale(Self.scale(Luce.yellow, Luce.Line.yellow), red: true)
             c.label("× 1000", x: 150, y: 97, .rounded(10), color: Luce.muted, tracking: 1.5)
             c.window(y: 118, width: ReadingWindow.tachWidth, height: 64, corner: 12)
             let gear = Path(roundedRect: CGRect(x: 127, y: 195, width: 46, height: 42), cornerRadius: 3, style: .circular)
-            c.fill(gear, with: .color(Color(hex: 0x121711)))
-            c.stroke(gear, with: .color(Color(hex: 0x8d8e65)), lineWidth: 0.8)
+            c.fill(gear, with: .color(Color(dark: 0x121711, light: 0xf5edcf)))
+            c.stroke(gear, with: .color(Color(dark: 0x8d8e65, light: 0x9b6416)), lineWidth: 0.8)
         }
     }
 }
@@ -182,12 +182,13 @@ private struct TargetMark: View {
 private struct TachNeedle: View {
     let model: DashboardModel
     let color: Color
+    static let resting = Color(dark: 0xfee678, light: 0x91062a)
     var body: some View { NeedleView(angle: model.tachAngle, color: color, length: 116, width: 2.4, tail: 1) }
 }
 
 private struct SpeedNeedle: View {
     let model: DashboardModel
-    var body: some View { NeedleView(angle: model.speedAngle, color: Luce.orange, length: 124, width: 3.3, tail: 12) }
+    var body: some View { NeedleView(angle: model.speedAngle, color: Luce.Lamp.orange, length: 124, width: 3.3, tail: 12) }
 }
 
 private struct SpeedFace: View, Equatable {
@@ -195,7 +196,7 @@ private struct SpeedFace: View, Equatable {
     var body: some View {
         DialCanvas { c in
             let mph = unit == .mph
-            c.scale(.init(max: mph ? 160 : 260, step: mph ? 2 : 5, major: mph ? 20 : 40, start: -132, end: 132, radius: 132, labelRadius: 111, font: 19, color: Luce.ink), red: false)
+            c.scale(.init(max: mph ? 160 : 260, step: mph ? 2 : 5, major: mph ? 20 : 40, start: -132, end: 132, radius: 132, labelRadius: 111, font: 19, color: Luce.ink, line: Luce.Line.ink), red: false)
             c.window(y: 110, width: ReadingWindow.speedWidth, height: 80, corner: 14)
             c.label(unit.rawValue, x: 150, y: 203.9, .rounded(15), color: Luce.muted, tracking: 1)
             c.label("E", x: 60, y: 263, .rounded(13), color: Luce.muted)
@@ -210,10 +211,10 @@ private struct FuelArc: View {
     var body: some View {
         DialCanvas { c in
             c.stroke(Dial.arc(119, 215, 145), with: .color(Color(hex: 0x25372b)), lineWidth: 7)
-            c.stroke(Dial.arc(119, 215, 215 - percent / 100 * 70), with: .color(Luce.green), lineWidth: 7)
+            c.stroke(Dial.arc(119, 215, 215 - percent / 100 * 70), with: .color(Luce.Line.green), lineWidth: 7)
             for i in 0...43 { c.stroke(Dial.tick(145 + Double(i) * 1.6, 115, 123), with: .color(Color(hex: 0x050807)), lineWidth: 0.8) }
             c.stroke(Dial.tick(215, 111, 128), with: .color(Luce.red), lineWidth: 2)
-            c.stroke(Dial.tick(145, 111, 128), with: .color(Luce.ink), lineWidth: 2)
+            c.stroke(Dial.tick(145, 111, 128), with: .color(Luce.Line.ink), lineWidth: 2)
             c.label(label, x: 150, y: 251, .rounded(15), color: Luce.green, tracking: 0.6)
         }
     }
@@ -226,7 +227,7 @@ private struct GForceFace: View {
             func line(_ a: CGPoint, _ b: CGPoint) -> Path { Path { $0.move(to: a); $0.addLine(to: b) } }
             for i in -10...10 {
                 let v = Double(i) / 10, p = 150 + v * 91, big = i % 5 == 0, half: Double = big ? 6 : 3
-                let color = big ? Luce.yellow : Color(hex: 0x626262), width = big ? 1.2 : 0.7
+                let color = big ? Luce.Line.yellow : Color(hex: 0x626262), width = big ? 1.2 : 0.7
                 c.stroke(line(CGPoint(x: p, y: 150 - half), CGPoint(x: p, y: 150 + half)), with: .color(color), lineWidth: width)
                 c.stroke(line(CGPoint(x: 150 - half, y: p), CGPoint(x: 150 + half, y: p)), with: .color(color), lineWidth: width)
                 if big, i != 0 {
@@ -236,11 +237,11 @@ private struct GForceFace: View {
                 }
             }
             let box = Path { $0.addLines([CGPoint(x: 58, y: 58), CGPoint(x: 58, y: 242), CGPoint(x: 242, y: 242), CGPoint(x: 242, y: 58)]); $0.closeSubpath() }
-            c.stroke(box, with: .color(Color(hex: 0x3d3d3d)), style: StrokeStyle(lineWidth: 0.6, dash: [1, 5]))
+            c.stroke(box, with: .color(Color(dark: 0x3d3d3d, light: 0xacb3aa)), style: StrokeStyle(lineWidth: 0.6, dash: [1, 5]))
             for p in [104.0, 196] {
                 let dash = StrokeStyle(lineWidth: 0.5, dash: [2, 5])
-                c.stroke(line(CGPoint(x: p, y: 58), CGPoint(x: p, y: 242)), with: .color(Color(hex: 0x353535)), style: dash)
-                c.stroke(line(CGPoint(x: 58, y: p), CGPoint(x: 242, y: p)), with: .color(Color(hex: 0x353535)), style: dash)
+                c.stroke(line(CGPoint(x: p, y: 58), CGPoint(x: p, y: 242)), with: .color(Color(dark: 0x353535, light: 0xacb3aa)), style: dash)
+                c.stroke(line(CGPoint(x: 58, y: p), CGPoint(x: 242, y: p)), with: .color(Color(dark: 0x353535, light: 0xacb3aa)), style: dash)
             }
             c.label("G", x: 92, y: 81, .plain(small ? 24 : 15), color: Luce.muted)
             c.label("FORCE", x: 92, y: 97, .plain(small ? 18 : 12), color: Luce.muted, tracking: 1)

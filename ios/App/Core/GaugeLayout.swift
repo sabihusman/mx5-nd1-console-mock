@@ -70,6 +70,20 @@ struct GaugeLayout: Equatable {
         self = GaugeLayout(savedSlots: Self.names(slots.merging([slot: kind]) { $1 }), savedDecks: savedDecks)
     }
 
+    /// Adds a dial to the ones a slot turns through, or takes it out. A slot keeps between one and four.
+    mutating func toggle(_ kind: GaugeKind, in slot: GaugeSlot) {
+        var deck = deck(slot)
+        if let index = deck.firstIndex(of: kind) {
+            guard deck.count > 1 else { return }
+            deck.remove(at: index)
+            if self[slot] == kind { slots[slot] = deck[0] }
+        } else {
+            guard deck.count < Self.deckLimit else { return }
+            deck.append(kind)
+        }
+        decks[slot] = deck
+    }
+
     mutating func turn(_ slot: GaugeSlot, by direction: Int) {
         guard direction != 0 else { return }
         let deck = deck(slot), index = deck.firstIndex(of: self[slot]) ?? 0

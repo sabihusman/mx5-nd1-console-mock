@@ -13,6 +13,9 @@ final class DialStage {
     /// Two dials flying to each other's places.
     private(set) var swap: (a: GaugeSlot, b: GaugeSlot, elapsed: Double)?
 
+    /// Dials lift at the first touch, without holding, until this is turned off or the window changes.
+    var isArranging = false
+
     @ObservationIgnored var reducesMotion = false
     @ObservationIgnored var say: (String) -> Void = { _ in }
     @ObservationIgnored private var press: Press?
@@ -35,7 +38,7 @@ final class DialStage {
         defaults.set(String(decoding: data, as: UTF8.self), forKey: Self.layoutKey)
     }
 
-    private func reset() { press = nil; roll = nil; lift = nil; swap = nil; detail = nil }
+    private func reset() { press = nil; roll = nil; lift = nil; swap = nil; detail = nil; isArranging = false }
 
     // MARK: Touches, in design pixels and seconds
 
@@ -51,6 +54,7 @@ final class DialStage {
     func touchBegan(at point: CGPoint, time: TimeInterval) {
         guard detail == nil else { return }
         press = Press(start: point, began: time, spot: DialSpot.hit(point, in: window))
+        if isArranging { pickUp() }
     }
 
     func touchMoved(to point: CGPoint, time: TimeInterval) {
@@ -78,7 +82,7 @@ final class DialStage {
     func touchEnded(at point: CGPoint, time: TimeInterval) {
         if press?.mode != .turning { touchMoved(to: point, time: time) }
         guard let p = press else { return }
-        press = nil
+        defer { press = nil }
         let dx = point.x - p.start.x, dy = point.y - p.start.y
         switch p.mode {
         case .undecided: if p.mayTap, let spot = p.spot { open(spot) }
@@ -126,6 +130,25 @@ final class DialStage {
         if done.isSettling, done.turns { turnOnce(done.slot, by: done.direction) }
     }
 
+    // MARK: Changes from the settings
+
+    func place(_ kind: GaugeKind, in slot: GaugeSlot) { change { $0.place(kind, in: slot) } }
+    func toggle(_ kind: GaugeKind, in slot: GaugeSlot) { change { $0.toggle(kind, in: slot) } }
+    func restoreLayout() {
+        change { $0 = .standard }
+        say("Default gauge positions and swipe choices restored.")
+    }
+    /// For VoiceOver, which cannot drag.
+    func swapStacks(_ a: GaugeSlot, _ b: GaugeSlot) {
+        change { $0.swap(a, b) }
+        say("Gauge stacks swapped. Each fits its new position.")
+    }
+    private func change(_ edit: (inout GaugeLayout) -> Void) {
+        reset()
+        edit(&layout)
+        save()
+    }
+
     func turnOnce(_ slot: GaugeSlot, by way: Int) {
         layout.turn(slot, by: way)
         save()
@@ -159,6 +182,7 @@ final class DialStage {
     private func drop() {
         guard let carried = lift else { return }
         lift = nil
+        if isArranging, press?.isStill == true { return }
         guard let target = carried.target else { return say("Layout unchanged. Drop onto another dial.") }
         layout.swap(carried.slot, target)
         save()

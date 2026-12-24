@@ -30,8 +30,8 @@ struct Footer: View {
             c.scaleBy(x: size.width / Self.frame.width, y: size.width / Self.frame.width)
             c.translateBy(x: -Self.frame.minX, y: -Self.frame.minY)
             // An engraved groove.
-            c.fill(Path(CGRect(x: 59, y: 346, width: 756, height: 1)), with: .color(Color(hex: 0x0b0d0e)))
-            c.fill(Path(CGRect(x: 59, y: 347, width: 756, height: 1)), with: .color(.white.opacity(0.07)))
+            c.fill(Path(CGRect(x: 59, y: 346, width: 756, height: 1)), with: .color(Color(dark: 0x0b0d0e, light: 0x747e75, lightOpacity: 1.0 / 3)))
+            c.fill(Path(CGRect(x: 59, y: 347, width: 756, height: 1)), with: .color(Color(dark: 0xffffff, light: 0xffffff, opacity: 0.07, lightOpacity: 0)))
 
             let gap = tight ? 16.0 : 26, inner = 7.0
             let small = Lettering.plain(engine ? 12 : 11), large = Lettering.plain(engine ? 18 : 17), baseline = engine ? 370.4 : 370.0
@@ -46,16 +46,16 @@ struct Footer: View {
             for (i, item) in items.enumerated() {
                 switch item {
                 case let .value(name, value, extra):
-                    var at = x + c.label(name, x: x, y: baseline, small, color: engine ? Luce.ink : Color(hex: 0xa9b1aa), tracking: 1.1, align: .leading) + inner
-                    if !value.isEmpty { at += c.label(value, x: at, y: baseline, large, color: Color(hex: 0xe6eadf), align: .leading) }
-                    if !extra.isEmpty { c.label(extra, x: at, y: baseline, small, color: Color(hex: 0xa9b1aa), align: .leading) }
+                    var at = x + c.label(name, x: x, y: baseline, small, color: Color(dark: engine ? 0xcacaca : 0xa9b1aa, light: 0x454d47), tracking: 1.1, align: .leading) + inner
+                    if !value.isEmpty { at += c.label(value, x: at, y: baseline, large, color: Color(dark: 0xe6eadf, light: 0x18181a), align: .leading) }
+                    if !extra.isEmpty { c.label(extra, x: at, y: baseline, small, color: Color(dark: 0xa9b1aa, light: 0x454d47), align: .leading) }
                 case let .clutch(pressed):
-                    let color = pressed ? Luce.clutch : Luce.yellow
-                    c.fill(Path(ellipseIn: CGRect(x: x, y: 362.75, width: 5, height: 5)), with: .color(color))
+                    let color = pressed ? Luce.clutch : Color(dark: 0xfee678, light: 0x9b6416)
+                    c.fill(Path(ellipseIn: CGRect(x: x, y: 362.75, width: 5, height: 5)), with: .color(pressed ? Luce.clutch : Luce.Lamp.yellow))
                     c.label(pressed ? "CLUTCH PRESSED" : "CLUTCH RELEASED", x: x + 11, y: 367.75, small, color: color, tracking: 1.1, align: .leading)
                 }
                 x += width(of: item) + gap
-                if i < items.count - 1 { c.fill(Path(CGRect(x: x, y: 355, width: 1, height: 18)), with: .color(Color(hex: 0x2b302c))) }
+                if i < items.count - 1 { c.fill(Path(CGRect(x: x, y: 355, width: 1, height: 18)), with: .color(Color(dark: 0x2b302c, light: 0x747e75, lightOpacity: 1.0 / 3))) }
                 x += 1 + gap
             }
         }
@@ -80,15 +80,15 @@ struct WindowDots: View, Equatable {
             for (i, w) in ConsoleWindow.allCases.enumerated() {
                 let y = 2 + Double(i) * 15
                 func hole(_ dy: Double) -> Path { Path(ellipseIn: CGRect(x: 2, y: y + dy, width: 8, height: 8)) }
-                c.fill(hole(-0.8), with: .color(.black))
-                c.fill(hole(0.9), with: .color(Color(hex: 0x8a9591, opacity: 0.65)))
-                if w == window { c.fill(hole(0), with: .color(Color(hex: 0xffe77c))); continue }
-                c.fill(hole(0), with: .radialGradient(Gradient(colors: [Color(hex: 0x1c2626), Color(hex: 0x090d0e)]), center: CGPoint(x: 6, y: y + 5.1), startRadius: 0, endRadius: 6.5))
+                c.fill(hole(-0.8), with: .color(Color(dark: 0, light: 0x7b837d)))
+                c.fill(hole(0.9), with: .color(Color(dark: 0x8a9591, light: 0xffffff, opacity: 0.65, lightOpacity: 1)))
+                if w == window { c.fill(hole(0), with: .color(Color(dark: 0xffe77c, light: 0xd2901f))); continue }
+                c.fill(hole(0), with: .radialGradient(Gradient(colors: [Color(dark: 0x1c2626, light: 0x454c47), Color(dark: 0x090d0e, light: 0x454c47)]), center: CGPoint(x: 6, y: y + 5.1), startRadius: 0, endRadius: 6.5))
                 // Shadow under the upper lip.
                 var lip = c
                 lip.clip(to: hole(0))
                 lip.addFilter(.blur(radius: 0.8 * k))
-                lip.fill(Path { $0.addRect(CGRect(x: -4, y: y - 6, width: 20, height: 22)); $0.addPath(hole(2.4)) }, with: .color(.black.opacity(0.93)), style: FillStyle(eoFill: true))
+                lip.fill(Path { $0.addRect(CGRect(x: -4, y: y - 6, width: 20, height: 22)); $0.addPath(hole(2.4)) }, with: .color(Color(dark: 0, light: 0, opacity: 0.93, lightOpacity: 0.6)), style: FillStyle(eoFill: true))
             }
         }
         .accessibilityHidden(true)

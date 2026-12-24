@@ -26,10 +26,12 @@
 		5A0A78C9729602149AE99696 /* DriveMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08614DDF815F32462A20E20E /* DriveMode.swift */; };
 		5E70C0F52B107F7079F154E2 /* DashboardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67B928E67FCA9F7A603673E3 /* DashboardModel.swift */; };
 		5F1BCD922777CEC329C452A7 /* PhoneSky.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18AB92F972E8DC53A7889D3 /* PhoneSky.swift */; };
+		65BDAAC544E1302DA25566B9 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33FA036ECE4E4E2E8419706B /* SettingsTests.swift */; };
 		6B69F1EFC5BE779603AF45F9 /* WebMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB4997FA5EFB116F7D07964 /* WebMath.swift */; };
 		6FE26C2026B92E437E56200B /* GaugeLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F58DA09152A3A4F4038876E /* GaugeLayout.swift */; };
 		779304F9695AB6095DDC41DD /* SchoolPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B78D1B7E8FC807DF202ED278 /* SchoolPanel.swift */; };
 		79343F448A6EE3C139A48A3A /* SunLight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77FFC55D38F456DF06E15D74 /* SunLight.swift */; };
+		7F992683087A46BFCC2FCC11 /* LookComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C474ED803E6BAFDF9897A5 /* LookComparison.swift */; };
 		82AD7ADE9C4BFA069D5B3DFD /* PhoneTilt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F904630F273E824FB1155D7D /* PhoneTilt.swift */; };
 		851213D549D491F299A2C70E /* DriveRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C3CB4C8FEFD1D4641A3F6AF /* DriveRules.swift */; };
 		887A7963548596476EB107E2 /* DialMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC100BEDE236D599DFA85CB9 /* DialMap.swift */; };
@@ -43,6 +45,7 @@
 		D6B8C2589ECD94E2324407C5 /* KnobTurn.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2A1988869BD90BEAC8648A8 /* KnobTurn.swift */; };
 		DC9DA0444DB89B469555FDAA /* LookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C7AD2CA54FBB94598BAF80F /* LookTests.swift */; };
 		E31662B6F0C0D8845B3E4C0F /* OneShotLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B66FC68D67DDA0A8EEEBFDE8 /* OneShotLocation.swift */; };
+		EB766BA5BEC62EDA6173F9A3 /* SettingsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D4BCE4505432D5A3F6C0035 /* SettingsPanel.swift */; };
 		F445439AB0515D5E569D1867 /* Footer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B837BFB5E6328CA3D5E3E8 /* Footer.swift */; };
 /* End PBXBuildFile section */
 
@@ -61,6 +64,7 @@
 		08614DDF815F32462A20E20E /* DriveMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveMode.swift; sourceTree = "<group>"; };
 		08975562D49626070E158055 /* ConsoleScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleScreen.swift; sourceTree = "<group>"; };
 		0C3CB4C8FEFD1D4641A3F6AF /* DriveRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveRules.swift; sourceTree = "<group>"; };
+		0D4BCE4505432D5A3F6C0035 /* SettingsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPanel.swift; sourceTree = "<group>"; };
 		1851283C31A0012E4DCA6E1A /* dashboard.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = dashboard.html; sourceTree = "<group>"; };
 		1BE35343EDD60938D92BA111 /* MX5ConsoleTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MX5ConsoleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C5EDD666846F19C2D2D8333 /* TouchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchTests.swift; sourceTree = "<group>"; };
@@ -68,6 +72,7 @@
 		2BC1C710EADE727AABCA7AEB /* DialMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialMotion.swift; sourceTree = "<group>"; };
 		2DB4997FA5EFB116F7D07964 /* WebMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebMath.swift; sourceTree = "<group>"; };
 		320169745149D7F932C2AE6D /* DemoRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRun.swift; sourceTree = "<group>"; };
+		33FA036ECE4E4E2E8419706B /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
 		349033307997A5146AE9EEFA /* DialViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialViews.swift; sourceTree = "<group>"; };
 		3C7AD2CA54FBB94598BAF80F /* LookTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookTests.swift; sourceTree = "<group>"; };
 		3DCDF7B3892249F55BC4EDD0 /* DialFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialFrame.swift; sourceTree = "<group>"; };
@@ -83,6 +88,7 @@
 		67B928E67FCA9F7A603673E3 /* DashboardModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardModel.swift; sourceTree = "<group>"; };
 		77E45ACF756A1334AB0CCE17 /* OtherDials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtherDials.swift; sourceTree = "<group>"; };
 		77FFC55D38F456DF06E15D74 /* SunLight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SunLight.swift; sourceTree = "<group>"; };
+		89C474ED803E6BAFDF9897A5 /* LookComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookComparison.swift; sourceTree = "<group>"; };
 		A2A1988869BD90BEAC8648A8 /* KnobTurn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnobTurn.swift; sourceTree = "<group>"; };
 		A2C8FF3EAA3937AB56EDCB90 /* ConsoleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleTests.swift; sourceTree = "<group>"; };
 		A45FF24E2441B5820329C510 /* DialStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialStage.swift; sourceTree = "<group>"; };
@@ -105,7 +111,9 @@
 			isa = PBXGroup;
 			children = (
 				A2C8FF3EAA3937AB56EDCB90 /* ConsoleTests.swift */,
+				89C474ED803E6BAFDF9897A5 /* LookComparison.swift */,
 				3C7AD2CA54FBB94598BAF80F /* LookTests.swift */,
+				33FA036ECE4E4E2E8419706B /* SettingsTests.swift */,
 				1C5EDD666846F19C2D2D8333 /* TouchTests.swift */,
 				D38914BB70DD2B5EA8DA798C /* WebParityTests.swift */,
 				96CDD0F948FF5CA73A89DEF6 /* Fixtures */,
@@ -165,6 +173,7 @@
 				54F7BAA09C96E5A6D0C2403F /* NeedleView.swift */,
 				77E45ACF756A1334AB0CCE17 /* OtherDials.swift */,
 				B78D1B7E8FC807DF202ED278 /* SchoolPanel.swift */,
+				0D4BCE4505432D5A3F6C0035 /* SettingsPanel.swift */,
 			);
 			path = Dashboard;
 			sourceTree = "<group>";
@@ -316,7 +325,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				14A4794CC12F06B3402D24EF /* ConsoleTests.swift in Sources */,
+				7F992683087A46BFCC2FCC11 /* LookComparison.swift in Sources */,
 				DC9DA0444DB89B469555FDAA /* LookTests.swift in Sources */,
+				65BDAAC544E1302DA25566B9 /* SettingsTests.swift in Sources */,
 				2BC530B12324F967E2F471CB /* TouchTests.swift in Sources */,
 				0A7A3D7691C765756BD4E761 /* WebParityTests.swift in Sources */,
 			);
@@ -354,6 +365,7 @@
 				82AD7ADE9C4BFA069D5B3DFD /* PhoneTilt.swift in Sources */,
 				C6C6A05CF3CBE0A7D85B19E1 /* ReadingText.swift in Sources */,
 				779304F9695AB6095DDC41DD /* SchoolPanel.swift in Sources */,
+				EB766BA5BEC62EDA6173F9A3 /* SettingsPanel.swift in Sources */,
 				79343F448A6EE3C139A48A3A /* SunLight.swift in Sources */,
 				6B69F1EFC5BE779603AF45F9 /* WebMath.swift in Sources */,
 			);

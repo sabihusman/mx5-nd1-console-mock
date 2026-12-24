@@ -98,7 +98,8 @@ struct SunLight {
     }
     enum Tone { case day, low, night }
 
-    private static let strength = 0.45
+    static let usualStrength = 0.45
+    var strength = SunLight.usualStrength
     private(set) var motion = ReflectionMotion()
     private(set) var tone = Tone.day
     private(set) var elevation = 45.0
@@ -128,7 +129,7 @@ struct SunLight {
         }
         let phi = atan2(across, max(up, 0.12)) / rad
         motion.aim(angle: -66 + phi, x: WebMath.clamp(sin(phi * rad) * 0.6, -0.7, 0.7), y: WebMath.clamp(0.35 - height * 0.85, -0.6, 0.45), now: now)
-        motion.setPower(Self.strength * ReflectionMotion.smooth(-5, 7, elevation) * (0.5 + 0.5 * facing) * (elevation < 10 ? 0.85 : 1) * 1.25)
+        motion.setPower(strength * ReflectionMotion.smooth(-5, 7, elevation) * (0.5 + 0.5 * facing) * (elevation < 10 ? 0.85 : 1) * 1.25)
         motion.step(dt)
     }
 }

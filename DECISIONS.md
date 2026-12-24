@@ -66,3 +66,14 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - **The screen stays on while the native console is open**, as the web wrapper already did.
 - **Not yet checked on a real phone:** that the compass, tilt and highlight move the right way.
 - For checking looks, debug builds accept `-MX5Date 2026-06-21T20:20:00Z`.
+
+## 2026-12-24 · Settings, Light theme and accessibility
+
+- **The top-right button opens the settings**: theme, speed units, each Driving position's dials, arranging by dragging, reflection strength, the sun compass, and restarting the simulated drive or trying a downshift. It is an ordinary iPhone settings page, so it follows the phone's text size and VoiceOver.
+- **The Light theme follows `assets/themes/light.css`** and is compared with the web page picture for picture, like the Dark one. Colours that differ between themes are written as pairs, `Color(dark:light:)`; lettering, lines and lamps change differently, so `Luce` keeps them apart.
+- **Two warnings stay clearer than on the web in Light:** the dial with the problem keeps its red ring, and the red trip dial keeps white lettering.
+- **The theme is remembered** under the web app's name, `mx5-study-theme-v1`. Speed units, reflection strength and the compass choice are remembered too, which the web app does not do; their names (`mx5-study-unit`, `mx5-study-reflection`, `mx5-study-compass`) are the app's own.
+- **Swipe choices keep the order they are added in.** The web page puts them back in its list order.
+- **Left out of the settings:** pausing and scrubbing the demo, manual light controls, live time (always on) and the web's sample-data switches. Debug builds keep the warning sample.
+- **VoiceOver** can turn, enlarge and swap dials, hears each window's name, messages and warnings, and is told where the sun is. The dash itself keeps its fixed size; holding a corner button with very large text on shows it enlarged.
+- Debug builds accept `-MX5Theme light`.

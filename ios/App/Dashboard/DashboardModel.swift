@@ -1,5 +1,7 @@
 import SwiftUI
 
+enum Theme: String { case dark, light }
+
 /// Runs the simulated drive and holds what the dials show.
 @MainActor @Observable
 final class DashboardModel {
@@ -19,7 +21,11 @@ final class DashboardModel {
         set { stage.window = newValue }
     }
     private(set) var trail: [CGPoint] = []
-    var unit = SpeedUnit.mph
+    var unit: SpeedUnit { didSet { defaults?.set(unit.rawValue, forKey: Self.unitKey) } }
+    var theme: Theme { didSet { defaults?.set(theme.rawValue, forKey: Self.themeKey) } }
+    /// How bright the reflections on the glass are, 0 to 0.8.
+    var reflection: Double { didSet { sun.strength = reflection; defaults?.set(reflection, forKey: Self.reflectionKey) } }
+    var showsCompass: Bool { didSet { defaults?.set(showsCompass, forKey: Self.compassKey) } }
     private(set) var light = GlassLight()
     private(set) var compass = SunCompass.Reading()
     /// Supplies the time, place and the way the phone is held. Without it the light stays at early afternoon.
@@ -44,6 +50,9 @@ final class DashboardModel {
 
     /// The web app's name for the saved driving mode.
     private static let modeKey = "mx5-study-mode"
+    private static let themeKey = "mx5-study-theme-v1"
+    /// The web app does not save these, so the names are the app's own.
+    private static let unitKey = "mx5-study-unit", reflectionKey = "mx5-study-reflection", compassKey = "mx5-study-compass"
 
     /// Without `defaults`, nothing is read or saved.
     init(mode: DriveMode? = nil, layout: GaugeLayout? = nil, defaults: UserDefaults? = nil) {
@@ -52,14 +61,20 @@ final class DashboardModel {
         self.drive = drive
         stage = DialStage(layout: layout, defaults: defaults)
         self.defaults = defaults
+        theme = defaults?.string(forKey: Self.themeKey).flatMap(Theme.init) ?? .dark
+        unit = defaults?.string(forKey: Self.unitKey).flatMap(SpeedUnit.init) ?? .mph
+        reflection = WebMath.clamp(defaults?.object(forKey: Self.reflectionKey) as? Double ?? SunLight.usualStrength, 0, 0.8)
+        showsCompass = defaults?.object(forKey: Self.compassKey) as? Bool ?? true
         shown = drive
         knobAngle = KnobTurn.angle(for: drive.mode)
+        sun.strength = reflection
         stage.say = { [weak self] in self?.announce($0) }
     }
 
     private func announce(_ message: String) {
         notice = message
         noticeLeft = 3.8
+        AccessibilityNotification.Announcement(message).post()
     }
 
     /// Changes the driving mode, which restarts the drive with that mode's own run.
@@ -75,6 +90,29 @@ final class DashboardModel {
             knobHasLanded = false
         }
         announce(mode.changeNotice)
+    }
+
+    // MARK: From the settings
+
+    func arrange() {
+        window = .drive
+        stage.isArranging = true
+    }
+
+    func restart() {
+        drive = DriveSimulation(mode: drive.mode)
+        drive.warningSample = warningSample
+        shown = drive
+        trail = []
+    }
+
+    /// Simulates a rev-matched downshift.
+    func blip() {
+        switch drive.startBlip() {
+        case .started, .busy: break
+        case .needsMovement: announce("Wait until the car is moving to try a downshift.")
+        case .wouldOverRev: announce("Downshift held: the next gear would exceed the simulated redline.")
+        }
     }
 
     private func stepSun(_ dt: Double) {
@@ -96,7 +134,9 @@ final class DashboardModel {
 
     var warning: DriveWarning? { shown.warning }
     /// Design review only.
-    func show(_ sample: DriveSimulation.WarningSample?) { drive.warningSample = sample }
+    func show(_ sample: DriveSimulation.WarningSample?) { warningSample = sample; drive.warningSample = sample }
+    /// Kept apart from `shown`, which changes 20 times a second and would keep redrawing the settings.
+    private(set) var warningSample: DriveSimulation.WarningSample?
 
     var text: ReadingText { ReadingText(drive: shown, unit: unit) }
     var dynamics: Dynamics { Dynamics(shown.readings, clock: shown.time, unit: unit) }

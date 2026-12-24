@@ -7,16 +7,22 @@ struct CornerFace: View {
     /// Draws the picture in a 168 × 168 space.
     let picture: (inout GraphicsContext) -> Void
     @Environment(\.designPixel) private var px
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         ZStack {
-            Circle().fill(.black.opacity(0.6)).blur(radius: 5 * px).offset(y: 4 * px)
-            Circle().fill(Color(hex: 0xb6c8be, opacity: 0.267)).offset(y: px)
-            Circle().fill(LinearGradient(stops: [.init(color: Color(hex: 0x87938f), location: 0), .init(color: Color(hex: 0x273131), location: 0.35), .init(color: Color(hex: 0x111a1b), location: 0.7), .init(color: Color(hex: 0x566560), location: 1)],
+            if scheme == .light {
+                Circle().fill(.black.opacity(0.19)).blur(radius: 3 * px).offset(y: 3 * px)
+                Circle().fill(.white.opacity(0.7)).offset(y: px)
+            } else {
+                Circle().fill(.black.opacity(0.6)).blur(radius: 5 * px).offset(y: 4 * px)
+                Circle().fill(Color(hex: 0xb6c8be, opacity: 0.267)).offset(y: px)
+            }
+            Circle().fill(LinearGradient(stops: [.init(color: Color(dark: 0x87938f, light: 0xfcfdf7), location: 0), .init(color: Color(dark: 0x273131, light: 0x9ba5a0), location: 0.35), .init(color: Color(dark: 0x111a1b, light: 0x5e6963), location: 0.7), .init(color: Color(dark: 0x566560, light: 0xe3e7df), location: 1)],
                                          startPoint: UnitPoint(x: 0.1, y: -0.07), endPoint: UnitPoint(x: 0.9, y: 1.07)))
             Circle().inset(by: 1.84 * px).fill(
-                EllipticalGradient(stops: [.init(color: Color(hex: 0x25312e), location: 0), .init(color: Color(hex: 0x0b1213), location: 0.78)], center: UnitPoint(x: 0.45, y: 0.2), startRadiusFraction: 0, endRadiusFraction: 0.95)
-                    .shadow(.inner(color: .black.opacity(0.867), radius: 2.5 * px, x: 0, y: 2 * px)))
+                EllipticalGradient(stops: [.init(color: Color(dark: 0x25312e, light: 0xfafbf4), location: 0), .init(color: Color(dark: 0x0b1213, light: 0xe3e7df), location: 0.78)], center: UnitPoint(x: 0.45, y: 0.2), startRadiusFraction: 0, endRadiusFraction: 0.95)
+                    .shadow(scheme == .light ? .inner(color: .black.opacity(0.19), radius: 1.5 * px, x: 0, y: px) : .inner(color: .black.opacity(0.867), radius: 2.5 * px, x: 0, y: 2 * px)))
             Canvas { c, size in
                 c.scaleBy(x: size.width / 168, y: size.height / 168)
                 picture(&c)
@@ -62,17 +68,18 @@ struct WindowButton: View {
                 CornerFace(accent: destination.accent, picture: destination.picture)
                 Canvas { c, size in
                     c.scaleBy(x: px, y: px)
-                    c.label(isNext ? "›" : "‹", x: isNext ? 10.6 : 63, y: 43.6, Lettering(font: .custom("Arial", fixedSize: 13.8)), color: Color(hex: 0xd6d6d6))
+                    c.label(isNext ? "›" : "‹", x: isNext ? 10.6 : 63, y: 43.6, Lettering(font: .custom("Arial", fixedSize: 13.8)), color: Color(dark: 0xd6d6d6, light: 0x242b26))
                 }
             }
             .frame(width: 73.6 * px, height: CornerFace.size * px)
         }
         .buttonStyle(CornerButtonStyle())
         .accessibilityLabel("\(isNext ? "Next" : "Previous") window: \(destination.name)")
+        .accessibilityShowsLargeContentViewer { Label(destination.name, systemImage: isNext ? "chevron.right" : "chevron.left") }
     }
 }
 
-/// Where the sun is around the car. Fixed for now, like the light on the glass.
+/// Where the sun is around the car.
 struct SunCompass: View, Equatable {
     struct Reading: Equatable {
         var north = -70.0                       // degrees
@@ -87,47 +94,61 @@ struct SunCompass: View, Equatable {
             north = WebMath.round(-light.heading * 5) / 5
             hasSet = light.elevation < -5
         }
+
+        var spoken: String {
+            if hasSet { return "The sun has set" }
+            let quarter = Int((atan2(sun.x, -sun.y) / (.pi / 2)).rounded())
+            return "Sun " + ["behind", "to the left", "ahead", "to the right", "behind"][quarter + 2]
+        }
     }
     let reading: Reading
 
     var body: some View {
         let reading = reading
-        CornerFace(accent: Luce.orange) { c in
+        CornerFace(accent: Luce.Lamp.orange) { c in
             // Drawn in a 50 × 50 space centred on zero.
             c.translateBy(x: 84, y: 84)
             c.scaleBy(x: 168 / 50, y: 168 / 50)
-            c.stroke(Dial.circle(.zero, 10.5), with: .color(Color(hex: 0x6d7774, opacity: 1.0 / 3)), style: StrokeStyle(lineWidth: 0.6, dash: [1.5, 2.5]))
+            c.stroke(Dial.circle(.zero, 10.5), with: .color(Color(dark: 0x6d7774, light: 0x5c655f, opacity: 1.0 / 3, lightOpacity: 0.4)), style: StrokeStyle(lineWidth: 0.6, dash: [1.5, 2.5]))
             var ring = c
             ring.rotate(by: .degrees(reading.north))
-            for line in [Dial.line(21.5, 0, 17.5, 0), Dial.line(0, 21.5, 0, 17.5), Dial.line(-21.5, 0, -17.5, 0)] { ring.stroke(line, with: .color(Color(hex: 0x8d9794)), lineWidth: 1) }
+            for line in [Dial.line(21.5, 0, 17.5, 0), Dial.line(0, 21.5, 0, 17.5), Dial.line(-21.5, 0, -17.5, 0)] { ring.stroke(line, with: .color(Color(dark: 0x8d9794, light: 0x5c655f)), lineWidth: 1) }
             ring.stroke(Dial.line(0, -21.5, 0, -16.5), with: .color(Luce.alarm), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
             ring.label("N", x: 0, y: -9.6, Lettering(font: .system(size: 7.6, weight: .bold)), color: Luce.alarm)
-            c.fill(Path { $0.addLines([CGPoint(x: 0, y: -7), CGPoint(x: 4.6, y: 6.5), CGPoint(x: 0, y: 3.8), CGPoint(x: -4.6, y: 6.5)]); $0.closeSubpath() }, with: .color(Luce.ink))
+            c.fill(Path { $0.addLines([CGPoint(x: 0, y: -7), CGPoint(x: 4.6, y: 6.5), CGPoint(x: 0, y: 3.8), CGPoint(x: -4.6, y: 6.5)]); $0.closeSubpath() }, with: .color(Color(dark: 0xcacaca, light: 0x242b26)))
             if reading.hasSet { c.opacity = 0.15 }
-            c.fill(Dial.circle(reading.sun, 3.4), with: .color(Luce.yellow))
-            c.stroke(Dial.circle(reading.sun, 3.4), with: .color(Luce.orange), lineWidth: 1.1)
+            c.fill(Dial.circle(reading.sun, 3.4), with: .color(Luce.Lamp.yellow))
+            c.stroke(Dial.circle(reading.sun, 3.4), with: .color(Luce.Lamp.orange), lineWidth: 1.1)
         }
-        .accessibilityHidden(true)
+        .accessibilityElement()
+        .accessibilityLabel("Sun compass")
+        .accessibilityValue(reading.spoken)
     }
 }
 
-/// Settings arrive in a later step; until then this only takes its place in the design.
-struct SettingsFace: View {
+/// Opens the settings.
+struct SettingsButton: View {
+    let action: () -> Void
     var body: some View {
-        CornerFace(accent: Luce.ice) { c in
+        Button(action: action) { face }
+            .buttonStyle(CornerButtonStyle())
+            .accessibilityLabel("Settings")
+            .accessibilityShowsLargeContentViewer { Label("Settings", systemImage: "slider.horizontal.3") }
+    }
+    private var face: some View {
+        CornerFace(accent: Luce.Lamp.ice) { c in
             for y in [60.0, 84, 108] { c.stroke(Dial.line(46, y, 122, y), with: .color(.pale), style: StrokeStyle(lineWidth: 3, lineCap: .round)) }
             for p in [CGPoint(x: 68, y: 60), CGPoint(x: 76, y: 108)] {
-                c.fill(Dial.circle(p, 9), with: .color(Color(hex: 0x0b1213)))
+                c.fill(Dial.circle(p, 9), with: .color(Color(dark: 0x0b1213, light: 0xeef0e8)))
                 c.stroke(Dial.circle(p, 9), with: .color(.pale), lineWidth: 3)
             }
-            c.fill(Dial.circle(CGPoint(x: 102, y: 84), 10), with: .color(Luce.ice))
+            c.fill(Dial.circle(CGPoint(x: 102, y: 84), 10), with: .color(Luce.Lamp.ice))
         }
-        .accessibilityHidden(true)
     }
 }
 
 private extension Color {
-    static let pale = Color(hex: 0xededed)
+    static let pale = Color(dark: 0xededed, light: 0x242b26)
     static let signalRed = Color(hex: 0xe8251e)
     static let signalYellow = Color(hex: 0xf5c400)
     static let signalGreen = Color(hex: 0x34c26b)
@@ -137,11 +158,11 @@ private extension Color {
 extension ConsoleWindow {
     var accent: Color {
         switch self {
-        case .drive: Luce.coral
-        case .engine: Luce.yellow
-        case .session: Luce.orange
-        case .dynamics: Luce.ice
-        case .school: Luce.clutch
+        case .drive: Luce.Lamp.coral
+        case .engine: Luce.Lamp.yellow
+        case .session: Luce.Lamp.orange
+        case .dynamics: Luce.Lamp.ice
+        case .school: Luce.Lamp.clutch
         }
     }
 

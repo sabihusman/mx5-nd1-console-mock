@@ -25,7 +25,7 @@ struct GaugeFace: View {
                 small ? AnyView(model.warning.map { CompactFace(title: $0.short, value: $0.value, unit: $0.unit, color: .white, isWarning: true) } ?? CompactFace(title: "TRIP", value: text.shortDistance, unit: model.unit.distance)) : AnyView(TripFace(text: text))
             }
         case .rev: labelled("Rev match score", "\(text.revMatch) out of 100") { RevMatchFace(text: text) }
-        case .power: labelled("Simulated estimated power", "\(text.horsepower) horsepower, torque \(text.torque) pound-feet") { PowerFace(text: text, power: DemoPower(rpm: r.rpm, throttle: r.throttle)) }
+        case .power: labelled("Simulated estimated power", "\(text.horsepower) horsepower, torque \(text.torque) pound-feet") { PowerFace(text: text, power: DemoPower(rpm: r.rpm, throttle: r.throttle)).environment(\.colorScheme, .dark) }
         }
     }
 
@@ -46,6 +46,7 @@ extension GaugeKind {
         switch self {
         case .trip: .trip
         case .rev: .revMatch
+        case .power: .power
         default: .dark
         }
     }
@@ -72,7 +73,7 @@ private struct LoadDial: View {
         let text = model.text, load = model.shown.readings.load
         ZStack {
             DialCanvas { c in
-                c.scale(.init(max: 100, step: 2, major: 20, radius: 129, labelRadius: 109, font: 21, color: Luce.orange, lettering: { .condensed($0) }), red: false)
+                c.scale(.init(max: 100, step: 2, major: 20, radius: 129, labelRadius: 109, font: 21, color: Luce.orange, line: Luce.Lamp.orange, lettering: { .condensed($0) }), red: false)
                 c.label("ENGINE", x: 150, y: 97, .plain(19), color: Luce.ink, tracking: 1.5)
                 c.label("LOAD", x: 150, y: 118, .plain(19), color: Luce.ink, tracking: 1.5)
                 c.reading(text.load, unit: "%", baseline: 214, size: 46, height: 48)
@@ -80,7 +81,7 @@ private struct LoadDial: View {
                 c.fill(tray, with: .color(Color(hex: 0x161b1c)))
                 c.stroke(tray, with: .color(Luce.dark), lineWidth: 0.8)
                 for i in 0..<10 {
-                    c.fill(Path(roundedRect: CGRect(x: 91 + Double(i) * 12, y: 241, width: 9, height: 14), cornerRadius: 1.2), with: .color(Luce.yellow.opacity(Double(i) < load / 10 ? 1 : 0.14)))
+                    c.fill(Path(roundedRect: CGRect(x: 91 + Double(i) * 12, y: 241, width: 9, height: 14), cornerRadius: 1.2), with: .color(Luce.Lamp.yellow.opacity(Double(i) < load / 10 ? 1 : 0.14)))
                 }
                 c.label(text.airflow, x: 150, y: 281, .plain(17), color: Luce.ink)
             }
@@ -122,15 +123,15 @@ private struct CoolantFace: View {
             c.stroke(Dial.arc(105, -122, -80), with: .color(Luce.blue), lineWidth: 12)
             c.stroke(Dial.arc(105, 86, 122), with: .color(Luce.red), lineWidth: 12)
             let angle = -122 + (celsius - 40) / 80 * 244
-            c.stroke(Dial.arc(105, -80, angle), with: .color(Luce.ink), lineWidth: 12)
+            c.stroke(Dial.arc(105, -80, angle), with: .color(Luce.Line.ink), lineWidth: 12)
             for v in stride(from: 40, through: 120, by: 10) {
                 let a = -122 + Double(v - 40) / 80 * 244, hot = v >= 110, big = v % 20 == 0
                 c.stroke(Dial.tick(a, 116, 124), with: .color(hot ? Luce.red : Color(hex: 0x95acb3)), lineWidth: big ? 2 : 1)
                 if big { let p = Dial.point(87, a); c.label(String(v), x: p.x, y: p.y + 6, .plain(19), color: hot ? Luce.red : Luce.ink) }
             }
             let dot = Dial.circle(Dial.point(105, angle), 6)
-            c.fill(dot, with: .color(Color(hex: 0xd8eef0)))
-            c.stroke(dot, with: .color(Color(hex: 0x0b1c21)), lineWidth: 2)
+            c.fill(dot, with: .color(Color(dark: 0xd8eef0, light: 0xf3f1e8)))
+            c.stroke(dot, with: .color(Color(dark: 0x0b1c21, light: 0x353b37)), lineWidth: 2)
             c.reading(text.coolant, unit: "°C", baseline: 166, size: 46, height: 50)
             c.label(text.coolantStatus, x: 150, y: 220, .plain(19), color: celsius > 108 ? Color(hex: 0xff8d84) : Luce.clutch, tracking: 0.8)
             c.label(text.ignition, x: 150, y: 252, .plain(19), color: Luce.ink)
@@ -149,9 +150,9 @@ private struct IntakeFace: View {
             c.stroke(bar(127, 86, 46, 139, 23), with: .color(Color(hex: 0x3d6758)), lineWidth: 0.8)
             c.fill(bar(142, 100, 16, 109, 8), with: .color(Color(hex: 0x07110d)))
             let top = 208 - celsius / 60 * 108
-            c.fill(bar(142, top, 16, 208 - top, 6), with: .color(Luce.clutch))
-            c.fill(Dial.circle(CGPoint(x: 150, y: 210), 16), with: .color(Luce.clutch))
-            c.fill(Path { $0.addLines([CGPoint(x: 176, y: top), CGPoint(x: 185, y: top - 6), CGPoint(x: 185, y: top + 6)]); $0.closeSubpath() }, with: .color(Luce.clutch))
+            c.fill(bar(142, top, 16, 208 - top, 6), with: .color(Luce.Lamp.clutch))
+            c.fill(Dial.circle(CGPoint(x: 150, y: 210), 16), with: .color(Luce.Lamp.clutch))
+            c.fill(Path { $0.addLines([CGPoint(x: 176, y: top), CGPoint(x: 185, y: top - 6), CGPoint(x: 185, y: top + 6)]); $0.closeSubpath() }, with: .color(Luce.Lamp.clutch))
             for v in stride(from: 0, through: 60, by: 10) {
                 let y = 208 - Double(v) / 60 * 108, big = v % 20 == 0
                 c.stroke(Dial.line(101, y, big ? 113 : 109, y), with: .color(Color(hex: 0x7b9b88)), lineWidth: 1)
@@ -173,7 +174,7 @@ private struct FuelFace: View {
         DialCanvas { c in
             c.label("FUEL", x: 150, y: 88, .plain(14), color: Luce.green, tracking: 2)
             c.stroke(Dial.arc(112, -131, 131), with: .color(Color(hex: 0x223529)), lineWidth: 15)
-            c.stroke(Dial.arc(112, -131, -131 + percent / 100 * 262), with: .color(Luce.green), lineWidth: 15)
+            c.stroke(Dial.arc(112, -131, -131 + percent / 100 * 262), with: .color(Luce.Line.green), lineWidth: 15)
             c.stroke(Dial.arc(112, -131, -115), with: .color(Luce.red), lineWidth: 15)
             for a in stride(from: -131.0, through: 131, by: 3) { c.stroke(Dial.tick(a, 103, 120), with: .color(Color(hex: 0x060b08)), lineWidth: 1) }
             c.label("E", x: 59, y: 234, .plain(13), color: Luce.muted)
@@ -212,11 +213,11 @@ private struct BatteryFace: View {
         DialCanvas { c in
             c.label("ELECTRICAL", x: 207, y: 104, .plain(13), color: Luce.ink, tracking: 1.6)
             let box = Path(roundedRect: CGRect(x: 56, y: 56, width: 74, height: 190), cornerRadius: 7, style: .circular)
-            c.fill(box, with: .color(Color(hex: 0x0f1822)))
-            c.stroke(box, with: .color(Color(hex: 0x45627b)), lineWidth: 1.4)
+            c.fill(box, with: .color(Color(dark: 0x0f1822, light: 0xd7e0df)))
+            c.stroke(box, with: .color(Color(dark: 0x45627b, light: 0x5c737a)), lineWidth: 1.4)
             c.fill(Path(roundedRect: CGRect(x: 80, y: 45, width: 26, height: 11), cornerRadius: 3, style: .circular), with: .color(Color(hex: 0x45627b)))
             for i in 0..<9 {
-                c.fill(Path(roundedRect: CGRect(x: 65, y: 223 - Double(i) * 19.2, width: 56, height: 14), cornerRadius: 1.5), with: .color(Luce.ink.opacity(Double(i) < (volts - 11) / 4 * 9 ? 0.9 : 0.16)))
+                c.fill(Path(roundedRect: CGRect(x: 65, y: 223 - Double(i) * 19.2, width: 56, height: 14), cornerRadius: 1.5), with: .color(Luce.Line.ink.opacity(Double(i) < (volts - 11) / 4 * 9 ? 0.9 : 0.16)))
             }
             c.label(text.volts, x: 207, y: 160, .plain(50), color: Luce.ink)
             c.label("VOLTS", x: 207, y: 183, .plain(13), color: Luce.muted, tracking: 1.5)
@@ -234,18 +235,18 @@ private struct BrakeFace: View {
     var body: some View {
         DialCanvas { c in
             func ticks() { for i in 0...50 { c.stroke(Dial.tick(-128 + Double(i) * 256 / 50, 104, 118), with: .color(Color(hex: 0x070a0b)), lineWidth: 1.5) } }
-            c.stroke(Dial.arc(111, -128, 128), with: .color(Luce.dim), lineWidth: 11)
+            c.stroke(Dial.arc(111, -128, 128), with: .color(Luce.Line.dim), lineWidth: 11)
             ticks()
             for v in stride(from: 0, through: 100, by: 10) {
                 let a = -128 + Double(v) / 100 * 256, big = v % 50 == 0
-                c.stroke(Dial.tick(a, 121, big ? 134 : 128), with: .color(Luce.ink), lineWidth: big ? 1.8 : 1)
+                c.stroke(Dial.tick(a, 121, big ? 134 : 128), with: .color(Luce.Line.ink), lineWidth: big ? 1.8 : 1)
                 if big { let p = Dial.point(139, a); c.label(String(v), x: p.x, y: p.y + 4, .plain(13), color: Luce.ink) }
             }
             if let bar {
                 let angle = -128 + WebMath.clamp(bar, 0, 100) / 100 * 256
-                c.stroke(Dial.arc(111, -128, angle), with: .color(Luce.coral), lineWidth: 11)
+                c.stroke(Dial.arc(111, -128, angle), with: .color(Luce.Line.coral), lineWidth: 11)
                 ticks()
-                c.stroke(Dial.tick(angle, 115, 132), with: .color(Luce.ink), lineWidth: 6)
+                c.stroke(Dial.tick(angle, 115, 132), with: .color(Luce.Line.ink), lineWidth: 6)
             }
             c.reading(text.brake, unit: "bar", baseline: 180, size: 54, height: 58, corner: 14)
             c.label("BRAKE", x: 150, y: 246, .plain(14), color: Luce.coral, tracking: 1.5)
@@ -258,19 +259,19 @@ private struct SteeringFace: View {
     let steering, yaw: Double?
     var body: some View {
         DialCanvas { c in
-            for (cy, color, value, limit) in [(130.0, Luce.yellow, steering, 180.0), (247, Luce.ice, yaw, 30)] {
+            for (cy, color, marker, value, limit) in [(130.0, Luce.Line.yellow, Luce.Lamp.yellow, steering, 180.0), (247, Luce.Line.ice, Luce.Line.ice, yaw, 30)] {
                 // Each scale is part of a circle with its own centre, lower than the dial's.
                 var arcs = c
                 arcs.translateBy(x: 0, y: cy - 150)
-                arcs.stroke(Dial.arc(102, -63, 63), with: .color(Luce.dim), lineWidth: 8)
+                arcs.stroke(Dial.arc(102, -63, 63), with: .color(Luce.Line.dim), lineWidth: 8)
                 let angle = value.map { WebMath.clamp($0, -limit, limit) / limit * 63 }
                 if let angle, angle != 0 { arcs.stroke(Dial.arc(102, min(0, angle), max(0, angle)), with: .color(color), lineWidth: 8) }
                 for i in 0...36 { arcs.stroke(Dial.tick(-63 + Double(i) * 126 / 36, 97, 108), with: .color(Color(hex: 0x070a0b)), lineWidth: 1.6) }
-                for a in [-63.0, 0, 63] { arcs.stroke(Dial.tick(a, 111, 119), with: .color(Luce.ink), lineWidth: 1) }
+                for a in [-63.0, 0, 63] { arcs.stroke(Dial.tick(a, 111, 119), with: .color(Luce.Line.ink), lineWidth: 1) }
                 if let angle {
                     arcs.translateBy(x: 150, y: 150)
                     arcs.rotate(by: .degrees(angle))
-                    arcs.fill(Path { $0.addLines([CGPoint(x: -5, y: -121), CGPoint(x: 5, y: -121), CGPoint(x: 0, y: -112)]); $0.closeSubpath() }, with: .color(color))
+                    arcs.fill(Path { $0.addLines([CGPoint(x: -5, y: -121), CGPoint(x: 5, y: -121), CGPoint(x: 0, y: -112)]); $0.closeSubpath() }, with: .color(marker))
                 }
             }
             c.label("0", x: 150, y: 20, .plain(12), color: Luce.muted)
@@ -320,7 +321,7 @@ private struct TripFace: View {
             c.label(text.maxSpeed, x: 89, y: 180, .plain(40), color: Luce.ink)
             c.label(text.averageSpeed, x: 211, y: 180, .plain(40), color: Luce.ink)
             c.label(text.unit.rawValue, x: 150, y: 199, .plain(12), color: Luce.muted)
-            c.label("AVG MPG", x: 150, y: 230, .plain(15), color: Luce.yellow)
+            c.label("AVG MPG", x: 150, y: 230, .plain(15), color: Color(dark: 0xfee678, light: 0x9b6416))
             c.label(text.mpg, x: 150, y: 270, .plain(38), color: Luce.ink)
         }
     }
@@ -376,7 +377,7 @@ struct ScoreFace: View {
                     for (x, title, value, tracking) in [(106.0, "REV MATCH", text.revMatch, 0.2), (194, "SHIFTS", text.shiftCount, 0.5)] {
                         c.fill(Dial.circle(CGPoint(x: x, y: 213), 27), with: .color(Color(hex: 0x23261c)))
                         c.label(title, x: x, y: 204, .plain(7.5), color: Color(hex: 0xe4e1c4), tracking: tracking)
-                        c.label(value, x: x, y: 229, .plain(22), color: Luce.yellow)
+                        c.label(value, x: x, y: 229, .plain(22), color: Luce.Lamp.yellow)
                     }
                 }
                 DialCanvas { c in

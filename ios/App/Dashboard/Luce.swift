@@ -1,19 +1,42 @@
+import os
 import SwiftUI
 
-/// The design's colours. Named as in the web dashboard.
+/// The design's colours, named as in the web dashboard. Lettering, lines and lamps change differently in the Light theme.
 enum Luce {
-    static let ink = Color(hex: 0xcacaca)
-    static let muted = Color(hex: 0x999999)
-    static let yellow = Color(hex: 0xfee678)
-    static let orange = Color(hex: 0xfc9f51)
-    static let green = Color(hex: 0x449469)
-    static let clutch = Color(hex: 0x60b788)
+    // Lettering
+    static let ink = Color(dark: 0xcacaca, light: 0x18181a)
+    static let muted = Color(dark: 0x999999, light: 0x606562)
+    static let yellow = Color(dark: 0xfee678, light: 0x18181a)
+    static let orange = Color(dark: 0xfc9f51, light: 0x9b4b15)
+    static let green = Color(dark: 0x449469, light: 0x286044)
+    static let clutch = Color(dark: 0x60b788, light: 0x286044)
+    static let ice = Color(dark: 0x95c9dd, light: 0x286044)
+    static let coral = Color(dark: 0xe78a7e, light: 0xa1423c)
+    /// The RPM dial while it is time to shift.
+    static let cue = Color(dark: 0x60b788, light: 0x1f7a4d)
+
+    /// Lines, and the shapes drawn with them.
+    enum Line {
+        static let ink = Color(dark: 0xcacaca, light: 0x353b37)
+        static let yellow = Color(dark: 0xfee678, light: 0x353b37)
+        static let dim = Color(dark: 0x414141, light: 0xa0a8a1)
+        static let green = Color(dark: 0x449469, light: 0x286044)
+        static let ice = Color(dark: 0x95c9dd, light: 0x39768b)
+        static let coral = Color(dark: 0xe78a7e, light: 0xb86257)
+    }
+
+    /// The same in both themes.
+    enum Lamp {
+        static let ink = Color(hex: 0xcacaca)
+        static let yellow = Color(hex: 0xfee678)
+        static let orange = Color(hex: 0xfc9f51)
+        static let clutch = Color(hex: 0x60b788)
+        static let ice = Color(hex: 0x95c9dd)
+        static let coral = Color(hex: 0xe78a7e)
+    }
     static let red = Color(hex: 0xb72824)
     static let blue = Color(hex: 0x2c4999)
-    static let dim = Color(hex: 0x414141)
     static let dark = Color(hex: 0x080808)
-    static let ice = Color(hex: 0x95c9dd)
-    static let coral = Color(hex: 0xe78a7e)
     static let alarm = Color(hex: 0xe7584f)
 }
 
@@ -30,8 +53,29 @@ struct Lettering {
 }
 
 extension Color {
+    /// Changes with the theme.
+    init(dark: UInt32, light: UInt32, opacity: Double = 1, lightOpacity: Double? = nil) {
+        self.init(uiColor: ThemeColors.pair(.init(dark: dark, light: light, opacity: opacity, lightOpacity: lightOpacity ?? opacity)))
+    }
     init(hex: UInt32, opacity: Double = 1) {
         self.init(.sRGB, red: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255, blue: Double(hex & 255) / 255, opacity: opacity)
+    }
+}
+
+/// Hands out the same colour each time a pair is asked for. A new one would never equal the last,
+/// so SwiftUI would redraw every rim and shadow on every frame.
+private enum ThemeColors {
+    struct Pair: Hashable { let dark, light: UInt32; let opacity, lightOpacity: Double }
+    private static let known = OSAllocatedUnfairLock(initialState: [Pair: UIColor]())
+
+    static func pair(_ pair: Pair) -> UIColor {
+        known.withLock { known in
+            if let color = known[pair] { return color }
+            let dark = UIColor(Color(hex: pair.dark, opacity: pair.opacity)), light = UIColor(Color(hex: pair.light, opacity: pair.lightOpacity))
+            let color = UIColor { $0.userInterfaceStyle == .light ? light : dark }
+            known[pair] = color
+            return color
+        }
     }
 }
 
@@ -87,6 +131,8 @@ extension GraphicsContext {
         var max: Double, step: Double, major: Double
         var start = -136.0, end = 136.0, radius = 130.0, labelRadius = 109.0, font = 18.0
         var color: Color
+        /// The ticks' colour, where it differs from the numbers'.
+        var line: Color?
         var lettering: (CGFloat) -> Lettering = { .rounded($0) }
         /// Values from here up belong to the red zone.
         var redFrom = Double.infinity
@@ -99,8 +145,8 @@ extension GraphicsContext {
             guard (v >= s.redFrom - 1e-9) == red else { continue }
             func on(_ unit: Double) -> Bool { abs(v / unit - (v / unit).rounded()) < 0.001 }
             let angle = s.start + v / s.max * (s.end - s.start), big = on(s.major)
-            let color = red ? Luce.red : s.color
-            stroke(Dial.tick(angle, s.radius - (big ? 11 : on(s.major / 2) ? 7 : 4), s.radius), with: .color(color), lineWidth: big ? 1.8 : 0.7)
+            let color = red ? Luce.red : s.color, line = red ? Luce.red : s.line ?? s.color
+            stroke(Dial.tick(angle, s.radius - (big ? 11 : on(s.major / 2) ? 7 : 4), s.radius), with: .color(line), lineWidth: big ? 1.8 : 0.7)
             if big {
                 let p = Dial.point(s.labelRadius, angle)
                 label(WebMath.whole(v), x: p.x, y: p.y + s.font * 0.34, s.lettering(s.font), color: color, tracking: -0.5)
@@ -108,13 +154,13 @@ extension GraphicsContext {
         }
     }
 
-    /// A window cut into the dial face: dark recess, shadow under the upper edge, light lower lip.
+    /// A window cut into the dial face: recess, shadow under the upper edge, light lower lip.
     func window(y: Double, width: Double, height: Double, corner: Double) {
         let rect = CGRect(x: 150 - width / 2, y: y, width: width, height: height)
         let shape = Path(roundedRect: rect, cornerRadius: corner, style: .circular)
         let top = CGPoint(x: 150, y: rect.minY), bottom = CGPoint(x: 150, y: rect.maxY)
-        fill(shape, with: .color(Color(hex: 0x040607)))
-        fill(shape, with: .linearGradient(Gradient(stops: [.init(color: .black.opacity(0.85), location: 0), .init(color: .black.opacity(0), location: 0.32)]), startPoint: top, endPoint: bottom))
+        fill(shape, with: .color(Color(dark: 0x040607, light: 0xeceee6)))
+        fill(shape, with: .linearGradient(Gradient(stops: [.init(color: Color(dark: 0, light: 0, opacity: 0.85, lightOpacity: 0.2125), location: 0), .init(color: .black.opacity(0), location: 0.32)]), startPoint: top, endPoint: bottom))
         stroke(shape, with: .linearGradient(Gradient(colors: [.black, Color(hex: 0x11171a), Color(hex: 0x7d8884)]), startPoint: top, endPoint: bottom), lineWidth: 1.3)
     }
 }

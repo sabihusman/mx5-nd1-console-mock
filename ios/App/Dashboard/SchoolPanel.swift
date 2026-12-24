@@ -14,10 +14,10 @@ struct SchoolPanel: View {
                 .frame(width: 397.25 * px, height: 166 * px)
                 .offset(y: 92 * px)
                 .allowsHitTesting(false) // swipes here change window
-            (Text(tipTitle).foregroundStyle(Color(hex: 0xb5c0a7)) + Text(" · " + model.shown.mode.tip))
+            (Text(tipTitle).foregroundStyle(Color(dark: 0xb5c0a7, light: 0x525b54)) + Text(" · " + model.shown.mode.tip))
                 .font(.custom("Helvetica Neue", fixedSize: 12 * px))
                 .lineSpacing(3 * px)
-                .foregroundStyle(Color(hex: 0xb4c2a9))
+                .foregroundStyle(Color(dark: 0xb4c2a9, light: 0x525b54))
                 .frame(width: 397.25 * px, alignment: .leading)
                 .offset(y: 265.6 * px)
                 .allowsHitTesting(false)
@@ -37,21 +37,21 @@ private struct Downshifts: View, Equatable {
             c.scaleBy(x: size.width / 397.25, y: size.width / 397.25)
             let columns = Self.columns
             for (title, x, align) in [("SHIFT", columns.shift, GraphicsContext.Align.leading), ("BLIP ERROR", columns.error, .leading), ("EVENT", columns.event, .leading), ("GRADE", columns.grade, .trailing)] {
-                c.label(title, x: x, y: 15.5, .plain(10), color: Color(hex: 0x9aa39b), tracking: 1.4, align: align)
+                c.label(title, x: x, y: 15.5, .plain(10), color: Color(dark: 0x9aa39b, light: 0x525b54), tracking: 1.4, align: align)
             }
             for (i, shift) in shifts.enumerated() {
-                let row = CGRect(x: 0, y: 24 + Double(i) * 48, width: 397.25, height: 42), color = Color(hex: shift.isMatched ? 0x7fc79c : 0xe3a868)
-                c.fill(Path(roundedRect: row, cornerRadius: 9, style: .circular), with: .color(Color(hex: 0x0d1112)))
+                let row = CGRect(x: 0, y: 24 + Double(i) * 48, width: 397.25, height: 42), color = shift.isMatched ? Color(dark: 0x7fc79c, light: 0x286044) : Color(dark: 0xe3a868, light: 0x805411)
+                c.fill(Path(roundedRect: row, cornerRadius: 9, style: .circular), with: .color(Color(dark: 0x0d1112, light: 0xe9ebe3)))
                 var edges = c
                 edges.clip(to: Path(roundedRect: row, cornerRadius: 9, style: .circular))
-                edges.stroke(Dial.line(4, row.minY + 0.5, row.maxX - 4, row.minY + 0.5), with: .color(.black), lineWidth: 1)
-                edges.stroke(Dial.line(4, row.maxY - 0.5, row.maxX - 4, row.maxY - 0.5), with: .color(.white.opacity(0.09)), lineWidth: 1)
+                edges.stroke(Dial.line(4, row.minY + 0.5, row.maxX - 4, row.minY + 0.5), with: .color(Color(dark: 0, light: 0xa2aaa4)), lineWidth: 1)
+                edges.stroke(Dial.line(4, row.maxY - 0.5, row.maxX - 4, row.maxY - 0.5), with: .color(Color(dark: 0xffffff, light: 0xffffff, opacity: 0.09, lightOpacity: 1)), lineWidth: 1)
                 func baseline(_ size: Double) -> Double { row.midY + 0.37 * size }
-                c.label("\(shift.from) → \(shift.to)", x: columns.shift, y: baseline(16), .plain(16), color: Color(hex: 0xe6eadf), align: .leading)
+                c.label("\(shift.from) → \(shift.to)", x: columns.shift, y: baseline(16), .plain(16), color: Color(dark: 0xe6eadf, light: 0x18181a), align: .leading)
                 let width = c.label(shift.signedDelta + " ", x: columns.error, y: baseline(15), .plain(15), color: color, align: .leading)
                 c.label("RPM", x: columns.error + width, y: baseline(15), .plain(10), color: color.opacity(0.7), tracking: 0.5, align: .leading)
-                c.label(shift.verdict, x: columns.event, y: baseline(12), .plain(12), color: Color(hex: 0xa9b1aa), tracking: 0.3, align: .leading)
-                c.label(String(shift.score), x: columns.grade, y: baseline(20), .plain(20), color: Luce.yellow, align: .trailing)
+                c.label(shift.verdict, x: columns.event, y: baseline(12), .plain(12), color: Color(dark: 0xa9b1aa, light: 0x525b54), tracking: 0.3, align: .leading)
+                c.label(String(shift.score), x: columns.grade, y: baseline(20), .plain(20), color: Color(dark: 0xfee678, light: 0x805411), align: .trailing)
             }
         }
         .accessibilityRepresentation {
@@ -70,7 +70,7 @@ private struct ModeSelector: View {
             ForEach(DriveMode.allCases, id: \.self) { m in
                 let spot: (x: Double, y: Double) = [.eco: (63.18, 7), .city: (117, -7), .perf: (170.82, 7)][m]!
                 Button { model.select(m) } label: {
-                    ModeName(title: m == .perf ? "PERF" : m.title, color: m == mode && lit ? m.color : Color(hex: 0x858e87), selected: m == mode, glows: m == mode && lit)
+                    ModeName(title: m == .perf ? "PERF" : m.title, color: m == mode && lit ? m.lettering : Color(dark: 0x858e87, light: 0x606562), selected: m == mode, glows: m == mode && lit)
                         .animation(.linear(duration: 0.14), value: lit)
                         .frame(width: 54 * px, height: 34 * px)
                         .contentShape(.rect)
@@ -100,8 +100,15 @@ private struct ModeSelector: View {
 private extension DriveMode {
     var color: Color {
         switch self {
+        case .eco: Luce.Lamp.clutch
+        case .city: Luce.Lamp.yellow
+        case .perf: Luce.Lamp.coral
+        }
+    }
+    var lettering: Color {
+        switch self {
         case .eco: Luce.clutch
-        case .city: Luce.yellow
+        case .city: Color(dark: 0xfee678, light: 0x805411)
         case .perf: Luce.coral
         }
     }
@@ -112,12 +119,13 @@ private struct ModeName: View {
     let color: Color
     let selected, glows: Bool
     @Environment(\.designPixel) private var px
+    @Environment(\.colorScheme) private var scheme
     var body: some View {
         Text(title)
             .font(.custom(selected ? "HelveticaNeue-Medium" : "Helvetica Neue", fixedSize: 11 * px))
             .tracking(1.5 * px)
             .foregroundStyle(color)
-            .shadow(color: glows ? color : .clear, radius: 4 * px)
+            .shadow(color: glows && scheme == .dark ? color : .clear, radius: 4 * px)
     }
 }
 

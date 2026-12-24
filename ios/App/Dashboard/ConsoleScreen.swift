@@ -7,6 +7,7 @@ struct ConsoleScreen: View {
     var runs = true
     @State private var phone = PhoneSky()
     @State private var cameraIsRight = false
+    @State private var showsSettings = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
@@ -14,7 +15,7 @@ struct ConsoleScreen: View {
         GeometryReader { screen in
             let area = ConsolePage.frame(in: CGRect(origin: .zero, size: screen.size)), px = area.width / ConsolePage.canvas.width
             ZStack(alignment: .topLeading) {
-                Faceplate(px: px).equatable()
+                Faceplate(px: px, isLight: model.theme == .light).equatable()
                 ZStack(alignment: .topLeading) {
                     dials(px)
                     if let warning = model.warning {
@@ -44,10 +45,12 @@ struct ConsoleScreen: View {
                 if model.warning != nil { WarningEdge(px: px, isStill: reducesMotion || !runs).allowsHitTesting(false) }
             }
         }
-        .environment(\.colorScheme, .dark)
+        .environment(\.colorScheme, model.theme == .light ? .light : .dark)
+        .sheet(isPresented: $showsSettings) { SettingsPanel(model: model) }
         .background { if runs { CameraSide(isRight: $cameraIsRight) } }
         .onChange(of: reducesMotion, initial: true) { model.reducesMotion = reducesMotion }
         .onChange(of: scenePhase, initial: true) { runs && scenePhase == .active ? start() : stop() }
+        .onChange(of: model.window) { AccessibilityNotification.Announcement("\(model.window.name) window").post() }
         .onDisappear { stop() }
     }
 
@@ -88,12 +91,16 @@ struct ConsoleScreen: View {
     private func controls(_ px: CGFloat) -> some View {
         let size = ConsolePage.canvas, inset = Self.cornerInset, d = CornerFace.size
         return ZStack(alignment: .topLeading) {
-            SunCompass(reading: model.compass).equatable().offset(x: inset * px, y: inset * px)
-            SettingsFace().offset(x: (size.width - inset - d) * px, y: inset * px)
+            if model.showsCompass { SunCompass(reading: model.compass).equatable().offset(x: inset * px, y: inset * px) }
+            SettingsButton { model.stage.touchCancelled(); showsSettings = true }.offset(x: (size.width - inset - d) * px, y: inset * px)
             WindowButton(destination: model.window.previous, isNext: false) { model.window = model.window.previous }
                 .offset(x: inset * px, y: (size.height - inset - d) * px)
             WindowButton(destination: model.window.next, isNext: true) { model.window = model.window.next }
                 .offset(x: (size.width - inset - 73.6) * px, y: (size.height - inset - d) * px)
+            if model.stage.isArranging {
+                if model.stage.lift == nil { ArrangeTip(text: "Drag one dial onto another to swap their choices", px: px) }
+                DoneButton(px: px) { model.stage.isArranging = false }.offset(x: 74 * px, y: 24 * px)
+            }
             // On the side away from the front camera.
             WindowDots(window: model.window).equatable()
                 .frame(width: 12 * px, height: 72 * px)
@@ -142,6 +149,25 @@ private struct WarningEdge: View {
     }
 }
 
+/// Ends rearranging.
+private struct DoneButton: View {
+    let px: CGFloat
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text("Done arranging")
+                .font(.system(size: 12 * px))
+                .foregroundStyle(Color(hex: 0xe5e8e6))
+                .padding(.horizontal, 14 * px)
+                .frame(height: 34 * px)
+                .background(Color(hex: 0x202b27), in: .capsule)
+                .overlay(Capsule().strokeBorder(Color(hex: 0xa2bbb0), lineWidth: px))
+                .contentShape(.capsule.inset(by: -6 * px))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 /// A short message at the bottom of the screen.
 private struct Notice: View {
     let text: String
@@ -149,11 +175,11 @@ private struct Notice: View {
     var body: some View {
         Text(text)
             .font(.custom("Helvetica Neue", fixedSize: 12 * px))
-            .foregroundStyle(Color(hex: 0xeee5b8))
+            .foregroundStyle(Color(dark: 0xeee5b8, light: 0x242b26))
             .padding(.horizontal, 20 * px)
             .padding(.vertical, 13 * px)
-            .background(RoundedRectangle(cornerRadius: 6 * px).fill(Color(hex: 0x252a1b, opacity: 0.96)).shadow(color: .black.opacity(0.53), radius: 17 * px, y: 8 * px))
-            .overlay(RoundedRectangle(cornerRadius: 6 * px).strokeBorder(Color(hex: 0x676b4b), lineWidth: px))
+            .background(RoundedRectangle(cornerRadius: 6 * px).fill(Color(dark: 0x252a1b, light: 0xf5edcf, opacity: 0.96)).shadow(color: .black.opacity(0.53), radius: 17 * px, y: 8 * px))
+            .overlay(RoundedRectangle(cornerRadius: 6 * px).strokeBorder(Color(dark: 0x676b4b, light: 0x9b6416), lineWidth: px))
             .allowsHitTesting(false)
     }
 }
@@ -189,25 +215,31 @@ private struct CameraSide: UIViewRepresentable {
 /// Brushed satin aluminium, lit from above.
 private struct Faceplate: View, Equatable {
     let px: CGFloat
+    let isLight: Bool
     var body: some View {
         Canvas(opaque: true) { c, size in
             let all = Path(CGRect(origin: .zero, size: size)), w = size.width, h = size.height
-            c.fill(all, with: .color(Color(hex: 0x25282a)))
-            // The brushing: three fine lines, repeated from the bottom up.
+            c.fill(all, with: .color(Color(dark: 0x25282a, light: 0xd8d8d3)))
+            // The brushing: fine lines, repeated from the bottom up.
+            let lines: [(Double, Double, Color)] = isLight ? [(0, 0.5, .white.opacity(0.039)), (0.5, 1.3, .black.opacity(0.02))]
+                : [(0, 0.5, .white.opacity(0.022)), (0.5, 1.3, .black.opacity(0.03)), (1.3, 2.9, .white.opacity(0.008))]
             var y = h
             while y > 0 {
-                for (from, to, color) in [(0, 0.5, Color.white.opacity(0.022)), (0.5, 1.3, .black.opacity(0.03)), (1.3, 2.9, .white.opacity(0.008))] {
-                    c.fill(Path(CGRect(x: 0, y: y - to * px, width: w, height: (to - from) * px)), with: .color(color))
-                }
-                y -= 2.9 * px
+                for (from, to, color) in lines { c.fill(Path(CGRect(x: 0, y: y - to * px, width: w, height: (to - from) * px)), with: .color(color)) }
+                y -= lines.last!.1 * px
             }
             func stops(_ base: Color, _ list: [(Double, Double)]) -> Gradient { Gradient(stops: list.map { .init(color: base.opacity($0.0), location: $0.1) }) }
-            c.fill(all, with: .linearGradient(stops(.white, [(0, 0), (0.028, 0.3), (0.04, 0.48), (0.02, 0.66), (0, 1)]), startPoint: .zero, endPoint: CGPoint(x: w, y: 0)))
-            c.fill(all, with: .linearGradient(stops(.white, [(0.055, 0), (0.012, 0.22), (0, 0.45)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
-            c.fill(all, with: .linearGradient(stops(.black, [(0, 0.45), (0.1, 0.78), (0.2, 1)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+            if isLight {
+                c.fill(all, with: .linearGradient(stops(.white, [(0.3, 0), (0, 0.4)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+                c.fill(all, with: .linearGradient(stops(.black, [(0, 0.4), (0.05, 1)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+            } else {
+                c.fill(all, with: .linearGradient(stops(.white, [(0, 0), (0.028, 0.3), (0.04, 0.48), (0.02, 0.66), (0, 1)]), startPoint: .zero, endPoint: CGPoint(x: w, y: 0)))
+                c.fill(all, with: .linearGradient(stops(.white, [(0.055, 0), (0.012, 0.22), (0, 0.45)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+                c.fill(all, with: .linearGradient(stops(.black, [(0, 0.45), (0.1, 0.78), (0.2, 1)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+            }
             c.translateBy(x: w * 0.5, y: h * 0.44)
             c.scaleBy(x: w * 0.78, y: h * 0.92)
-            c.fill(Path(CGRect(x: -2, y: -2, width: 4, height: 4)), with: .radialGradient(stops(.black, [(0, 0.52), (0.34, 1)]), center: .zero, startRadius: 0, endRadius: 1))
+            c.fill(Path(CGRect(x: -2, y: -2, width: 4, height: 4)), with: .radialGradient(isLight ? stops(Color(hex: 0x3c423e), [(0, 0.55), (0.16, 1)]) : stops(.black, [(0, 0.52), (0.34, 1)]), center: .zero, startRadius: 0, endRadius: 1))
         }
         .accessibilityHidden(true)
     }

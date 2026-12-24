@@ -45,10 +45,12 @@ private extension ConsoleApp {
 }
 
 #if DEBUG
-/// `-MX5Window engine` opens on another window; `-MX5Warning coolant` (or `voltage`) shows a warning.
+/// `-MX5Window engine` opens on another window; `-MX5Warning coolant` (or `voltage`) shows a warning;
+/// `-MX5Theme light` picks the theme.
 @MainActor private let native: DashboardModel = {
     let model = DashboardModel(defaults: .standard)
     model.window = UserDefaults.standard.string(forKey: "MX5Window").flatMap(ConsoleWindow.init) ?? .drive
+    if let theme = UserDefaults.standard.string(forKey: "MX5Theme").flatMap(Theme.init) { model.theme = theme }
     model.show(UserDefaults.standard.string(forKey: "MX5Warning").flatMap(DriveSimulation.WarningSample.init))
     return model
 }()
