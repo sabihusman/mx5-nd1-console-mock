@@ -22,7 +22,7 @@ final class DashboardModel {
     private(set) var isMoving = false
     /// How many times as bright as the rest of the screen the shift lights shine.
     private(set) var lampGain = 1.0
-    /// How many times as bright as white the screen can go now, and at most. It only climbs once something asks for more.
+    /// How many times as bright as white the screen can go now, and at most. It gives more only when something asks for it.
     @ObservationIgnored var brightestGain: () -> (now: Double, most: Double) = { (1, 1) }
     private(set) var knobAngle: Double
     /// False while the mode knob is turning; its label lights once it drops into place.
@@ -274,10 +274,11 @@ final class DashboardModel {
     private static let fastest = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120), cool = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
 
     /// Four times in daylight, so that the lamps show in the sun, and twice otherwise, so that they never dazzle.
-    /// Beyond what the screen can do now, every colour would turn white. In steps, so that small changes redraw nothing.
+    /// Asks for a quarter more than the screen gives now, so it climbs to the full brightness in about half a second. A
+    /// screen that cannot go that far is not asked for much more than it has, which would turn every colour white.
     static func lampGain(isDaylight: Bool, screen: (now: Double, most: Double)) -> Double {
         guard screen.most > 1 else { return 1 }
-        return max(1.25, min(isDaylight ? 4 : 2, (screen.now * 4).rounded(.down) / 4))
+        return min(isDaylight ? 4 : 2, (max(1, screen.now) * 1.25 * 4).rounded(.up) / 4)
     }
 
     private func restIfHot() {

@@ -53,12 +53,23 @@ final class FeedTests: XCTestCase {
         XCTAssertEqual(try gain(noon, isPlaceKnown: true), 4)
         XCTAssertEqual(try gain(noon, isPlaceKnown: false), 2) // it may be night where the car is
         XCTAssertEqual(try gain(night, isPlaceKnown: true), 2)
-        // Never more than the screen can show, or the colours would turn white.
-        XCTAssertEqual(try gain(noon, isPlaceKnown: true, now: 1.6), 1.5)
-        // A screen that has not climbed yet needs asking.
-        XCTAssertEqual(try gain(noon, isPlaceKnown: true, now: 1), 1.25)
         XCTAssertEqual(try gain(noon, isPlaceKnown: true, now: 1, most: 1), 1)
         XCTAssertEqual(DashboardModel().lampGain, 1)
+    }
+
+    /// An iPhone's screen gives extra brightness only when something asks for it, and in the sun it may have little to give.
+    func testShiftLightsReachFullBrightness() {
+        func climb(isDaylight: Bool, limit: Double) -> [Double] {
+            var now = 1.2, asked: [Double] = []
+            for _ in 0..<12 {
+                asked.append(DashboardModel.lampGain(isDaylight: isDaylight, screen: (now, 8)))
+                now = min(limit, max(now, asked.last!))
+            }
+            return asked
+        }
+        XCTAssertEqual(climb(isDaylight: true, limit: 8).last, 4)
+        XCTAssertEqual(climb(isDaylight: false, limit: 8).last, 2)
+        XCTAssertLessThanOrEqual(climb(isDaylight: true, limit: 1.6).max()!, 2, "colours would turn white")
     }
 
     func testBrushedMetalIsEvenOverall() throws {
