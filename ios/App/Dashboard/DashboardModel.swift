@@ -47,6 +47,8 @@ final class DashboardModel {
     @ObservationIgnored private(set) var trail: [CGPoint] = []
     var unit: SpeedUnit { didSet { defaults?.set(unit.rawValue, forKey: Self.unitKey) } }
     var theme: Theme { didSet { defaults?.set(theme.rawValue, forKey: Self.themeKey) } }
+    /// What the dash behind the dials is made of.
+    var backdrop: Backdrop { didSet { defaults?.set(backdrop.rawValue, forKey: Self.backdropKey) } }
     /// How bright the reflections on the glass are, 0 to 0.8.
     var reflection: Double { didSet { sun.strength = reflection; defaults?.set(reflection, forKey: Self.reflectionKey) } }
     var showsCompass: Bool { didSet { defaults?.set(showsCompass, forKey: Self.compassKey) } }
@@ -83,7 +85,7 @@ final class DashboardModel {
     private static let modeKey = "mx5-study-mode"
     private static let themeKey = "mx5-study-theme-v1"
     /// The web app does not save these, so the names are the app's own.
-    private static let unitKey = "mx5-study-unit", reflectionKey = "mx5-study-reflection", compassKey = "mx5-study-compass", sourceKey = "mx5-study-source"
+    private static let unitKey = "mx5-study-unit", reflectionKey = "mx5-study-reflection", compassKey = "mx5-study-compass", sourceKey = "mx5-study-source", backdropKey = "mx5-study-background"
 
     /// Without `defaults`, nothing is read or saved.
     init(mode: DriveMode? = nil, layout: GaugeLayout? = nil, defaults: UserDefaults? = nil, car: CarLink? = nil) {
@@ -95,6 +97,7 @@ final class DashboardModel {
         stage = DialStage(layout: layout, defaults: defaults)
         self.defaults = defaults
         theme = defaults?.string(forKey: Self.themeKey).flatMap(Theme.init) ?? .dark
+        backdrop = defaults?.string(forKey: Self.backdropKey).flatMap(Backdrop.init) ?? .usual
         unit = defaults?.string(forKey: Self.unitKey).flatMap(SpeedUnit.init) ?? .mph
         reflection = WebMath.clamp(defaults?.object(forKey: Self.reflectionKey) as? Double ?? SunLight.usualStrength, 0, 0.8)
         showsCompass = defaults?.object(forKey: Self.compassKey) as? Bool ?? true

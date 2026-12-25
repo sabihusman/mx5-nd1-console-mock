@@ -172,6 +172,9 @@ class LookComparison: XCTestCase {
             let c = DialDetail.centre(for: DialSpot.all(in: page).first { $0.id == id }!.centre)
             parts = ["large dial": CGRect(x: c.x - 150, y: c.y - 150, width: 300, height: 300), "title": CGRect(x: c.x - 110, y: c.y - 178, width: 220, height: 22)]
         }
+        // An empty piece beside the footer: the app's background is a material of its own, on purpose (DECISIONS.md, "Choosing the background").
+        let bare = try Self.difference(webPicture, nativePicture, in: CGRect(x: 120, y: 381, width: 210, height: 15))
+        XCTAssertLessThan(bare, 5, "\(name): the background")
         for (dial, area) in parts.sorted(by: { $0.key < $1.key }) {
             let difference = try Self.difference(webPicture, nativePicture, in: area)
             print("LOOK \(name) \(dial) \(String(format: "%.2f", difference))")
@@ -184,9 +187,9 @@ class LookComparison: XCTestCase {
             case .drag(let slot, _, let hold): hold || Self.partNames[slot] == dial ? 7.0 : 2.5
             case nil: dial == "score" || dial == "footer" && warning != nil ? 3.5 : theme == .light ? 3 : 2.5
             }
-            // The app's brushed metal alone scores about 1.4, and its lamps are drawn as lit lenses. Both are on purpose
-            // (DECISIONS.md, "Smoother and richer graphics"). A dial that is missing scores far more.
-            let finish = dial == "shift lights" ? 5.0 : 1.5
+            // The footer is mostly background. The app's lamps are drawn as lit lenses, also on purpose
+            // ("Smoother and richer graphics"). A dial that is missing scores far more.
+            let finish = dial == "shift lights" ? 5.0 : dial == "footer" ? bare : 1.5
             XCTAssertLessThan(difference, limit + finish, "\(name): the \(dial) part no longer looks like the web design")
         }
     }

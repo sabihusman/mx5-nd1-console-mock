@@ -18,10 +18,12 @@ final class SettingsTests: XCTestCase {
     func testChoicesAreRemembered() {
         XCTAssertEqual(model.theme, .dark)
         XCTAssertEqual(model.unit, .mph)
+        XCTAssertEqual(model.backdrop, .matte)
         XCTAssertEqual(model.reflection, 0.45)
         XCTAssertTrue(model.showsCompass)
         model.theme = .light
         model.unit = .kmh
+        model.backdrop = .suede
         model.reflection = 0.2
         model.showsCompass = false
         // The web app's own name and value.
@@ -29,6 +31,7 @@ final class SettingsTests: XCTestCase {
         let next = DashboardModel(defaults: defaults)
         XCTAssertEqual(next.theme, .light)
         XCTAssertEqual(next.unit, .kmh)
+        XCTAssertEqual(next.backdrop, .suede)
         XCTAssertEqual(next.reflection, 0.2)
         XCTAssertFalse(next.showsCompass)
     }
@@ -36,10 +39,12 @@ final class SettingsTests: XCTestCase {
     func testDamagedSettingsFallBack() {
         defaults.set("sepia", forKey: "mx5-study-theme-v1")
         defaults.set("knots", forKey: "mx5-study-unit")
+        defaults.set("paint", forKey: "mx5-study-background") // tried once and not kept
         defaults.set(9.0, forKey: "mx5-study-reflection")
         let next = DashboardModel(defaults: defaults)
         XCTAssertEqual(next.theme, .dark)
         XCTAssertEqual(next.unit, .mph)
+        XCTAssertEqual(next.backdrop, .matte)
         XCTAssertEqual(next.reflection, 0.8)
     }
 

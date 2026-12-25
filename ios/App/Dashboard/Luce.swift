@@ -12,6 +12,8 @@ enum Luce {
     static let clutch = Color(dark: 0x60b788, light: 0x286044)
     static let ice = Color(dark: 0x95c9dd, light: 0x286044)
     static let coral = Color(dark: 0xe78a7e, light: 0xa1423c)
+    /// Small lettering where Soul Red is brightest.
+    static let onSoulRed = Color(hex: 0xf4e3df)
     /// The RPM dial while it is time to shift.
     static let cue = Color(dark: 0x60b788, light: 0x1f7a4d)
 
@@ -82,6 +84,8 @@ private enum ThemeColors {
 extension EnvironmentValues {
     /// Screen points per design pixel, so everything is drawn at full sharpness on every phone size.
     @Entry var designPixel: CGFloat = 1
+    /// Lettering beside the controls turns paler on Mazda's Soul Red.
+    @Entry var isOnSoulRed = false
 }
 
 /// Every dial is drawn in a 300 × 300 space centred on 150, 150, whatever its size on screen.

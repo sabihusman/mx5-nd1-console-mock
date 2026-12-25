@@ -34,7 +34,6 @@ final class SharpnessTests: XCTestCase {
                         layer.sublayers?.forEach { check($0, scaledBy: scale) }
                     }
                     check(host.view.layer, scaledBy: 1)
-                    print("SHARP \(page) \(theme) \(isLarge): \(count) layers")
                     XCTAssertGreaterThan(count, 10, "the layers were not found")
                 }
             }

@@ -17,6 +17,10 @@ struct SettingsPanel: View {
                     choice("Speed units", $model.unit, [("MPH", .mph), ("KM/H", .kmh)])
                 } header: { heading("Display") }
                 .listRowBackground(Self.row)
+                Section { BackdropPicker(choice: $model.backdrop, theme: model.theme) } header: { heading("Background") } footer: {
+                    note("Each has a dark and a light finish, to go with the theme. Soul Red stays red in both.")
+                }
+                .listRowBackground(Self.row)
                 Section {
                     choice("Gauges show", $model.source, [("Demo", .demo), ("Car", .car)])
                     NavigationLink { CarSettings(model: model) } label: { LabeledContent("Car connection", value: model.car.isOn ? "On" : "Off") }

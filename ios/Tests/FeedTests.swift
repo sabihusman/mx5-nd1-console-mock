@@ -71,19 +71,4 @@ final class FeedTests: XCTestCase {
         XCTAssertEqual(climb(isDaylight: false, limit: 8).last, 2)
         XCTAssertLessThanOrEqual(climb(isDaylight: true, limit: 1.6).max()!, 2, "colours would turn white")
     }
-
-    func testBrushedMetalKeepsTheDesignsColour() throws {
-        for finish in [BrushedMetal.Finish.dark, .light] {
-            let width = 900, height = 400, metal = try XCTUnwrap(BrushedMetal.sheet(width: width, height: height, finish)), data = try XCTUnwrap(metal.dataProvider?.data as Data?)
-            XCTAssertEqual([metal.width, metal.height], [width, height])
-            var total = 0.0
-            for i in stride(from: 0, to: data.count, by: 4) {
-                total += Double(data[i + 1])
-                // A scratch is lighter or darker, never tinted.
-                XCTAssertEqual(Int(data[i]) - Int(data[i + 1]), Int(finish.red - finish.green))
-                XCTAssertEqual(Int(data[i + 2]) - Int(data[i + 1]), Int(finish.blue - finish.green))
-            }
-            XCTAssertEqual(total / Double(width * height), Double(finish.green), accuracy: 6)
-        }
-    }
 }

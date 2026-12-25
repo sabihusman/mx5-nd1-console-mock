@@ -13,9 +13,9 @@ struct ConsoleScreen: View {
 
     var body: some View {
         GeometryReader { screen in
-            let area = DesignCanvas.frame(in: CGRect(origin: .zero, size: screen.size)), px = area.width / DesignCanvas.size.width
+            let area = DesignCanvas.frame(in: CGRect(origin: .zero, size: screen.size)), px = area.width / DesignCanvas.size.width, lettering = model.backdrop.lettering(model.theme)
             ZStack(alignment: .topLeading) {
-                Faceplate(px: px, isLight: model.theme == .light).equatable()
+                Faceplate(backdrop: model.backdrop, theme: model.theme).equatable()
                 ZStack(alignment: .topLeading) {
                     SlidingWindows(stage: model.stage, prepares: runs) { WindowPage(window: $0, model: model, px: px) }
                     if let warning = model.warning {
@@ -23,13 +23,13 @@ struct ConsoleScreen: View {
                     } else if model.isMissingCar {
                         NoCarBanner(text: model.car.waitingText, px: px).frame(width: area.width, height: area.height - 22 * px, alignment: .bottom)
                     }
-                    if !model.isMissingCar { SourceLabel(source: model.source, px: px).equatable().frame(width: area.width, height: area.height - 6 * px, alignment: .bottom) }
+                    if !model.isMissingCar { SourceLabel(source: model.source, px: px).equatable().environment(\.colorScheme, lettering).frame(width: area.width, height: area.height - 6 * px, alignment: .bottom) }
                     // Everything above takes its touches through this; everything below has its own.
                     TouchSurface(stage: model.stage, px: px, origin: area.origin)
                         .frame(width: screen.size.width, height: screen.size.height)
                         .offset(x: -area.minX, y: -area.minY)
                         .accessibilityHidden(true)
-                    SchoolPage(feed: model.feeds(.school).panel, px: px)
+                    SchoolPage(feed: model.feeds(.school).panel, px: px).environment(\.colorScheme, lettering)
                     controls(px)
                     if let detail = model.stage.detail { EnlargedDial(model: model, detail: detail, px: px) }
                     CarriedDial(model: model, px: px)
@@ -41,6 +41,7 @@ struct ConsoleScreen: View {
             }
         }
         .environment(\.colorScheme, model.theme == .light ? .light : .dark)
+        .environment(\.isOnSoulRed, model.backdrop == .soulRed)
         .sheet(isPresented: $showsSettings) { SettingsPanel(model: model) }
         .background { if runs { CameraSide(isRight: $cameraIsRight) } }
         .onChange(of: reducesMotion, initial: true) { model.reducesMotion = reducesMotion }
@@ -93,7 +94,7 @@ struct ConsoleScreen: View {
                 DoneButton(px: px) { model.stage.isArranging = false }.offset(x: 74 * px, y: 24 * px)
             }
             // On the side away from the front camera.
-            WindowDots(window: model.window).equatable()
+            WindowDots(window: model.window).equatable().environment(\.colorScheme, model.backdrop.lettering(model.theme))
                 .frame(width: 12 * px, height: 72 * px)
                 .offset(x: (cameraIsRight ? 14 : 849) * px, y: 165 * px)
         }
@@ -128,6 +129,7 @@ private struct WindowPage: View, Equatable {
             // A message about the car or a warning takes its place.
             if model.warning == nil, !model.isMissingCar {
                 Footer(window: window, feed: feeds.line)
+                    .environment(\.colorScheme, model.backdrop.lettering(model.theme))
                     .frame(width: Footer.frame.width * px, height: Footer.frame.height * px)
                     .offset(x: Footer.frame.minX * px, y: Footer.frame.minY * px)
             }
@@ -287,37 +289,5 @@ private struct CameraSide: UIViewRepresentable {
                 DispatchQueue.main.async { self?.report(scene.effectiveGeometry.interfaceOrientation == .landscapeLeft) }
             }
         }
-    }
-}
-
-/// Brushed satin aluminium, lit from above.
-private struct Faceplate: View, Equatable {
-    let px: CGFloat
-    let isLight: Bool
-    @Environment(\.displayScale) private var scale
-
-    nonisolated static func == (a: Self, b: Self) -> Bool { a.px == b.px && a.isLight == b.isLight }
-
-    var body: some View {
-        Canvas(opaque: true) { c, size in
-            let all = Path(CGRect(origin: .zero, size: size)), w = size.width, h = size.height
-            // One dot of metal to each pixel of the screen.
-            if let metal = BrushedMetal.sheet(width: Int((w * scale).rounded(.up)), height: Int((h * scale).rounded(.up)), isLight ? .light : .dark) {
-                c.fill(all, with: .tiledImage(Image(decorative: metal, scale: scale)))
-            }
-            func stops(_ base: Color, _ list: [(Double, Double)]) -> Gradient { Gradient(stops: list.map { .init(color: base.opacity($0.0), location: $0.1) }) }
-            if isLight {
-                c.fill(all, with: .linearGradient(stops(.white, [(0.3, 0), (0, 0.4)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
-                c.fill(all, with: .linearGradient(stops(.black, [(0, 0.4), (0.05, 1)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
-            } else {
-                c.fill(all, with: .linearGradient(stops(.white, [(0, 0), (0.028, 0.3), (0.04, 0.48), (0.02, 0.66), (0, 1)]), startPoint: .zero, endPoint: CGPoint(x: w, y: 0)))
-                c.fill(all, with: .linearGradient(stops(.white, [(0.055, 0), (0.012, 0.22), (0, 0.45)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
-                c.fill(all, with: .linearGradient(stops(.black, [(0, 0.45), (0.1, 0.78), (0.2, 1)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
-            }
-            c.translateBy(x: w * 0.5, y: h * 0.44)
-            c.scaleBy(x: w * 0.78, y: h * 0.92)
-            c.fill(Path(CGRect(x: -2, y: -2, width: 4, height: 4)), with: .radialGradient(isLight ? stops(Color(hex: 0x3c423e), [(0, 0.55), (0.16, 1)]) : stops(.black, [(0, 0.52), (0.34, 1)]), center: .zero, startRadius: 0, endRadius: 1))
-        }
-        .accessibilityHidden(true)
     }
 }

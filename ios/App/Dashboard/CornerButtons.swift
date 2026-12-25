@@ -65,12 +65,14 @@ struct WindowButton: View {
     let isNext: Bool
     let action: () -> Void
     @Environment(\.designPixel) private var px
+    @Environment(\.isOnSoulRed) private var isOnSoulRed
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Button(action: action) {
             ZStack(alignment: isNext ? .trailing : .leading) {
                 CornerFace(name: destination.name, accent: destination.accent, picture: destination.picture).equatable()
-                Arrow(isNext: isNext, px: px).equatable()
+                Arrow(isNext: isNext, px: px).equatable().environment(\.colorScheme, isOnSoulRed ? .dark : scheme)
             }
             .frame(width: 73.6 * px, height: CornerFace.size * px)
         }

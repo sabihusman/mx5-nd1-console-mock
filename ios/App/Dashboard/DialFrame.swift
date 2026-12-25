@@ -262,7 +262,7 @@ private struct RimMetal: View, Equatable {
 
     /// The same broad highlights, broken up into many slightly brighter and darker ones.
     private static func glints(_ metal: [(UInt32, Double)], unevenness: Double) -> Gradient {
-        var random = BrushedMetal.Scatter()
+        var random = Scatter()
         let count = 144
         return Gradient(stops: (0...count).map { i in
             let at = Double(i) / Double(count), next = max(1, metal.firstIndex { $0.1 >= at } ?? metal.count - 1), (a, from) = metal[next - 1], (b, to) = metal[next]
@@ -276,7 +276,7 @@ private struct RimMetal: View, Equatable {
         Canvas { c, size in
             let outer = size.width / 2, lens = outer - rim * px, middle = CGPoint(x: outer, y: outer)
             c.fill(Dial.circle(middle, outer), with: .conicGradient(Self.shine[scheme]!, center: middle))
-            var random = BrushedMetal.Scatter(), r = lens
+            var random = Scatter(), r = lens
             while r < outer {
                 let depth = Double(random.next())
                 c.stroke(Dial.circle(middle, r), with: .color((depth > 0 ? Color.white : .black).opacity(abs(depth) * (scheme == .light ? 0.16 : depth > 0 ? 0.13 : 0.34))), lineWidth: 0.36 * px)
@@ -315,4 +315,16 @@ private struct RimBevel: View, Equatable {
                 startPoint: CGPoint(x: outer, y: rim * px), endPoint: CGPoint(x: outer, y: size.height - rim * px)), lineWidth: 0.7 * px)
         }
     }
+}
+
+/// Always the same row of numbers.
+private struct Scatter {
+    private var state: UInt32 = 2016
+    /// Between -1 and 1.
+    mutating func next() -> Float {
+        state = state &* 1_664_525 &+ 1_013_904_223
+        return Float(state >> 8) / Float(1 << 23) - 1
+    }
+    /// Between 0 and 1.
+    mutating func share() -> Float { (next() + 1) / 2 }
 }

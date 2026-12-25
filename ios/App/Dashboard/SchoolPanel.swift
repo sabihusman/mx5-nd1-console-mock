@@ -3,6 +3,7 @@ import SwiftUI
 /// The right half of Drive School: the mode knob, the last three downshifts and a tip.
 struct SchoolPanel: View {
     let feed: DialFeed
+    @Environment(\.isOnSoulRed) private var isOnSoulRed
     @Environment(\.designPixel) private var px   // already includes the design's 1.035 enlargement
 
     static let origin = CGPoint(x: 402.59, y: 20.36)
@@ -10,7 +11,7 @@ struct SchoolPanel: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             ModeSelector(feed: feed)
-            Downshifts(shifts: Array(feed.shown.downshifts.prefix(3)))
+            Downshifts(shifts: Array(feed.shown.downshifts.prefix(3)), isOnSoulRed: isOnSoulRed)
                 .frame(width: 397.25 * px, height: 166 * px)
                 .offset(y: 92 * px)
                 .allowsHitTesting(false) // swipes here change window
@@ -29,6 +30,7 @@ struct SchoolPanel: View {
 
 private struct Downshifts: View, Equatable {
     let shifts: [Downshift]
+    let isOnSoulRed: Bool
     /// Column text edges, in design pixels.
     private static let columns = (shift: 12.0, error: 98.2, event: 223.0, grade: 385.2)
 
@@ -37,7 +39,7 @@ private struct Downshifts: View, Equatable {
             c.scaleBy(x: size.width / 397.25, y: size.width / 397.25)
             let columns = Self.columns
             for (title, x, align) in [("SHIFT", columns.shift, GraphicsContext.Align.leading), ("BLIP ERROR", columns.error, .leading), ("EVENT", columns.event, .leading), ("GRADE", columns.grade, .trailing)] {
-                c.label(title, x: x, y: 15.5, .plain(10), color: Color(dark: 0x9aa39b, light: 0x525b54), tracking: 1.4, align: align)
+                c.label(title, x: x, y: 15.5, .plain(10), color: isOnSoulRed ? Luce.onSoulRed : Color(dark: 0x9aa39b, light: 0x525b54), tracking: 1.4, align: align)
             }
             if shifts.isEmpty { c.label("Your next downshift will show here.", x: columns.shift, y: 50, .plain(13), color: Color(dark: 0x9aa39b, light: 0x525b54), align: .leading) }
             for (i, shift) in shifts.enumerated() {
@@ -64,6 +66,7 @@ private struct Downshifts: View, Equatable {
 private struct ModeSelector: View {
     let feed: DialFeed
     @Environment(\.designPixel) private var px
+    @Environment(\.isOnSoulRed) private var isOnSoulRed
 
     var body: some View {
         let model = feed.model, mode = feed.shown.mode, lit = model.knobHasLanded
@@ -71,7 +74,7 @@ private struct ModeSelector: View {
             ForEach(DriveMode.allCases, id: \.self) { m in
                 let spot: (x: Double, y: Double) = [.eco: (63.18, 7), .city: (117, -7), .perf: (170.82, 7)][m]!
                 Button { model.select(m) } label: {
-                    ModeName(title: m == .perf ? "PERF" : m.title, color: m == mode && lit ? m.lettering : Color(dark: 0x858e87, light: 0x606562), selected: m == mode, glows: m == mode && lit)
+                    ModeName(title: m == .perf ? "PERF" : m.title, color: m == mode && lit ? (isOnSoulRed ? m.letteringOnSoulRed : m.lettering) : isOnSoulRed ? Luce.onSoulRed : Color(dark: 0x858e87, light: 0x606562), selected: m == mode, glows: m == mode && lit)
                         .animation(.linear(duration: 0.14), value: lit)
                         .frame(width: 54 * px, height: 34 * px)
                         .contentShape(.rect)
@@ -111,6 +114,13 @@ private extension DriveMode {
         case .eco: Luce.clutch
         case .city: Color(dark: 0xfee678, light: 0x805411)
         case .perf: Luce.coral
+        }
+    }
+    var letteringOnSoulRed: Color {
+        switch self {
+        case .eco: Color(hex: 0xb9f5d3)
+        case .city: Color(hex: 0xfee678)
+        case .perf: Color(hex: 0xffffff)
         }
     }
 }
