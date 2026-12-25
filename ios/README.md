@@ -25,8 +25,8 @@ For a real iPhone, create `Config/Local.xcconfig` (git-ignored) containing
   the app opens, and stays on the phone. After sunset the reflections are off.
 - Keeps the screen awake while the app is open.
 - Runs at up to 120 frames a second, and slides from window to window.
-- Has brushed-metal grain, turned-metal rims, ridged needles that catch the sun, and shift lights that glow and
-  shine brighter in daylight.
+- Has brushed-metal grain, turned-metal rims, ridged needles that catch the sun, and shift lights that
+  shine brighter than the rest of the screen.
 - Works offline, and remembers theme, speed units, reflection settings, driving mode and gauge layout.
 - Has an ordinary iPhone settings page, and moves the window dots to the left edge when the front
   camera is on the right.

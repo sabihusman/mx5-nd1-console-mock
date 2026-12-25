@@ -57,10 +57,9 @@ struct GlassStyle {
 struct DialFrame<Face: View>: View {
     /// Outer diameter in design pixels.
     let diameter: CGFloat
-    let light: GlassLight
+    let feed: DialFeed
     /// -1 at the left of the console to 1 at the right: each dial catches the light slightly differently.
     let shift: Double
-    let isMoving: Bool
     var style = GlassStyle.dark
     /// Width of the rim: 5, or 4 on the small dials.
     var rim: CGFloat = 5
@@ -80,49 +79,70 @@ struct DialFrame<Face: View>: View {
             Seat(px: px, isAlert: isAlert, scheme: scheme).equatable().padding(-Seat.reach * px)
             glass.frame(width: lens, height: lens).clipShape(.circle)
             // Over the glass, so that its soft inner edge hides where the two meet.
-            RimMetal(px: px, rim: rim, scheme: scheme).equatable().rotationEffect(.degrees(light.angle + 75))
+            TurningRim(feed: feed, px: px, rim: rim, scheme: scheme)
             RimBevel(px: px, rim: rim, scheme: scheme).equatable()
         }
         .frame(width: diameter * px, height: diameter * px)
     }
 
-    // The reflections are drawn once and only moved after that, so they can follow the sun at no cost.
     private var glass: some View {
         ZStack {
             if let drum { drum } else { GlassBase(px: px, style: style) }
-            glow
+            Glare(feed: feed, lens: lens, shift: shift, isLight: isLight)
             if drum == nil { face }
-            sweep
-            edge
+            Reflections(feed: feed, lens: lens, px: px, shift: shift, style: style, isLight: isLight)
         }
     }
+}
 
-    private var glow: some View {
-        let size = lens * 1.12
-        return Glow(color: light.color).equatable()
+// Everything that follows the sun reads the light for itself, so that the rest of the dial is left alone. The parts are
+// drawn once and only moved after that.
+
+private struct TurningRim: View {
+    let feed: DialFeed
+    let px, rim: CGFloat
+    let scheme: ColorScheme
+    var body: some View { RimMetal(px: px, rim: rim, scheme: scheme).equatable().rotationEffect(.degrees(feed.light.angle + 75)) }
+}
+
+/// Under the lettering: light spreading through the glass.
+private struct Glare: View {
+    let feed: DialFeed
+    let lens: CGFloat
+    let shift: Double
+    let isLight: Bool
+    var body: some View {
+        let light = feed.light, isMoving = feed.isMoving, size = lens * 1.12
+        Glow(color: light.color).equatable()
             .frame(width: size * 1.17, height: size * 1.014)
             .offset(x: (light.x - shift * 0.09 - 0.5) * size, y: (light.y - 0.5) * size)
             .opacity(isMoving ? 0.6 : isLight ? light.opacity * 0.24 : 0.75)
             .animation(.easeInOut(duration: 1.2), value: isMoving)
             .frame(width: lens, height: lens)
     }
+}
 
-    /// The bright side of the curved reflection edge.
-    private var sweep: some View {
-        let strength = isLight ? style.lightSweep : style.sweep
-        return Sweep(color: light.color, softness: (isLight ? 5 : 2.2) * px).equatable()
-            .frame(width: lens * Sweep.margin, height: lens * Sweep.margin)
-            .rotationEffect(.degrees(light.angle + 34 + shift * 7))
-            .opacity(light.opacity * (isMoving ? strength.moving : strength.still))
-            .animation(.easeInOut(duration: 1.2), value: isMoving)
-            .frame(width: lens, height: lens)
-    }
-
-    private var edge: some View {
-        Edge(color: light.color).equatable()
-            .frame(width: lens * 0.968, height: lens * 0.968)
-            .rotationEffect(.degrees(light.angle + 75))
-            .opacity(light.opacity * (isLight ? 0.3 : style.edge))
+/// Over the lettering: the bright side of a curved edge, and a thin arc just inside the rim.
+private struct Reflections: View {
+    let feed: DialFeed
+    let lens, px: CGFloat
+    let shift: Double
+    let style: GlassStyle
+    let isLight: Bool
+    var body: some View {
+        let light = feed.light, isMoving = feed.isMoving, strength = isLight ? style.lightSweep : style.sweep
+        ZStack {
+            Sweep(color: light.color, softness: (isLight ? 5 : 2.2) * px).equatable()
+                .frame(width: lens * Sweep.margin, height: lens * Sweep.margin)
+                .rotationEffect(.degrees(light.angle + 34 + shift * 7))
+                .opacity(light.opacity * (isMoving ? strength.moving : strength.still))
+                .animation(.easeInOut(duration: 1.2), value: isMoving)
+                .frame(width: lens, height: lens)
+            Edge(color: light.color).equatable()
+                .frame(width: lens * 0.968, height: lens * 0.968)
+                .rotationEffect(.degrees(light.angle + 75))
+                .opacity(light.opacity * (isLight ? 0.3 : style.edge))
+        }
     }
 }
 

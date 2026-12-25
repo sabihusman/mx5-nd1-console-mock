@@ -41,17 +41,24 @@ final class FeedTests: XCTestCase {
         XCTAssertTrue(hidden.allSatisfy { $0.shown == model.shown }, "a window coming into view must be up to date")
     }
 
-    func testShiftLightsAreBrighterOnlyInCertainDaylight() throws {
-        func isBright(_ time: String, isPlaceKnown: Bool) throws -> Bool {
+    func testShiftLightsShineBrighterThanTheRest() throws {
+        func gain(_ time: String, isPlaceKnown: Bool, now: Double = 8, most: Double = 8) throws -> Double {
             let model = DashboardModel(), date = try Date(time, strategy: .iso8601)
             model.sky = { SunLight.Sky(date: date, latitude: 40, longitude: -95, isPlaceKnown: isPlaceKnown) }
+            model.brightestGain = { (now, most) }
             for _ in 0..<30 { model.tick(frame) }
-            return model.isBright
+            return model.lampGain
         }
-        XCTAssertTrue(try isBright("2026-06-21T18:20:00Z", isPlaceKnown: true))
-        XCTAssertFalse(try isBright("2026-06-21T18:20:00Z", isPlaceKnown: false))
-        XCTAssertFalse(try isBright("2026-06-21T05:00:00Z", isPlaceKnown: true))
-        XCTAssertFalse(DashboardModel().isBright)
+        let noon = "2026-06-21T18:20:00Z", night = "2026-06-21T05:00:00Z"
+        XCTAssertEqual(try gain(noon, isPlaceKnown: true), 4)
+        XCTAssertEqual(try gain(noon, isPlaceKnown: false), 2) // it may be night where the car is
+        XCTAssertEqual(try gain(night, isPlaceKnown: true), 2)
+        // Never more than the screen can show, or the colours would turn white.
+        XCTAssertEqual(try gain(noon, isPlaceKnown: true, now: 1.6), 1.5)
+        // A screen that has not climbed yet needs asking.
+        XCTAssertEqual(try gain(noon, isPlaceKnown: true, now: 1), 1.25)
+        XCTAssertEqual(try gain(noon, isPlaceKnown: true, now: 1, most: 1), 1)
+        XCTAssertEqual(DashboardModel().lampGain, 1)
     }
 
     func testBrushedMetalIsEvenOverall() throws {

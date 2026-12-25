@@ -82,7 +82,7 @@ struct DialBody: View {
 
     var body: some View {
         let kind = roll?.to ?? kind
-        DialFrame(diameter: diameter, light: feed.light, shift: shift, isMoving: feed.isMoving, style: style(kind), rim: rim,
+        DialFrame(diameter: diameter, feed: feed, shift: shift, style: style(kind), rim: rim,
                   isAlert: kind != nil && feed.warning?.gauge == kind,
                   drum: roll.map { roll in AnyView(Drum(roll: roll, light: feed.light, from: (style(roll.from), face(roll.from)), to: (style(roll.to), face(roll.to)))) }) {
             face(kind)

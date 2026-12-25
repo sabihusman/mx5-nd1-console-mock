@@ -16,7 +16,7 @@ struct TachDial: View {
             if let target = shown.blipTarget { TargetMark(angle: -136 + Double(target) / 8000 * 272) }
             HubShadow()
             TachNeedle(feed: feed, color: cue || shown.clutch == true ? Luce.clutch : TachNeedle.resting)
-            NeedleHub(light: feed.light)
+            NeedleHub(feed: feed)
         }
         .accessibilityElement()
         .accessibilityLabel("Engine speed")
@@ -36,7 +36,7 @@ struct SpeedDial: View {
             FuelArc(percent: feed.shown.fuel.map { ($0 * 5).rounded() / 5 }, label: text.fuelLabel).equatable()
             HubShadow()
             SpeedNeedle(feed: feed)
-            NeedleHub(light: feed.light)
+            NeedleHub(feed: feed)
         }
         .accessibilityElement()
         .accessibilityLabel("Road speed")
@@ -78,8 +78,8 @@ struct GForceDial: View {
 /// Nine lamps cut into the faceplate above the RPM dial.
 struct ShiftLights: View, Equatable {
     let lamps: [ShiftCue.Lamp]
-    /// Brighter than anything else on the screen, on phones that can do it, so they show in sunlight.
-    var isBoosted = false
+    /// How many times as bright as the rest of the screen, on phones that can do it.
+    var gain = 1.0
     /// How far the row's top is above the dial's, in the dial's 300-space.
     static let rise = 26.0
     private static let k = 1.25, middle = rise - 5.4 - 7.1 * k
@@ -91,8 +91,8 @@ struct ShiftLights: View, Equatable {
                 Holes(count: lamps.count).equatable()
                 ForEach(lamps.indices, id: \.self) { i in
                     if let color = lamps[i].color {
-                        Lit(color: color, isBoosted: isBoosted).equatable()
-                            .frame(width: 2 * Lit.reach * unit, height: 2 * Lit.reach * unit)
+                        Lit(color: color, gain: gain).equatable()
+                            .frame(width: 2 * 6.6 * Self.k * unit, height: 2 * 6.6 * Self.k * unit)
                             .position(x: Self.x(i, of: lamps.count) * unit, y: Self.middle * unit)
                             // On at once, because it is a signal; off as quickly as a small lamp cools.
                             .transition(.asymmetric(insertion: .identity, removal: .opacity))
@@ -129,33 +129,28 @@ struct ShiftLights: View, Equatable {
         }
     }
 
-    /// A lamp behind a small lens: hottest in the middle, with light spilling onto the metal round it.
+    /// A lamp behind a small lens, hottest in the middle. Its light stays inside its hole: the owner wants no halo.
     private struct Lit: View, Equatable {
         let color: Color
-        let isBoosted: Bool
-        static let reach = 21.0
+        let gain: Double
 
         var body: some View {
             GeometryReader { g in
-                let unit = g.size.width / (2 * Self.reach), lamp = 6.6 * ShiftLights.k * unit
                 ZStack {
-                    RadialGradient(stops: [.init(color: color.opacity(0.42), location: 0.36), .init(color: color.opacity(0.13), location: 0.6), .init(color: color.opacity(0), location: 1)],
-                                   center: .center, startRadius: 0, endRadius: Self.reach * unit)
-                        .mask { Rectangle().overlay { Circle().frame(width: 2 * lamp, height: 2 * lamp).blendMode(.destinationOut) }.compositingGroup() }
-                    Circle().fill(color.boosted(isBoosted)).frame(width: 2 * lamp, height: 2 * lamp)
-                    Circle().fill(RadialGradient(stops: [.init(color: .white.opacity(0.62), location: 0), .init(color: .white.opacity(0.2), location: 0.5), .init(color: .white.opacity(0), location: 1)], center: UnitPoint(x: 0.5, y: 0.44), startRadius: 0, endRadius: lamp))
-                        .frame(width: 2 * lamp, height: 2 * lamp)
+                    Circle().fill(color.brighter(gain))
+                    Circle().fill(RadialGradient(stops: [.init(color: Color.white.brighter(gain).opacity(0.62), location: 0), .init(color: Color.white.brighter(gain).opacity(0.2), location: 0.5), .init(color: Color.white.brighter(gain).opacity(0), location: 1)],
+                                                 center: UnitPoint(x: 0.5, y: 0.44), startRadius: 0, endRadius: g.size.width / 2))
                 }
-                .allowedDynamicRange(isBoosted ? .high : .standard)
+                .allowedDynamicRange(gain > 1 ? .high : .standard)
             }
         }
     }
 }
 
 private extension Color {
-    /// Two and a half times as bright as white on the rest of the screen, where the phone allows it.
-    func boosted(_ isOn: Bool) -> Color {
-        if #available(iOS 26, *), isOn { exposureAdjust(1.3) } else { self }
+    /// This many times as bright as the same colour elsewhere on the screen.
+    func brighter(_ gain: Double) -> Color {
+        if #available(iOS 26, *), gain > 1 { exposureAdjust(log2(gain)) } else { self }
     }
 }
 

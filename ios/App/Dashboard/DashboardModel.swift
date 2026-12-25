@@ -20,8 +20,10 @@ final class DashboardModel {
     /// The car is chosen but its engine messages are not arriving.
     private(set) var isMissingCar = false
     private(set) var isMoving = false
-    /// The shift lights shine brighter only when it is certainly daylight, so that they never dazzle at night, and not while the phone is hot.
-    private(set) var isBright = false
+    /// How many times as bright as the rest of the screen the shift lights shine.
+    private(set) var lampGain = 1.0
+    /// How many times as bright as white the screen can go now, and at most. It only climbs once something asks for more.
+    @ObservationIgnored var brightestGain: () -> (now: Double, most: Double) = { (1, 1) }
     private(set) var knobAngle: Double
     /// False while the mode knob is turning; its label lights once it drops into place.
     private(set) var knobHasLanded = true
@@ -202,7 +204,7 @@ final class DashboardModel {
         isDaylight = now.isPlaceKnown && sun.tone == .day
         let light = GlassLight(sun), compass = SunCompass.Reading(sun)
         if !light.looksLike(self.light) { self.light = light }
-        if compass != self.compass { self.compass = compass }
+        if !compass.looksLike(self.compass) { self.compass = compass }
     }
 
     private func stepKnob(_ seconds: Double) {
@@ -271,11 +273,18 @@ final class DashboardModel {
     /// As fast as the newest iPhones go. A phone that is getting hot, on a sunny dash say, drops back to 60.
     private static let fastest = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120), cool = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
 
+    /// Four times in daylight, so that the lamps show in the sun, and twice otherwise, so that they never dazzle.
+    /// Beyond what the screen can do now, every colour would turn white. In steps, so that small changes redraw nothing.
+    static func lampGain(isDaylight: Bool, screen: (now: Double, most: Double)) -> Double {
+        guard screen.most > 1 else { return 1 }
+        return max(1.25, min(isDaylight ? 4 : 2, (screen.now * 4).rounded(.down) / 4))
+    }
+
     private func restIfHot() {
-        let state = ProcessInfo.processInfo.thermalState, isHot = state == .serious || state == .critical
-        let rate = isHot ? Self.cool : Self.fastest, isBright = isDaylight && !isHot
+        let state = ProcessInfo.processInfo.thermalState, isHot = state == .serious || state == .critical, rate = isHot ? Self.cool : Self.fastest
         if let link, link.preferredFrameRateRange != rate { link.preferredFrameRateRange = rate }
-        if isBright != self.isBright { self.isBright = isBright }
+        let gain = isHot ? 1 : Self.lampGain(isDaylight: isDaylight, screen: brightestGain())
+        if gain != lampGain { lampGain = gain }
     }
 
     func start() {

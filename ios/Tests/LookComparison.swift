@@ -184,13 +184,9 @@ class LookComparison: XCTestCase {
             case .drag(let slot, _, let hold): hold || Self.partNames[slot] == dial ? 7.0 : 2.5
             case nil: dial == "score" || dial == "footer" && warning != nil ? 3.5 : theme == .light ? 3 : 2.5
             }
-            // The app's brushed metal alone scores about 1.4, and its lamps are drawn as lit lenses that glow onto what is near.
-            // Both are on purpose (DECISIONS.md, "Smoother and richer graphics"). A dial that is missing scores far more.
-            let finish = switch dial {
-            case "shift lights": 12.0
-            case "title": 3.5
-            default: 1.5
-            }
+            // The app's brushed metal alone scores about 1.4, and its lamps are drawn as lit lenses. Both are on purpose
+            // (DECISIONS.md, "Smoother and richer graphics"). A dial that is missing scores far more.
+            let finish = dial == "shift lights" ? 5.0 : 1.5
             XCTAssertLessThan(difference, limit + finish, "\(name): the \(dial) part no longer looks like the web design")
         }
     }
@@ -217,7 +213,7 @@ class LookComparison: XCTestCase {
 
     /// Average difference per colour channel, 0 to 255. One sample covers three design pixels,
     /// so hairline differences in how edges are smoothed do not hide real ones.
-    static func difference(_ a: UIImage, _ b: UIImage, in area: CGRect) throws -> Double {
+    static func difference(_ a: UIImage, _ b: UIImage, in area: CGRect, of size: CGSize = size) throws -> Double {
         let grain = 3.0, width = Int(area.width / grain), height = Int(area.height / grain)
         func pixels(_ image: UIImage) throws -> [UInt8] {
             let format = UIGraphicsImageRendererFormat()

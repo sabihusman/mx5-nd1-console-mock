@@ -107,6 +107,9 @@ struct SunCompass: View, Equatable {
             hasSet = light.elevation < -5
         }
 
+        /// Half a degree moves the compass's edge by less than a pixel.
+        func looksLike(_ other: Reading) -> Bool { hasSet == other.hasSet && sun == other.sun && abs(north - other.north) < 0.5 }
+
         var spoken: String {
             if hasSet { return "The sun has set" }
             let quarter = Int((atan2(sun.x, -sun.y) / (.pi / 2)).rounded())

@@ -22,16 +22,16 @@ struct NeedleView: View {
                 part(k) { Shadow(blade: blade).equatable() }.rotationEffect(turned).offset(x: k, y: 3.2 * k)
                 ZStack {
                     part(k) { Outline(blade: blade).fill(color).animation(.linear(duration: 0.15), value: color) }
-                    part(k) { Side(blade: blade, isRight: true, color: .white).equatable() }.opacity(max(0, side) * 0.42 * shine)
-                    part(k) { Side(blade: blade, isRight: false, color: .black).equatable() }.opacity(max(0, side) * 0.34)
-                    part(k) { Side(blade: blade, isRight: false, color: .white).equatable() }.opacity(max(0, -side) * 0.42 * shine)
-                    part(k) { Side(blade: blade, isRight: true, color: .black).equatable() }.opacity(max(0, -side) * 0.34)
+                    part(k) { Side(blade: blade, isRight: true).fill(tint(side, shine)) }
+                    part(k) { Side(blade: blade, isRight: false).fill(tint(-side, shine)) }
                 }
                 .rotationEffect(turned)
             }
             .frame(width: g.size.width, height: g.size.width)
         }
     }
+
+    private func tint(_ side: Double, _ shine: Double) -> Color { side > 0 ? .white.opacity(side * 0.42 * shine) : .black.opacity(-side * 0.34) }
 
     private func part(_ k: Double, @ViewBuilder _ content: () -> some View) -> some View { content().frame(width: Self.strip * k, height: 300 * k) }
 
@@ -56,15 +56,12 @@ struct NeedleView: View {
         }
     }
 
-    private struct Side: View, Equatable {
+    /// Half of the blade. A plain shape, because a small canvas would be drawn again each time the light on it changes.
+    private struct Side: Shape {
         let blade: Path
         let isRight: Bool
-        let color: Color
-        var body: some View {
-            Canvas { c, size in
-                c.clip(to: Path(CGRect(x: isRight ? size.width / 2 : 0, y: 0, width: size.width / 2, height: size.height)))
-                c.fill(NeedleView.fit(blade, size), with: .color(color))
-            }
+        func path(in rect: CGRect) -> Path {
+            NeedleView.fit(blade, rect.size).intersection(Path(CGRect(x: isRight ? rect.width / 2 : 0, y: 0, width: rect.width / 2, height: rect.height)))
         }
     }
 
@@ -94,28 +91,71 @@ struct HubShadow: View {
     }
 }
 
+/// The glossy black hub. Its highlight turns towards the sun.
 struct NeedleHub: View {
-    let light: GlassLight
+    let feed: DialFeed
+    /// The part of the dial's 300 that it covers.
+    private static let size = 24.0
 
     var body: some View {
-        let shine = 0.3 + light.opacity * 0.7, light = light
-        DialCanvas { c in
-            let dome = CGPoint(x: 150, y: 150 - 0.06 * 21.2)
-            c.fill(circle(Dial.centre, 10.6), with: .radialGradient(Gradient(stops: [.init(color: Color(hex: 0x1d2221), location: 0), .init(color: Color(hex: 0x090b0b), location: 0.65), .init(color: .black, location: 1)]), center: dome, startRadius: 0, endRadius: 0.56 * 21.2))
-            c.stroke(circle(Dial.centre, 10.6), with: .color(.black), lineWidth: 0.7)
-            c.clip(to: circle(Dial.centre, 10.3))
-            c.translateBy(x: 150, y: 150)
-            c.rotate(by: .degrees(light.glossTurn))
-            c.translateBy(x: -150, y: -150)
-            c.opacity = shine
-            c.fill(Path(ellipseIn: CGRect(x: 142.1, y: 139.8, width: 15.8, height: 9.4)), with: .linearGradient(
-                Gradient(stops: [.init(color: light.color.opacity(0.936), location: 0), .init(color: light.color.opacity(0.26), location: 0.55), .init(color: light.color.opacity(0.026), location: 1)]),
-                startPoint: CGPoint(x: 150, y: 139.8), endPoint: CGPoint(x: 150, y: 149.2)))
-            let glint = CGPoint(x: 150, y: 143.3)
-            c.opacity = min(1, shine * 1.3)
-            c.fill(circle(glint, 2.5), with: .radialGradient(
-                Gradient(stops: [.init(color: .white, location: 0), .init(color: .white.opacity(0.9), location: 0.38), .init(color: light.color.opacity(0.35), location: 0.6), .init(color: light.color.opacity(0), location: 1)]),
-                center: glint, startRadius: 0, endRadius: 2.5))
+        let light = feed.light, shine = 0.3 + light.opacity * 0.7
+        GeometryReader { g in
+            let side = g.size.width / 300 * Self.size
+            ZStack {
+                Dome().frame(width: side, height: side)
+                ZStack {
+                    Gloss(color: light.color).equatable().opacity(shine)
+                    Glint(color: light.color).equatable().opacity(min(1, shine * 1.3))
+                }
+                .frame(width: side, height: side)
+                .rotationEffect(.degrees(light.glossTurn))
+            }
+            .frame(width: g.size.width, height: g.size.width)
+        }
+    }
+
+    /// Draws in the dial's own measures, but only round the middle.
+    private struct Middle: View {
+        let draw: (inout GraphicsContext) -> Void
+        var body: some View {
+            Canvas { c, size in
+                c.scaleBy(x: size.width / NeedleHub.size, y: size.width / NeedleHub.size)
+                c.translateBy(x: NeedleHub.size / 2 - 150, y: NeedleHub.size / 2 - 150)
+                draw(&c)
+            }
+        }
+    }
+
+    private struct Dome: View {
+        var body: some View {
+            Middle { c in
+                c.fill(circle(Dial.centre, 10.6), with: .radialGradient(Gradient(stops: [.init(color: Color(hex: 0x1d2221), location: 0), .init(color: Color(hex: 0x090b0b), location: 0.65), .init(color: .black, location: 1)]), center: CGPoint(x: 150, y: 150 - 0.06 * 21.2), startRadius: 0, endRadius: 0.56 * 21.2))
+                c.stroke(circle(Dial.centre, 10.6), with: .color(.black), lineWidth: 0.7)
+            }
+        }
+    }
+
+    private struct Gloss: View, Equatable {
+        let color: Color
+        var body: some View {
+            Middle { c in
+                c.clip(to: circle(Dial.centre, 10.3))
+                c.fill(Path(ellipseIn: CGRect(x: 142.1, y: 139.8, width: 15.8, height: 9.4)), with: .linearGradient(
+                    Gradient(stops: [.init(color: color.opacity(0.936), location: 0), .init(color: color.opacity(0.26), location: 0.55), .init(color: color.opacity(0.026), location: 1)]),
+                    startPoint: CGPoint(x: 150, y: 139.8), endPoint: CGPoint(x: 150, y: 149.2)))
+            }
+        }
+    }
+
+    private struct Glint: View, Equatable {
+        let color: Color
+        var body: some View {
+            Middle { c in
+                let glint = CGPoint(x: 150, y: 143.3)
+                c.fill(circle(glint, 2.5), with: .radialGradient(
+                    Gradient(stops: [.init(color: .white, location: 0), .init(color: .white.opacity(0.9), location: 0.38), .init(color: color.opacity(0.35), location: 0.6), .init(color: color.opacity(0), location: 1)]),
+                    center: glint, startRadius: 0, endRadius: 2.5))
+            }
         }
     }
 }

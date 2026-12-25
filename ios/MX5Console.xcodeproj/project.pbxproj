@@ -33,6 +33,7 @@
 		69C3B4B7F72A4CB826142875 /* CarSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFC156B445C03EAF32C8AE08 /* CarSettings.swift */; };
 		6B69F1EFC5BE779603AF45F9 /* WebMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB4997FA5EFB116F7D07964 /* WebMath.swift */; };
 		6FE26C2026B92E437E56200B /* GaugeLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F58DA09152A3A4F4038876E /* GaugeLayout.swift */; };
+		7740DA240BFE778B578E1538 /* KeptDialTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDCA0A509E6FA4EF0BA8374E /* KeptDialTests.swift */; };
 		779304F9695AB6095DDC41DD /* SchoolPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B78D1B7E8FC807DF202ED278 /* SchoolPanel.swift */; };
 		79343F448A6EE3C139A48A3A /* SunLight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77FFC55D38F456DF06E15D74 /* SunLight.swift */; };
 		7A647023E779944D057C8094 /* DialFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91B8C7E14E95C1DD702FCB78 /* DialFeed.swift */; };
@@ -140,6 +141,7 @@
 		F18AB92F972E8DC53A7889D3 /* PhoneSky.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneSky.swift; sourceTree = "<group>"; };
 		F904630F273E824FB1155D7D /* PhoneTilt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneTilt.swift; sourceTree = "<group>"; };
 		F9CAEBF066D1F8F314EA4AF3 /* DriveSimulation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveSimulation.swift; sourceTree = "<group>"; };
+		FDCA0A509E6FA4EF0BA8374E /* KeptDialTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeptDialTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -149,6 +151,7 @@
 				62DE69229B7A8A3D14795148 /* CarTests.swift */,
 				A2C8FF3EAA3937AB56EDCB90 /* ConsoleTests.swift */,
 				46369D92AA3C184CF575955A /* FeedTests.swift */,
+				FDCA0A509E6FA4EF0BA8374E /* KeptDialTests.swift */,
 				89C474ED803E6BAFDF9897A5 /* LookComparison.swift */,
 				3C7AD2CA54FBB94598BAF80F /* LookTests.swift */,
 				33FA036ECE4E4E2E8419706B /* SettingsTests.swift */,
@@ -390,6 +393,7 @@
 				D73D796BC54482ABE41B8D52 /* CarTests.swift in Sources */,
 				14A4794CC12F06B3402D24EF /* ConsoleTests.swift in Sources */,
 				1DEB44C3BB332E834DAF9012 /* FeedTests.swift in Sources */,
+				7740DA240BFE778B578E1538 /* KeptDialTests.swift in Sources */,
 				7F992683087A46BFCC2FCC11 /* LookComparison.swift in Sources */,
 				DC9DA0444DB89B469555FDAA /* LookTests.swift in Sources */,
 				65BDAAC544E1302DA25566B9 /* SettingsTests.swift in Sources */,

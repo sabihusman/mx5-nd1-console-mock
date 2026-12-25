@@ -57,7 +57,7 @@ private struct CompactFace: View {
     var color = Luce.ink
     var isWarning = false
     var body: some View {
-        DialCanvas { c in
+        ReadingCanvas(title, value, unit, isWarning ? "warning" : "") { c in
             c.label(title, x: 150, y: 88, .plain(36), color: isWarning ? .white : Luce.muted, tracking: 1.5)
             c.label(value, x: 150, y: 196, .plain(104), color: color)
             c.label(unit, x: 150, y: 246, .plain(36), color: isWarning ? .white : Luce.muted)
@@ -70,23 +70,31 @@ private struct CompactFace: View {
 private struct LoadDial: View {
     let feed: DialFeed
     var body: some View {
-        let text = feed.text, load = feed.shown.load ?? 0
+        let text = feed.text, bars = Int(((feed.shown.load ?? 0) / 10).rounded(.up))
         ZStack {
-            DialCanvas { c in
-                c.scale(.init(max: 100, step: 2, major: 20, radius: 129, labelRadius: 109, font: 21, color: Luce.orange, line: Luce.Lamp.orange, lettering: { .condensed($0) }), red: false)
-                c.label("ENGINE", x: 150, y: 97, .plain(19), color: Luce.ink, tracking: 1.5)
-                c.label("LOAD", x: 150, y: 118, .plain(19), color: Luce.ink, tracking: 1.5)
+            LoadScale()
+            ReadingCanvas(text.load, text.airflow, String(bars)) { c in
                 c.reading(text.load, unit: "%", baseline: 214, size: 46, height: 48)
-                let tray = Path(roundedRect: CGRect(x: 82, y: 235, width: 136, height: 26), cornerRadius: 5, style: .circular)
-                c.fill(tray, with: .color(Color(hex: 0x161b1c)))
-                c.stroke(tray, with: .color(Luce.dark), lineWidth: 0.8)
                 for i in 0..<10 {
-                    c.fill(Path(roundedRect: CGRect(x: 91 + Double(i) * 12, y: 241, width: 9, height: 14), cornerRadius: 1.2), with: .color(Luce.Lamp.yellow.opacity(Double(i) < load / 10 ? 1 : 0.14)))
+                    c.fill(Path(roundedRect: CGRect(x: 91 + Double(i) * 12, y: 241, width: 9, height: 14), cornerRadius: 1.2), with: .color(Luce.Lamp.yellow.opacity(i < bars ? 1 : 0.14)))
                 }
                 c.label(text.airflow, x: 150, y: 281, .plain(17), color: Luce.ink)
             }
             LoadNeedle(feed: feed)
             LoadHub()
+        }
+    }
+}
+
+private struct LoadScale: View {
+    var body: some View {
+        DialCanvas { c in
+            c.scale(.init(max: 100, step: 2, major: 20, radius: 129, labelRadius: 109, font: 21, color: Luce.orange, line: Luce.Lamp.orange, lettering: { .condensed($0) }), red: false)
+            c.label("ENGINE", x: 150, y: 97, .plain(19), color: Luce.ink, tracking: 1.5)
+            c.label("LOAD", x: 150, y: 118, .plain(19), color: Luce.ink, tracking: 1.5)
+            let tray = Path(roundedRect: CGRect(x: 82, y: 235, width: 136, height: 26), cornerRadius: 5, style: .circular)
+            c.fill(tray, with: .color(Color(hex: 0x161b1c)))
+            c.stroke(tray, with: .color(Luce.dark), lineWidth: 0.8)
         }
     }
 }
@@ -117,7 +125,7 @@ private struct CoolantFace: View {
     let text: ReadingText
     let celsius: Double?
     var body: some View {
-        DialCanvas { c in
+        ReadingCanvas(text.coolant, text.coolantStatus, text.ignition, ReadingCanvas.step(celsius, 0.05), text.drive.warning?.gauge == .coolant ? "warning" : "") { c in
             c.label("COOLANT", x: 150, y: 91, .plain(20), color: Luce.ink, tracking: 1.4)
             c.stroke(Dial.arc(105, -122, 122), with: .color(Color(hex: 0x273a40)), lineWidth: 12)
             c.stroke(Dial.arc(105, -122, -80), with: .color(Luce.blue), lineWidth: 12)
@@ -146,7 +154,7 @@ private struct IntakeFace: View {
     let text: ReadingText
     let celsius: Double?
     var body: some View {
-        DialCanvas { c in
+        ReadingCanvas(text.intake, text.airFuel, ReadingCanvas.step(celsius, 0.2)) { c in
             func bar(_ x: Double, _ y: Double, _ w: Double, _ h: Double, _ r: Double) -> Path { Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: min(r, w / 2, h / 2), style: .circular) }
             c.label("INTAKE AIR", x: 150, y: 52, .plain(20), color: Luce.clutch, tracking: 1.2)
             c.fill(bar(127, 86, 46, 139, 23), with: .color(Color(hex: 0x172a25)))
@@ -174,7 +182,7 @@ private struct FuelFace: View {
     let text: ReadingText
     let percent: Double?
     var body: some View {
-        DialCanvas { c in
+        ReadingCanvas(text.fuel, text.range, ReadingCanvas.step(percent, 0.1)) { c in
             c.label("FUEL", x: 150, y: 88, .plain(14), color: Luce.green, tracking: 2)
             c.stroke(Dial.arc(112, -131, 131), with: .color(Color(hex: 0x223529)), lineWidth: 15)
             if let percent { c.stroke(Dial.arc(112, -131, -131 + percent / 100 * 262), with: .color(Luce.Line.green), lineWidth: 15) }
@@ -192,7 +200,7 @@ private struct FuelFace: View {
 struct TripComputerFace: View {
     let text: ReadingText
     var body: some View {
-        DialCanvas { c in
+        ReadingCanvas(text.distance, text.unit.rawValue, text.averageSpeed, text.mpg, text.duration) { c in
             c.label("THIS SESSION", x: 150, y: 43, .plain(13), color: Luce.muted, tracking: 2)
             c.label(text.distance, x: 150, y: 116, .plain(66), color: Luce.ink)
             c.label(text.unit.distanceTitle, x: 150, y: 141, .plain(13), color: Luce.muted, tracking: 2)
@@ -213,14 +221,15 @@ private struct BatteryFace: View {
     let text: ReadingText
     let volts: Double?
     var body: some View {
-        DialCanvas { c in
+        let bars = Int((((volts ?? 11) - 11) / 4 * 9).rounded(.up))
+        ReadingCanvas(text.volts, text.batteryStatus, String(bars)) { c in
             c.label("ELECTRICAL", x: 207, y: 104, .plain(13), color: Luce.ink, tracking: 1.6)
             let box = Path(roundedRect: CGRect(x: 56, y: 56, width: 74, height: 190), cornerRadius: 7, style: .circular)
             c.fill(box, with: .color(Color(dark: 0x0f1822, light: 0xd7e0df)))
             c.stroke(box, with: .color(Color(dark: 0x45627b, light: 0x5c737a)), lineWidth: 1.4)
             c.fill(Path(roundedRect: CGRect(x: 80, y: 45, width: 26, height: 11), cornerRadius: 3, style: .circular), with: .color(Color(hex: 0x45627b)))
             for i in 0..<9 {
-                c.fill(Path(roundedRect: CGRect(x: 65, y: 223 - Double(i) * 19.2, width: 56, height: 14), cornerRadius: 1.5), with: .color(Luce.Line.ink.opacity(Double(i) < ((volts ?? 11) - 11) / 4 * 9 ? 0.9 : 0.16)))
+                c.fill(Path(roundedRect: CGRect(x: 65, y: 223 - Double(i) * 19.2, width: 56, height: 14), cornerRadius: 1.5), with: .color(Luce.Line.ink.opacity(i < bars ? 0.9 : 0.16)))
             }
             c.label(text.volts, x: 207, y: 160, .plain(50), color: Luce.ink)
             c.label("VOLTS", x: 207, y: 183, .plain(13), color: Luce.muted, tracking: 1.5)
@@ -236,23 +245,36 @@ private struct BrakeFace: View {
     let text: ReadingText
     let bar: Double?
     var body: some View {
-        DialCanvas { c in
-            func ticks() { for i in 0...50 { c.stroke(Dial.tick(-128 + Double(i) * 256 / 50, 104, 118), with: .color(Color(hex: 0x070a0b)), lineWidth: 1.5) } }
-            c.stroke(Dial.arc(111, -128, 128), with: .color(Luce.Line.dim), lineWidth: 11)
-            ticks()
-            for v in stride(from: 0, through: 100, by: 10) {
-                let a = -128 + Double(v) / 100 * 256, big = v % 50 == 0
-                c.stroke(Dial.tick(a, 121, big ? 134 : 128), with: .color(Luce.Line.ink), lineWidth: big ? 1.8 : 1)
-                if big { let p = Dial.point(139, a); c.label(String(v), x: p.x, y: p.y + 4, .plain(13), color: Luce.ink) }
+        ZStack {
+            Scale()
+            ReadingCanvas(text.brake, ReadingCanvas.step(bar, 0.1)) { c in
+                if let bar {
+                    let angle = -128 + WebMath.clamp(bar, 0, 100) / 100 * 256
+                    c.stroke(Dial.arc(111, -128, angle), with: .color(Luce.Line.coral), lineWidth: 11)
+                    Self.ticks(c)
+                    c.stroke(Dial.tick(angle, 115, 132), with: .color(Luce.Line.ink), lineWidth: 6)
+                }
+                c.reading(text.brake, unit: "bar", baseline: 180, size: 54, height: 58, corner: 14)
             }
-            if let bar {
-                let angle = -128 + WebMath.clamp(bar, 0, 100) / 100 * 256
-                c.stroke(Dial.arc(111, -128, angle), with: .color(Luce.Line.coral), lineWidth: 11)
-                ticks()
-                c.stroke(Dial.tick(angle, 115, 132), with: .color(Luce.Line.ink), lineWidth: 6)
+        }
+    }
+
+    private static func ticks(_ c: GraphicsContext) {
+        for i in 0...50 { c.stroke(Dial.tick(-128 + Double(i) * 256 / 50, 104, 118), with: .color(Color(hex: 0x070a0b)), lineWidth: 1.5) }
+    }
+
+    private struct Scale: View {
+        var body: some View {
+            DialCanvas { c in
+                c.stroke(Dial.arc(111, -128, 128), with: .color(Luce.Line.dim), lineWidth: 11)
+                BrakeFace.ticks(c)
+                for v in stride(from: 0, through: 100, by: 10) {
+                    let a = -128 + Double(v) / 100 * 256, big = v % 50 == 0
+                    c.stroke(Dial.tick(a, 121, big ? 134 : 128), with: .color(Luce.Line.ink), lineWidth: big ? 1.8 : 1)
+                    if big { let p = Dial.point(139, a); c.label(String(v), x: p.x, y: p.y + 4, .plain(13), color: Luce.ink) }
+                }
+                c.label("BRAKE", x: 150, y: 246, .plain(14), color: Luce.coral, tracking: 1.5)
             }
-            c.reading(text.brake, unit: "bar", baseline: 180, size: 54, height: 58, corner: 14)
-            c.label("BRAKE", x: 150, y: 246, .plain(14), color: Luce.coral, tracking: 1.5)
         }
     }
 }
@@ -261,7 +283,7 @@ private struct SteeringFace: View {
     let text: ReadingText
     let steering, yaw: Double?
     var body: some View {
-        DialCanvas { c in
+        ReadingCanvas(text.steering, text.yaw, ReadingCanvas.step(steering, 0.5), ReadingCanvas.step(yaw, 0.1)) { c in
             for (cy, color, marker, value, limit) in [(130.0, Luce.Line.yellow, Luce.Lamp.yellow, steering, 180.0), (247, Luce.Line.ice, Luce.Line.ice, yaw, 30)] {
                 // Each scale is part of a circle with its own centre, lower than the dial's.
                 var arcs = c
@@ -293,17 +315,28 @@ private struct SteeringFace: View {
 
 private struct WheelsFace: View {
     let text: ReadingText
+    private static let spots = [("FL", 84.0, 125.0), ("FR", 216, 125), ("RL", 84, 231), ("RR", 216, 231)]
     var body: some View {
-        DialCanvas { c in
-            c.label("WHEEL SPEED", x: 150, y: 44, .plain(13), color: Luce.ink, tracking: 1)
-            c.label(text.unit.rawValue, x: 150, y: 64, .plain(12), color: Luce.muted)
-            for line in [Dial.line(30, 156, 270, 156), Dial.line(150, 85, 150, 268)] { c.stroke(line, with: .color(Color(hex: 0x555a58)), lineWidth: 0.7) }
-            // The picture is 979 by 1606, fitted into a 54 by 96 space.
-            let height = 54.0 * 1606 / 979
-            c.draw(Image("WheelCar"), in: CGRect(x: 123, y: 162 - height / 2, width: 54, height: height))
-            for (i, spot) in [("FL", 84.0, 125.0), ("FR", 216, 125), ("RL", 84, 231), ("RR", 216, 231)].enumerated() {
-                c.label(spot.0, x: spot.1, y: spot.2 - 27, .plain(12), color: Luce.muted)
-                c.label(text.wheels[i], x: spot.1, y: spot.2, .plain(29), color: Luce.clutch)
+        let speeds = text.wheels
+        ZStack {
+            Car(unit: text.unit)
+            ReadingCanvas(speeds.joined(separator: " ")) { c in
+                for (i, spot) in Self.spots.enumerated() { c.label(speeds[i], x: spot.1, y: spot.2, .plain(29), color: Luce.clutch) }
+            }
+        }
+    }
+
+    private struct Car: View, Equatable {
+        let unit: SpeedUnit
+        var body: some View {
+            DialCanvas { c in
+                c.label("WHEEL SPEED", x: 150, y: 44, .plain(13), color: Luce.ink, tracking: 1)
+                c.label(unit.rawValue, x: 150, y: 64, .plain(12), color: Luce.muted)
+                for line in [Dial.line(30, 156, 270, 156), Dial.line(150, 85, 150, 268)] { c.stroke(line, with: .color(Color(hex: 0x555a58)), lineWidth: 0.7) }
+                // The picture is 979 by 1606, fitted into a 54 by 96 space.
+                let height = 54.0 * 1606 / 979
+                c.draw(Image("WheelCar"), in: CGRect(x: 123, y: 162 - height / 2, width: 54, height: height))
+                for spot in WheelsFace.spots { c.label(spot.0, x: spot.1, y: spot.2 - 27, .plain(12), color: Luce.muted) }
             }
         }
     }
@@ -314,7 +347,7 @@ private struct WheelsFace: View {
 private struct TripFace: View {
     let text: ReadingText
     var body: some View {
-        DialCanvas { c in
+        ReadingCanvas(text.distance, text.unit.rawValue, text.maxSpeed, text.averageSpeed, text.mpg) { c in
             c.label("THIS TRIP", x: 150, y: 41, .plain(14), color: Luce.muted, tracking: 1.6)
             c.label(text.distance, x: 150, y: 88, .plain(54), color: Luce.ink)
             c.label(text.unit.distance, x: 150, y: 109, .plain(17), color: Luce.muted)
@@ -333,7 +366,7 @@ private struct TripFace: View {
 private struct RevMatchFace: View {
     let text: ReadingText
     var body: some View {
-        DialCanvas { c in
+        ReadingCanvas(text.revMatch) { c in
             c.label("REV MATCH", x: 150, y: 91, .plain(36), color: Luce.dark, tracking: 0.3)
             c.label(text.revMatch, x: 150, y: 211, .plain(105), color: Luce.dark)
         }
@@ -345,7 +378,7 @@ private struct PowerFace: View {
     let text: ReadingText
     let power: DemoPower?
     var body: some View {
-        DialCanvas { c in
+        ReadingCanvas(text.horsepower, text.torque, ReadingCanvas.step(power?.hp, 0.25), ReadingCanvas.step(power?.torque, 0.25)) { c in
             for (value, color, side) in [(power?.hp, Luce.alarm, 1.0), (power?.torque, Luce.yellow, -1)] {
                 let filled = min(1, max(0, value ?? 0) / 200) * 12
                 for i in 0..<12 {
@@ -371,7 +404,7 @@ struct ScoreFace: View {
         GeometryReader { g in
             let k = g.size.width / 300
             ZStack {
-                DialCanvas { c in
+                ReadingCanvas(text.modeTitle, text.modeScore, text.scoreTitle, text.sideScore.title, text.sideScore.value, text.shiftCount) { c in
                     c.scale(.init(max: 100, step: 1, major: 10, start: -144, end: 144, radius: 133, labelRadius: 113, font: 16, color: Luce.dark, lettering: { .condensed($0) }), red: false)
                     c.label("DRIVE SCHOOL", x: 150, y: 72, .plain(13), color: Luce.dark, tracking: 1.5)
                     c.label(text.modeTitle, x: 150, y: 94, .plain(11), color: Luce.dark, tracking: 2)

@@ -58,6 +58,10 @@ struct ConsoleScreen: View {
         #endif
         model.sky = { [phone] in phone.sky }
         model.push = { [phone] in phone.push }
+        model.brightestGain = {
+            guard let screen = UIApplication.shared.connectedScenes.lazy.compactMap({ $0 as? UIWindowScene }).first?.screen else { return (1, 1) }
+            return (screen.currentEDRHeadroom, screen.potentialEDRHeadroom)
+        }
         phone.start()
         model.start()
         UIApplication.shared.isIdleTimerDisabled = true
@@ -133,7 +137,7 @@ private struct WindowPage: View, Equatable {
 
     private struct LiveShiftLights: View {
         let feed: DialFeed
-        var body: some View { ShiftLights(lamps: feed.shown.lamps, isBoosted: feed.model.isBright).equatable() }
+        var body: some View { ShiftLights(lamps: feed.shown.lamps, gain: feed.model.lampGain).equatable() }
     }
 }
 

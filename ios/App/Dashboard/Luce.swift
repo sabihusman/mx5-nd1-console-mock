@@ -95,6 +95,25 @@ struct DialCanvas: View {
     }
 }
 
+/// A drawing that is made again only when what it shows has changed, although readings arrive 20 times a second.
+/// `shows` must name everything in the drawing that can change.
+struct ReadingCanvas: View {
+    private let drawing: Drawing
+
+    init(_ shows: String..., draw: @escaping (inout GraphicsContext) -> Void) { drawing = Drawing(shows: shows, draw: draw) }
+    var body: some View { drawing.equatable() }
+
+    private struct Drawing: View, Equatable {
+        let shows: [String]
+        let draw: (inout GraphicsContext) -> Void
+        nonisolated static func == (a: Self, b: Self) -> Bool { a.shows == b.shows }
+        var body: some View { DialCanvas(draw: draw) }
+    }
+
+    /// For lengths and angles, in steps too small to see.
+    static func step(_ value: Double?, _ size: Double) -> String { value.map { String(Int(($0 / size).rounded())) } ?? "" }
+}
+
 enum Dial {
     static let centre = CGPoint(x: 150, y: 150)
 
