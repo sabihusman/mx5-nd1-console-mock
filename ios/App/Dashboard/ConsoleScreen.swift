@@ -301,11 +301,9 @@ private struct Faceplate: View, Equatable {
     var body: some View {
         Canvas(opaque: true) { c, size in
             let all = Path(CGRect(origin: .zero, size: size)), w = size.width, h = size.height
-            c.fill(all, with: .color(Color(dark: 0x25282a, light: 0xd8d8d3)))
-            if let grain = BrushedMetal.grain {
-                var brushed = c
-                brushed.opacity = isLight ? 0.09 : 0.1
-                brushed.fill(all, with: .tiledImage(Image(decorative: grain, scale: scale)))
+            // One dot of metal to each pixel of the screen.
+            if let metal = BrushedMetal.sheet(width: Int((w * scale).rounded(.up)), height: Int((h * scale).rounded(.up)), isLight ? .light : .dark) {
+                c.fill(all, with: .tiledImage(Image(decorative: metal, scale: scale)))
             }
             func stops(_ base: Color, _ list: [(Double, Double)]) -> Gradient { Gradient(stops: list.map { .init(color: base.opacity($0.0), location: $0.1) }) }
             if isLight {

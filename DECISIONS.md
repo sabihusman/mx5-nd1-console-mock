@@ -142,7 +142,8 @@ Decisions about the iPhone app, newest last. Design decisions stay in `docs/read
 - **Dials take turns showing new readings**, a few in each frame, because drawing them all at once made that frame late. Every dial still changes about 20 times a second, and the needles and shift lights are not held back. Windows out of view are not fed at all.
 - **Shadows, rims and reflections are drawn once and then only moved or turned** as the light changes. Keep it that way: a blur or gradient that depends on the light or on a reading is worked out again every time. Only the parts that follow the light read it; reading it higher up checks the whole dial for changes.
 - **A dial's face is drawn again only when something it shows has changed**, not each time a reading arrives. Each drawing lists what it shows (`ReadingCanvas`); `KeptDialTests` fails if something is left off the list, because that dial would then show an old reading.
-- **The faceplate has real brushed grain**, made by the app when it opens (`BrushedMetal.swift`), so no picture file is needed.
+- **The faceplate is real brushed metal**, made by the app when it opens (`BrushedMetal.swift`), so no picture file is needed. The owner asked for a sharper one: each scratch is one screen pixel thick, and the sheet is as large as the screen, so it never repeats.
+- **Everything is drawn with a dot for every pixel of the screen**, at the owner's request. `SharpnessTests` measures every layer of every window, also with a dial enlarged.
 - **Rims are turned metal** with fine grooves and a polished inner lip. **Needles have a ridge:** the side facing the sun shines and the other is shaded, and the shadow always falls down the dial.
 - **The glass reflection is brightest along its curved edge** and thins out towards the rim.
 - **The shift lights are bright lamps without a halo**, at the owner's request: a first version glowed onto the metal round them. They come on at once and fade over 0.12 seconds.
